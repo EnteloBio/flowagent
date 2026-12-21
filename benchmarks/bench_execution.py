@@ -38,8 +38,6 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import yaml
-
 _HERE = Path(__file__).parent
 sys.path.insert(0, str(_HERE)); sys.path.insert(0, str(_HERE.parent))
 from harness import exec_data  # noqa: E402

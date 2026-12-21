@@ -1029,8 +1029,10 @@ class RawLLMCompetitor(Competitor):
             mapped = provider_for_model_id(self.model_id)
             if mapped:
                 return mapped
-        except Exception:
-            pass
+        except Exception as exc:
+            # The registry is optional here: fall back to inferring the
+            # provider from the model id.
+            LOG.debug("model registry lookup failed for %s: %s", self.model_id, exc)
         from flowagent.core.providers.registry import _infer_provider
         return _infer_provider(self.model_id)
 

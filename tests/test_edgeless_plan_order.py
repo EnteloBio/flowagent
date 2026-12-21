@@ -1,8 +1,6 @@
 """An edge-free plan runs in listed order only when the dependency schema is off."""
 import asyncio
 
-import pytest
-
 from flowagent.core.workflow_dag import WorkflowDAG
 
 STEPS = ["download", "index", "quant", "deseq2", "multiqc"]

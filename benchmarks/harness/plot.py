@@ -167,6 +167,8 @@ def _provider_from_model(model: str) -> str:
         if mapped:
             return mapped
     except Exception:
+        # The registry is optional for plotting: fall through to the
+        # name-based rules below.
         pass
     if lower.startswith("bedrock-") or lower.startswith("bedrock/"):
         return "bedrock"
@@ -175,6 +177,8 @@ def _provider_from_model(model: str) -> str:
         if looks_like_bedrock_model_id(lower):
             return "bedrock"
     except Exception:
+        # The Bedrock helper is optional: without it, use the name-based
+        # rules below.
         pass
     if "claude" in lower:
         return "anthropic"

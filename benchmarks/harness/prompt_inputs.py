@@ -15,7 +15,6 @@ from typing import Any, Dict, List, Optional
 import yaml
 
 _PATH = Path(__file__).resolve().parent.parent / "corpus" / "prompt_inputs.yaml"
-_FIELDS = ("input_files", "paired_end", "organism", "genome_build")
 
 
 @lru_cache(maxsize=None)

@@ -10,7 +10,6 @@ import numpy as np, yaml
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
-from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE))
 from harness.metrics import score_plan

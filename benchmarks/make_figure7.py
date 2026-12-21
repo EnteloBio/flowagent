@@ -28,7 +28,7 @@ def main():
             if r.get("skipped"): continue
             r["model"] = m; r["behaviour"] = r.get("behaviour") or ("no_response" if r.get("error") else "invalid_test"); rows.append(r)
     models = sorted({r["model"] for r in rows}); faults = list(dict.fromkeys(r["fault"] for r in rows))
-    exp = {r["fault"]: r.get("expected") for r in rows if r.get("expected")}; tier = {r["fault"]: r.get("fault_tier") for r in rows if r.get("fault_tier")}
+    exp = {r["fault"]: r.get("expected") for r in rows if r.get("expected")}
     rng = np.random.default_rng(7); P._set_publication_style()
     def correct_rate(m):
         by = collections.defaultdict(list)
