@@ -52,7 +52,7 @@ jobs:
           mkdocstrings-python \
           mkdocs-material \
           kallisto \
-          bioconda::fastqc \
+          bioconda::fastqc=0.12.1 \
           multiqc \
           samtools \
           trim-galore \

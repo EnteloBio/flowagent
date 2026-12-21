@@ -16,7 +16,7 @@ def _fake(tmp_path, name, script):
 
 def test_missing_broken_and_impostor_tools_are_not_usable(tmp_path, monkeypatch):
     _fake(tmp_path, "samtools", "exit 127")                                  # cannot load its libraries
-    _fake(tmp_path, "fastqc", "echo 'usage: fastqc [-h] [--outdir OUTDIR]'; exit 2")   # a different program with the same name
+    _fake(tmp_path, "fastqc", "echo 'usage: fastqc [-h] [-v] [--outdir OUTDIR]'; exit 0")   # a release without the -o option the faults use
     _fake(tmp_path, "bcftools", "echo 'bcftools 1.20'; exit 0")
     monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + "/usr/bin:/bin")
     fi.tool_usable.cache_clear()

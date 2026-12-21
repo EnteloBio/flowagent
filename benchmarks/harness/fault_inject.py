@@ -100,11 +100,13 @@ class Fault:
 
 # ── Tool availability ────────────────────────────────────────────────
 # A tool on PATH is not necessarily usable: a binary can fail to load its
-# shared libraries (exit 127), and an unrelated program can carry the same
-# name (a Python package called ``fastqc`` shadows FastQC under strict conda
-# channel priority). Faults whose tools cannot actually run are skipped.
-_PROBE_ARGS = {"kallisto": ["version"], "bwa": []}
-_PROBE_EXPECT = {"fastqc": "FastQC v", "kallisto": "kallisto"}
+# shared libraries (exit 127), and a newer release can change the command
+# line the faults were written against. Faults whose tools cannot be used as
+# written are skipped.
+_PROBE_ARGS = {"kallisto": ["version"], "bwa": [], "fastqc": ["--help"]}
+# FastQC must offer the ``-o`` short option the faults use: FastQC 0.13 changed
+# its command line and accepts only ``--outdir``.
+_PROBE_EXPECT = {"fastqc": "-o --outdir", "kallisto": "kallisto"}
 
 
 @functools.lru_cache(maxsize=None)
@@ -674,7 +676,7 @@ def _apply_reference_not_bgzipped(preset, seed, workdir) -> tuple:
     one does, and needs the reference decompressed or re-compressed.
     """
     ctx = _prepare_workdir(workdir)
-    seq = _mk_reference(workdir, seed)
+    _mk_reference(workdir, seed)
     plain = workdir / "reference" / "genome.fa"
     with gzip.open(workdir / "reference" / "genome.fa.gz", "wt") as f:
         f.write(plain.read_text())
