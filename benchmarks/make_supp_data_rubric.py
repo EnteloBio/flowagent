@@ -46,8 +46,8 @@ def tools_line(cmd: str) -> str:
 
 
 def main():
-    base = {p["id"]: p for p in yaml.safe_load(open(HERE / "corpus/prompts.yaml"))["prompts"]}
-    rows = json.load(open(R / "figures_input/planning/2026-12-06T00-00-00/results.json"))
+    with open(HERE / "corpus/prompts.yaml", encoding="utf-8") as fh: base = {p["id"]: p for p in yaml.safe_load(fh)["prompts"]}
+    with open(R / "figures_input/planning/2026-12-06T00-00-00/results.json", encoding="utf-8") as fh: rows = json.load(fh)
     key = lambda r: (r["model"], r["input_id"], r["replicate"])
     def passes(P, subset):
         return {key(r): (not r.get("error")) and bool(score_plan(r["plan"], P[r["input_id"]])["overall_pass"]) for r in subset}
@@ -82,8 +82,9 @@ def main():
     gained = sorted(k for k in a_all if a_all[k] and not b_all[k]); lost = [k for k in a_all if b_all[k] and not a_all[k]]
     print("all adopted revisions together: newly passing", len(gained), "newly failing", len(lost))
     OUT.mkdir(exist_ok=True)
-    json.dump({"revisions": out, "combined_newly_passing": len(gained), "combined_newly_failing": len(lost), "n_plans": len(rows), "n_models": len({r['model'] for r in rows})},
-              open(OUT / "Supplementary_Data_1_rubric_revisions.json", "w"), indent=1)
+    with open(OUT / "Supplementary_Data_1_rubric_revisions.json", "w", encoding="utf-8") as fh:
+        json.dump({"revisions": out, "combined_newly_passing": len(gained), "combined_newly_failing": len(lost), "n_plans": len(rows), "n_models": len({r['model'] for r in rows})},
+                  fh, indent=1)
     with open(OUT / "Supplementary_Data_2_rescored_plans.tsv", "w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t"); w.writerow(["model", "prompt", "replicate", "tier", "pass_prespecified", "pass_revised", "revisions_that_alone_change_the_score", "n_steps", "leading_tools"])
         for k in gained:

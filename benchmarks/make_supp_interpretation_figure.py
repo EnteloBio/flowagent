@@ -28,7 +28,7 @@ def load(pattern: str) -> dict:
     out = {}
     for f in sorted(glob.glob(str(R / pattern))):
         m = Path(f).parts[len(R.parts)].split("_", 2)[2]
-        out[m] = json.load(open(f))
+        with open(f, encoding="utf-8") as fh: out[m] = json.load(fh)
     return out
 
 

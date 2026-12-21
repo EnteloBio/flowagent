@@ -22,8 +22,8 @@ ARMS = [("strict", "Mandatory recipe", "#b91c1c"), ("advisory", "Advisory recipe
 PROV = {"openai": "#0072B2", "anthropic": "#E69F00", "google": "#009E73"}
 
 def load():
-    base = {p["id"]: p for p in yaml.safe_load(open(HERE / "corpus/prompts.yaml"))["prompts"]}
-    rev = {p["id"]: p for p in yaml.safe_load(open(HERE / "corpus/prompts_revised.yaml"))["prompts"]}
+    with open(HERE / "corpus/prompts.yaml", encoding="utf-8") as fh: base = {p["id"]: p for p in yaml.safe_load(fh)["prompts"]}
+    with open(HERE / "corpus/prompts_revised.yaml", encoding="utf-8") as fh: rev = {p["id"]: p for p in yaml.safe_load(fh)["prompts"]}
     inf = [k for k, v in base.items() if v.get("tier") == "inference"]
     cells = collections.defaultdict(list)       # (arm, model, prompt) -> [(pass_orig, pass_rev)]
     def add(arm, model, r):
@@ -36,13 +36,15 @@ def load():
     for f in glob.glob(str(R / "routing_*/tool_hint_ablation/*/*/results.jsonl")):
         arm = {"hint_strict": "strict", "template_advisory": "advisory"}.get(f.split("/")[-2])
         if arm:
-            for l in open(f):
-                r = json.loads(l); add(arm, r["model"], r)
-    for r in json.load(open(R / "figures_input/planning/2026-12-06T00-00-00/results.json")):
+            with open(f, encoding="utf-8") as fh:
+                for l in fh:
+                    r = json.loads(l); add(arm, r["model"], r)
+    with open(R / "figures_input/planning/2026-12-06T00-00-00/results.json", encoding="utf-8") as fh: allrows = json.load(fh)
+    for r in allrows:
         if r["model"] in MODELS: add("open", r["model"], r)
     for f in glob.glob(str(R / "routing_raw_*/competitors/*/results.json")):
-        for r in json.load(open(f)): add("raw", r["competitor"].replace("raw_", ""), r)
-    allrows = json.load(open(R / "figures_input/planning/2026-12-06T00-00-00/results.json"))
+        with open(f, encoding="utf-8") as fh: raw_rows = json.load(fh)
+        for r in raw_rows: add("raw", r["competitor"].replace("raw_", ""), r)
     return base, rev, inf, cells, allrows
 
 def per_prompt(cells, arm, model, k):
@@ -64,7 +66,7 @@ def main():
     import pickle
     cache = R / "figures_input" / "scaffold_figure_cache.pkl"
     if cache.exists() and not a.rescore:
-        base, rev, inf, cells, allrows, both_cached = pickle.load(open(cache, "rb"))
+        with open(cache, "rb") as fh: base, rev, inf, cells, allrows, both_cached = pickle.load(fh)
     else:
         base, rev, inf, cells, allrows = load(); both_cached = None
     rng = np.random.default_rng(2026)
@@ -106,7 +108,7 @@ def main():
         pm[r["model"]][r["input_id"]].append((o, n_))
     both = both_cached or {m: (100*np.mean([np.mean([x[0] for x in v]) for v in d.values()]), 100*np.mean([np.mean([x[1] for x in v]) for v in d.values()])) for m, d in pm.items()}
     if both_cached is None:
-        pickle.dump((base, rev, inf, dict(cells), [], both), open(cache, "wb"))
+        with open(cache, "wb") as fh: pickle.dump((base, rev, inf, dict(cells), [], both), fh)
     # ---- figure
     fig = plt.figure(figsize=(12.0, 7.6))
     left = [fig.add_axes([0.065, 0.585, 0.50, 0.30]), fig.add_axes([0.065, 0.135, 0.50, 0.30])]

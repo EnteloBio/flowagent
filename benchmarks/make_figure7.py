@@ -96,7 +96,8 @@ def main():
     for r in rows: pf[r["fault"]][r["behaviour"]] += 1
     L.append("per fault (expected | behaviours):")
     for f in fo: L.append(f"  {f:28}{exp[f]:8}" + ", ".join(f"{k} {v}" for k, v in pf[f].most_common()))
-    open(f"{out}__stats.txt", "w").write("\n".join(L) + "\n"); print("\n".join(L))
+    with open(f"{out}__stats.txt", "w", encoding="utf-8") as fh: fh.write("\n".join(L) + "\n")
+    print("\n".join(L))
 
 if __name__ == "__main__":
     main()

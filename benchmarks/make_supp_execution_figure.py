@@ -23,7 +23,8 @@ METRICS = [("exec_success", "Every step ran to completion"), ("valid", "Ran to c
 
 def load(d: Path, arm: str) -> dict:
     fs = sorted(f for f in glob.glob(str(d / "execution" / "*" / arm / "results.jsonl")) if "backup" not in f)
-    return {(r["input_id"], r["replicate"]): r for r in map(json.loads, open(fs[-1]))} if fs else {}
+    if not fs: return {}
+    with open(fs[-1], encoding="utf-8") as fh: return {(r["input_id"], r["replicate"]): r for r in map(json.loads, fh)}
 
 
 def main():

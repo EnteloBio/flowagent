@@ -29,8 +29,8 @@ def legend(fig_or_ax, **kw):
 
 
 def main():
-    raw = json.load(open(R / "figures_input/planning/2026-12-06T00-00-00/results.json"))
-    cache = pickle.load(open(R / "figures_input/figure4_cache.pkl", "rb"))
+    with open(R / "figures_input/planning/2026-12-06T00-00-00/results.json", encoding="utf-8") as fh: raw = json.load(fh)
+    with open(R / "figures_input/figure4_cache.pkl", "rb") as fh: cache = pickle.load(fh)
     scored = next(x for x in cache if isinstance(x, list))
     p1 = {(r["model"], r["prompt"], r["rep"]): bool(r["p1"]) for r in scored}
     by = collections.defaultdict(list)
