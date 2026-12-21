@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2464,7 +2464,7 @@
 working pipeline" in five minutes.</p>
 <h2 id="1-set-your-llm-provider">1. Set your LLM provider<a class="headerlink" href="#1-set-your-llm-provider" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">LLM_PROVIDER</span><span class="o">=</span>openai<span class="w">           </span><span class="c1"># or anthropic, google, ollama</span>
-<span class="nb">export</span><span class="w"> </span><span class="nv">LLM_MODEL</span><span class="o">=</span>gpt-4.1
+<span class="nb">export</span><span class="w"> </span><span class="nv">LLM_MODEL</span><span class="o">=</span>gpt-6.2-sol
 <span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_API_KEY</span><span class="o">=</span>sk-...
 </code></pre></div>
 <p>See <a href="../../user-guide/llm-providers/">LLM Providers</a> for all options
@@ -2479,7 +2479,7 @@ working pipeline" in five minutes.</p>
 <p>FlowAgent auto-detects paired-end naming (<code>_R1</code>/<code>_R2</code> or <code>_1</code>/<code>_2</code>).</p>
 <h2 id="3-generate-and-run-a-pipeline">3. Generate and run a pipeline<a class="headerlink" href="#3-generate-and-run-a-pipeline" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>my_analysis
-flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;RNA-seq analysis with Kallisto&quot;</span><span class="w"> </span>--pipeline-format<span class="w"> </span>nextflow
+flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"RNA-seq analysis with Kallisto"</span><span class="w"> </span>--pipeline-format<span class="w"> </span>nextflow
 </code></pre></div>
 <p>What happens, in order:</p>
 <ol>
@@ -2498,22 +2498,22 @@ flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">
 <h2 id="4-skip-the-llm-with-a-preset">4. Skip the LLM with a preset<a class="headerlink" href="#4-skip-the-llm-with-a-preset" title="Permanent link">&para;</a></h2>
 <p>If you don't want any LLM calls (offline, deterministic, free), use a
 preset:</p>
-<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;run it&quot;</span><span class="w"> </span>--preset<span class="w"> </span>rnaseq-kallisto<span class="w"> </span>--pipeline-format<span class="w"> </span>nextflow
+<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"run it"</span><span class="w"> </span>--preset<span class="w"> </span>rnaseq-kallisto<span class="w"> </span>--pipeline-format<span class="w"> </span>nextflow
 </code></pre></div>
 <p>Available presets: <code>rnaseq-kallisto</code>, <code>rnaseq-star</code>, <code>chipseq</code>, <code>atacseq</code>.
 See <a href="../../user-guide/presets/">Workflow Presets</a>.</p>
 <h2 id="5-just-generate-the-pipeline-file-no-execution">5. Just generate the pipeline file (no execution)<a class="headerlink" href="#5-just-generate-the-pipeline-file-no-execution" title="Permanent link">&para;</a></h2>
 <p>Useful for inspection or HPC submission:</p>
-<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;ChIP-seq with Bowtie2 + MACS2&quot;</span><span class="w"> </span><span class="se">\</span>
+<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"ChIP-seq with Bowtie2 + MACS2"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--pipeline-format<span class="w"> </span>snakemake<span class="w"> </span>--no-execute
 </code></pre></div>
 <p>The generated <code>flowagent_pipeline_output/Snakefile</code> plus <code>config.yaml</code>
 and <code>envs/*.yaml</code> can be committed to a repo and re-run anywhere
 Snakemake is installed.</p>
 <h2 id="6-resume-after-a-failure">6. Resume after a failure<a class="headerlink" href="#6-resume-after-a-failure" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;RNA-seq analysis&quot;</span><span class="w"> </span>--checkpoint-dir<span class="w"> </span>wf_state
+<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"RNA-seq analysis"</span><span class="w"> </span>--checkpoint-dir<span class="w"> </span>wf_state
 <span class="c1"># ... if it fails, fix the issue and:</span>
-flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;Continue RNA-seq&quot;</span><span class="w"> </span>--checkpoint-dir<span class="w"> </span>wf_state<span class="w"> </span>--resume
+flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"Continue RNA-seq"</span><span class="w"> </span>--checkpoint-dir<span class="w"> </span>wf_state<span class="w"> </span>--resume
 </code></pre></div>
 <p>Smart resume detects existing outputs and skips completed steps automatically.</p>
 <h2 id="7-run-the-web-interface">7. Run the web interface<a class="headerlink" href="#7-run-the-web-interface" title="Permanent link">&para;</a></h2>
@@ -2595,10 +2595,10 @@ flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

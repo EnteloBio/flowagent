@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2637,54 +2637,97 @@
 <span class="normal">195</span>
 <span class="normal">196</span>
 <span class="normal">197</span>
-<span class="normal">198</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Settings</span><span class="p">(</span><span class="n">BaseSettings</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Settings class for FlowAgent.&quot;&quot;&quot;</span>
+<span class="normal">198</span>
+<span class="normal">199</span>
+<span class="normal">200</span>
+<span class="normal">201</span>
+<span class="normal">202</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span>
+<span class="normal">208</span>
+<span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span>
+<span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Settings</span><span class="p">(</span><span class="n">BaseSettings</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Settings class for FlowAgent."""</span>
 
     <span class="n">model_config</span> <span class="o">=</span> <span class="n">SettingsConfigDict</span><span class="p">(</span>
-        <span class="n">env_file</span><span class="o">=</span><span class="s2">&quot;.env&quot;</span><span class="p">,</span> <span class="n">env_file_encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">,</span>
-        <span class="n">extra</span><span class="o">=</span><span class="s2">&quot;ignore&quot;</span><span class="p">,</span> <span class="n">case_sensitive</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">env_file</span><span class="o">=</span><span class="s2">".env"</span><span class="p">,</span> <span class="n">env_file_encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span>
+        <span class="n">extra</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">case_sensitive</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># ── LLM Provider ─────────────────────────────────────────</span>
-    <span class="n">LLM_PROVIDER</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="s2">&quot;openai&quot;</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;LLM provider: openai | anthropic | google | ollama&quot;</span><span class="p">)</span>
-    <span class="n">LLM_MODEL</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="s2">&quot;gpt-5.4-mini&quot;</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Primary model&quot;</span><span class="p">)</span>
-    <span class="n">LLM_FALLBACK_MODEL</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="s2">&quot;gpt-4.1-mini&quot;</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Fallback model if primary unavailable&quot;</span><span class="p">)</span>
-    <span class="n">LLM_BASE_URL</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Custom endpoint URL (for Ollama/vLLM)&quot;</span><span class="p">)</span>
+    <span class="n">LLM_PROVIDER</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="s2">"openai"</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"LLM provider: openai | anthropic | google | ollama | bedrock"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">LLM_MODEL</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"gpt-6.1-terra"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Primary model"</span><span class="p">)</span>
+    <span class="n">LLM_FALLBACK_MODEL</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"gpt-6-luna"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Fallback model if primary unavailable"</span><span class="p">)</span>
+    <span class="n">LLM_BASE_URL</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Custom endpoint URL (for Ollama/vLLM)"</span><span class="p">)</span>
+    <span class="c1"># AWS Bedrock (optional; standard boto3 credential chain is preferred)</span>
+    <span class="n">AWS_REGION</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"AWS region for Bedrock (also reads AWS_DEFAULT_REGION)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">AWS_PROFILE</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Optional named AWS profile for Bedrock"</span><span class="p">,</span>
+    <span class="p">)</span>
     <span class="n">LLM_DAG_AWARE</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="kc">True</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">&quot;When True (default), the planner prompt instructs the LLM that &quot;</span>
-            <span class="s2">&quot;step dependencies must form a valid DAG and emits a &#39;dependencies&#39; &quot;</span>
-            <span class="s2">&quot;field in the structured-output schema. Set to False for the &quot;</span>
-            <span class="s2">&quot;DAG-blind ablation: the planner asks for a flat ordered list of &quot;</span>
-            <span class="s2">&quot;steps and does not mention dependencies. Used by benchmarks/bench_ablation.py.&quot;</span>
+            <span class="s2">"When True (default), the planner prompt instructs the LLM that "</span>
+            <span class="s2">"step dependencies must form a valid DAG and emits a 'dependencies' "</span>
+            <span class="s2">"field in the structured-output schema. Set to False for the "</span>
+            <span class="s2">"DAG-blind ablation: the planner asks for a flat ordered list of "</span>
+            <span class="s2">"steps and does not mention dependencies. Used by benchmarks/bench_ablation.py."</span>
         <span class="p">),</span>
     <span class="p">)</span>
     <span class="n">LLM_COMPLETENESS_REFLECT</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="kc">True</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">&quot;When True (default), after the LLM emits a workflow plan the &quot;</span>
-            <span class="s2">&quot;planner runs domain-specific structural checks &quot;</span>
-            <span class="s2">&quot;(flowagent.core.completeness.validate_workflow_completeness): &quot;</span>
-            <span class="s2">&quot;every align needs an index/download ancestor; every download &quot;</span>
-            <span class="s2">&quot;must be consumed; analysis steps must feed a report or be &quot;</span>
-            <span class="s2">&quot;DAG sinks; the graph must be weakly connected with at least &quot;</span>
-            <span class="s2">&quot;one terminal sink. If checks fail, the planner reflects the &quot;</span>
-            <span class="s2">&quot;LLM with the failure list and accepts the next draft (up to &quot;</span>
-            <span class="s2">&quot;LLM_COMPLETENESS_MAX_RETRIES). Inspired by DAG-Plan &quot;</span>
-            <span class="s2">&quot;(arXiv:2406.09953). Disable to measure the contribution of &quot;</span>
-            <span class="s2">&quot;reflection in the ablation matrix.&quot;</span>
+            <span class="s2">"When True (default), after the LLM emits a workflow plan the "</span>
+            <span class="s2">"planner runs domain-specific structural checks "</span>
+            <span class="s2">"(flowagent.core.completeness.validate_workflow_completeness): "</span>
+            <span class="s2">"every align needs an index/download ancestor; every download "</span>
+            <span class="s2">"must be consumed; analysis steps must feed a report or be "</span>
+            <span class="s2">"DAG sinks; the graph must be weakly connected with at least "</span>
+            <span class="s2">"one terminal sink. If checks fail, the planner reflects the "</span>
+            <span class="s2">"LLM with the failure list and accepts the next draft (up to "</span>
+            <span class="s2">"LLM_COMPLETENESS_MAX_RETRIES). Inspired by DAG-Plan "</span>
+            <span class="s2">"(arXiv:2406.09953). Disable to measure the contribution of "</span>
+            <span class="s2">"reflection in the ablation matrix."</span>
         <span class="p">),</span>
     <span class="p">)</span>
     <span class="n">LLM_COMPLETENESS_MAX_RETRIES</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="mi">2</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">&quot;Maximum number of completeness-reflection retries before &quot;</span>
-            <span class="s2">&quot;accepting the most recent plan as-is. The first attempt does &quot;</span>
-            <span class="s2">&quot;not count as a retry; with the default of 2 the planner &quot;</span>
-            <span class="s2">&quot;performs at most 3 LLM calls per plan (initial + 2 retries). &quot;</span>
-            <span class="s2">&quot;Set to 0 to disable retries while keeping the validation &quot;</span>
-            <span class="s2">&quot;metric in the score CSV.&quot;</span>
+            <span class="s2">"Maximum number of completeness-reflection retries before "</span>
+            <span class="s2">"accepting the most recent plan as-is. The first attempt does "</span>
+            <span class="s2">"not count as a retry; with the default of 2 the planner "</span>
+            <span class="s2">"performs at most 3 LLM calls per plan (initial + 2 retries). "</span>
+            <span class="s2">"Set to 0 to disable retries while keeping the validation "</span>
+            <span class="s2">"metric in the score CSV."</span>
         <span class="p">),</span>
     <span class="p">)</span>
 
@@ -2694,43 +2737,56 @@
     <span class="n">FLOWAGENT_VALIDATOR_AUTOFIX</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="kc">True</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">&quot;Deterministic in-place command fixes (tool typos, archive &quot;</span>
-            <span class="s2">&quot;nesting, literal </span><span class="se">\\\\</span><span class="s2">n escapes) before validation. Default on.&quot;</span>
+            <span class="s2">"Deterministic in-place command fixes (tool typos, archive "</span>
+            <span class="s2">"nesting, literal </span><span class="se">\\\\</span><span class="s2">n escapes) before validation. Default on."</span>
         <span class="p">),</span>
     <span class="p">)</span>
     <span class="n">FLOWAGENT_VALIDATOR_RETRY</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="kc">False</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">&quot;When True, command-validator failures feed back to the LLM &quot;</span>
-            <span class="s2">&quot;for another plan attempt. Default off (Benchmark K).&quot;</span>
+            <span class="s2">"When True, command-validator failures feed back to the LLM "</span>
+            <span class="s2">"for another plan attempt. Default off (Benchmark K)."</span>
         <span class="p">),</span>
     <span class="p">)</span>
-    <span class="n">FLOWAGENT_TOOL_HINT</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="kc">True</span><span class="p">,</span>
+    <span class="n">FLOWAGENT_TOOL_HINT</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="s2">"auto"</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">&quot;When True (default), the planner prompt includes a &quot;</span>
-            <span class="s2">&quot;workflow-type-restricted tool allowlist &quot;</span>
-            <span class="s2">&quot;(todo T3). Set False for the tool-hint ablation &quot;</span>
-            <span class="s2">&quot;(benchmarks/bench_tool_hint_ablation.py).&quot;</span>
+            <span class="s2">"Planner tool hint: 'auto' (default; a binding allowlist only "</span>
+            <span class="s2">"when the prompt names a compatible tool, otherwise an "</span>
+            <span class="s2">"advisory non-exhaustive list), 'strict' (always a binding "</span>
+            <span class="s2">"allowlist; pre-revision behaviour) or 'false'/'off' (no hint; "</span>
+            <span class="s2">"benchmarks/bench_tool_hint_ablation.py). 'true' means 'auto'. "</span>
+            <span class="s2">"Read via flowagent.core.tool_hint_flags.tool_hint_mode."</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">FLOWAGENT_TEMPLATE_MODE</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="s2">"open"</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+            <span class="s2">"How a keyword-matched workflow template is used: 'open' "</span>
+            <span class="s2">"(default; mandatory when the prompt names a compatible "</span>
+            <span class="s2">"primary tool, otherwise not shown and the request is planned "</span>
+            <span class="s2">"as a custom workflow), 'auto' (as 'open', but when no tool is "</span>
+            <span class="s2">"named the recipe is shown as a default the model may depart "</span>
+            <span class="s2">"from) or 'strict' (always mandatory; pre-revision behaviour)."</span>
         <span class="p">),</span>
     <span class="p">)</span>
 
-    <span class="n">OPENAI_API_KEY</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;OpenAI API Key&quot;</span><span class="p">)</span>
-    <span class="n">ANTHROPIC_API_KEY</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Anthropic API Key&quot;</span><span class="p">)</span>
-    <span class="n">GOOGLE_API_KEY</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Google Gemini API Key&quot;</span><span class="p">)</span>
+    <span class="n">OPENAI_API_KEY</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"OpenAI API Key"</span><span class="p">)</span>
+    <span class="n">ANTHROPIC_API_KEY</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Anthropic API Key"</span><span class="p">)</span>
+    <span class="n">GOOGLE_API_KEY</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Google Gemini API Key"</span><span class="p">)</span>
 
     <span class="c1"># Legacy OpenAI settings (backwards compatibility)</span>
-    <span class="n">OPENAI_BASE_URL</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;https://api.openai.com/v1&quot;</span>
-    <span class="n">OPENAI_MODEL</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="s2">&quot;gpt-5.4-mini&quot;</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Legacy: prefer LLM_MODEL&quot;</span><span class="p">)</span>
-    <span class="n">OPENAI_FALLBACK_MODEL</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="s2">&quot;gpt-4.1-mini&quot;</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Legacy: prefer LLM_FALLBACK_MODEL&quot;</span><span class="p">)</span>
+    <span class="n">OPENAI_BASE_URL</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"https://api.openai.com/v1"</span>
+    <span class="n">OPENAI_MODEL</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"gpt-6.1-terra"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Legacy: prefer LLM_MODEL"</span><span class="p">)</span>
+    <span class="n">OPENAI_FALLBACK_MODEL</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"gpt-6-luna"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Legacy: prefer LLM_FALLBACK_MODEL"</span><span class="p">)</span>
 
-    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">&quot;OPENAI_API_KEY&quot;</span><span class="p">)</span>
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"OPENAI_API_KEY"</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">validate_openai_key</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">v</span><span class="p">:</span>
-            <span class="n">v</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">&quot;OPENAI_API_KEY&quot;</span><span class="p">)</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"OPENAI_API_KEY"</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">v</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                <span class="s2">&quot;No OPENAI_API_KEY found. Set it in .env or environment variables.&quot;</span>
+                <span class="s2">"No OPENAI_API_KEY found. Set it in .env or environment variables."</span>
             <span class="p">)</span>
         <span class="k">return</span> <span class="n">v</span>
 
@@ -2741,9 +2797,9 @@
     <span class="n">LLM_TIMEOUT_SECONDS</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="mi">300</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">&quot;Per-call LLM API timeout in seconds. Reasoning / preview models &quot;</span>
-            <span class="s2">&quot;(Gemini 3.1 Pro, o3, Opus) often need 300–600. Override in .env &quot;</span>
-            <span class="s2">&quot;or per-model via benchmarks/config/models.yaml timeout_seconds.&quot;</span>
+            <span class="s2">"Per-call LLM API timeout in seconds. Reasoning / preview models "</span>
+            <span class="s2">"(Gemini 3.1 Pro, o3, Opus) often need 300–600. Override in .env "</span>
+            <span class="s2">"or per-model via benchmarks/config/models.yaml timeout_seconds."</span>
         <span class="p">),</span>
     <span class="p">)</span>
 
@@ -2751,65 +2807,71 @@
     <span class="n">MAX_CONCURRENT_WORKFLOWS</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span>
     <span class="n">WORKFLOW_TIMEOUT</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3600</span>
     <span class="n">DEFAULT_WORKFLOW_PARAMS</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">&quot;threads&quot;</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span>
-        <span class="s2">&quot;memory&quot;</span><span class="p">:</span> <span class="s2">&quot;16G&quot;</span><span class="p">,</span>
+        <span class="s2">"threads"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span>
+        <span class="s2">"memory"</span><span class="p">:</span> <span class="s2">"16G"</span><span class="p">,</span>
     <span class="p">}</span>
 
     <span class="c1"># ── Pipeline Generation ──────────────────────────────────</span>
-    <span class="n">PIPELINE_FORMAT</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="s2">&quot;shell&quot;</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;shell | nextflow | snakemake&quot;</span><span class="p">)</span>
-    <span class="n">PIPELINE_PROFILE</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="s2">&quot;local&quot;</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Nextflow profile (local, docker, singularity, slurm)&quot;</span><span class="p">)</span>
+    <span class="n">PIPELINE_FORMAT</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"shell"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"shell | nextflow | snakemake"</span><span class="p">)</span>
+    <span class="n">PIPELINE_PROFILE</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Nextflow profile (local, docker, singularity, slurm)"</span><span class="p">)</span>
 
     <span class="c1"># ── Executor ─────────────────────────────────────────────</span>
-    <span class="n">EXECUTOR_TYPE</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;local&quot;</span>
-    <span class="n">HPC_SYSTEM</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;slurm&quot;</span>
-    <span class="n">HPC_QUEUE</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;all.q&quot;</span>
-    <span class="n">HPC_DEFAULT_MEMORY</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;4G&quot;</span>
+    <span class="n">EXECUTOR_TYPE</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"local"</span>
+    <span class="n">HPC_SYSTEM</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"slurm"</span>
+    <span class="n">HPC_QUEUE</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"all.q"</span>
+    <span class="n">HPC_DEFAULT_MEMORY</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"4G"</span>
     <span class="n">HPC_DEFAULT_CPUS</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
     <span class="n">HPC_DEFAULT_TIME</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">60</span>
 
     <span class="c1"># Aliases used by CGATExecutor</span>
-    <span class="n">SLURM_QUEUE</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;all.q&quot;</span>
-    <span class="n">SLURM_DEFAULT_MEMORY</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;4G&quot;</span>
+    <span class="n">SLURM_QUEUE</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"all.q"</span>
+    <span class="n">SLURM_DEFAULT_MEMORY</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"4G"</span>
     <span class="n">SLURM_DEFAULT_CPUS</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
 
     <span class="c1"># ── Kubernetes ───────────────────────────────────────────</span>
     <span class="n">KUBERNETES_ENABLED</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-    <span class="n">KUBERNETES_NAMESPACE</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;default&quot;</span>
-    <span class="n">KUBERNETES_SERVICE_ACCOUNT</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;default&quot;</span>
-    <span class="n">KUBERNETES_IMAGE</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;python:3.11&quot;</span>
-    <span class="n">KUBERNETES_CPU_REQUEST</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;0.5&quot;</span>
-    <span class="n">KUBERNETES_CPU_LIMIT</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;1.0&quot;</span>
-    <span class="n">KUBERNETES_MEMORY_REQUEST</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;512Mi&quot;</span>
-    <span class="n">KUBERNETES_MEMORY_LIMIT</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;1Gi&quot;</span>
+    <span class="n">KUBERNETES_NAMESPACE</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"default"</span>
+    <span class="n">KUBERNETES_SERVICE_ACCOUNT</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"default"</span>
+    <span class="n">KUBERNETES_IMAGE</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"python:3.11"</span>
+    <span class="n">KUBERNETES_CPU_REQUEST</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"0.5"</span>
+    <span class="n">KUBERNETES_CPU_LIMIT</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"1.0"</span>
+    <span class="n">KUBERNETES_MEMORY_REQUEST</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"512Mi"</span>
+    <span class="n">KUBERNETES_MEMORY_LIMIT</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"1Gi"</span>
     <span class="n">KUBERNETES_JOB_TTL</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3600</span>
 
     <span class="c1"># ── Monitoring ───────────────────────────────────────────</span>
     <span class="n">ENABLE_MONITORING</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="n">METRICS_PORT</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">9090</span>
-    <span class="n">LOG_LEVEL</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;INFO&quot;</span>
+    <span class="n">LOG_LEVEL</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"INFO"</span>
 
-    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">&quot;LOG_LEVEL&quot;</span><span class="p">)</span>
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"LOG_LEVEL"</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">validate_log_level</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="n">valid_levels</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;DEBUG&quot;</span><span class="p">,</span> <span class="s2">&quot;INFO&quot;</span><span class="p">,</span> <span class="s2">&quot;WARNING&quot;</span><span class="p">,</span> <span class="s2">&quot;ERROR&quot;</span><span class="p">,</span> <span class="s2">&quot;CRITICAL&quot;</span><span class="p">]</span>
+        <span class="n">valid_levels</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"DEBUG"</span><span class="p">,</span> <span class="s2">"INFO"</span><span class="p">,</span> <span class="s2">"WARNING"</span><span class="p">,</span> <span class="s2">"ERROR"</span><span class="p">,</span> <span class="s2">"CRITICAL"</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">valid_levels</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Invalid log level. Must be one of: </span><span class="si">{</span><span class="n">valid_levels</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid log level. Must be one of: </span><span class="si">{</span><span class="n">valid_levels</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">v</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
 
     <span class="c1"># ── Properties ───────────────────────────────────────────</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">active_api_key</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get the API key for the currently-configured LLM provider.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Get the API key for the currently-configured LLM provider.</span>
+
+<span class="sd">        Bedrock and Ollama do not use a conventional API key: Bedrock uses</span>
+<span class="sd">        the AWS credential chain; Ollama returns a sentinel so callers that</span>
+<span class="sd">        only check for a non-empty key continue to work.</span>
+<span class="sd">        """</span>
         <span class="n">key_map</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">&quot;openai&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">OPENAI_API_KEY</span><span class="p">,</span>
-            <span class="s2">&quot;anthropic&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">ANTHROPIC_API_KEY</span><span class="p">,</span>
-            <span class="s2">&quot;google&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">GOOGLE_API_KEY</span><span class="p">,</span>
-            <span class="s2">&quot;ollama&quot;</span><span class="p">:</span> <span class="s2">&quot;ollama&quot;</span><span class="p">,</span>
+            <span class="s2">"openai"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">OPENAI_API_KEY</span><span class="p">,</span>
+            <span class="s2">"anthropic"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">ANTHROPIC_API_KEY</span><span class="p">,</span>
+            <span class="s2">"google"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">GOOGLE_API_KEY</span><span class="p">,</span>
+            <span class="s2">"ollama"</span><span class="p">:</span> <span class="s2">"ollama"</span><span class="p">,</span>
+            <span class="s2">"bedrock"</span><span class="p">:</span> <span class="s2">"bedrock"</span><span class="p">,</span>
         <span class="p">}</span>
         <span class="k">return</span> <span class="n">key_map</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">LLM_PROVIDER</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">get_workflow_param</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">param_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get default workflow parameter.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Get default workflow parameter."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">DEFAULT_WORKFLOW_PARAMS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">param_name</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
               </details>
@@ -2841,6 +2903,9 @@
     <div class="doc doc-contents ">
 
         <p>Get the API key for the currently-configured LLM provider.</p>
+<p>Bedrock and Ollama do not use a conventional API key: Bedrock uses
+the AWS credential chain; Ollama returns a sentinel so callers that
+only check for a non-empty key continue to work.</p>
 
     </div>
 
@@ -2865,10 +2930,10 @@
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>flowagent/config/settings.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">196</span>
-<span class="normal">197</span>
-<span class="normal">198</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_workflow_param</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">param_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get default workflow parameter.&quot;&quot;&quot;</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_workflow_param</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">param_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Get default workflow parameter."""</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">DEFAULT_WORKFLOW_PARAMS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">param_name</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -2960,10 +3025,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

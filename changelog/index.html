@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2394,6 +2394,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#removed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removed
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2483,6 +2494,92 @@ on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>.</p>
 <h2 id="unreleased">[Unreleased]<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
+<li><strong>GEO planning path</strong>: a request that asks for raw reads to be processed
+  ("starting from the public SRA … to a per-gene count matrix") now downloads
+  the reads; "count matrix" and "metadata" select the deposited
+  supplementary files only when nothing in the prompt asks for processing.
+  The STAR branch takes its genome from the assembly named in the prompt or
+  the organism GEO records for the accession, and fails at planning time
+  rather than emitting an index step on a <code>reference.fa</code> that nothing
+  produces.</li>
+<li><strong>Planning scorer</strong>: commands inside an inline shell script
+  (<code>xargs -I{} sh -c 'prefetch {} &amp;&amp; fasterq-dump {}'</code>) are read like any
+  other command, so tools run that way are credited; shell keywords,
+  builtins and variables are never counted. Rescoring the December runs
+  changes one raw-model plan out of 1,200 (raw baseline 167 → 168 of 300).</li>
+<li><strong>Planning without local files</strong>: the download-inference prompts now
+  instruct <code>curl -fSL -o</code> (with <code>-C -</code> for resumable transfers) instead of
+  <code>wget</code>, matching the main planner; <code>wget</code> is absent on macOS. A GEO
+  kallisto request that names no assembly now uses the current assembly for
+  the organism GEO records for the accession instead of refusing to plan.</li>
+<li><strong>Planning scorer</strong>: an unquoted newline now ends a command (multi-line
+  step scripts hid tools such as <code>salmon index</code> from the tool check), and
+  the <code>geo_download_and_</code> prefix FlowAgent adds to a workflow type is
+  ignored when comparing types. Rescoring the December routing runs with
+  these changes alters no result.</li>
+<li><strong>No template recipe unless a tool is named</strong> (new planner default).
+  <code>FLOWAGENT_TEMPLATE_MODE</code> now defaults to <code>open</code>: when a request names a
+  compatible tool the matching workflow template is used as before; when it
+  names none, no recipe is shown and the model chooses tools from the data
+  type and goal. Showing the recipe "as a default" (<code>auto</code>, the short-lived
+  interim default) still drew kallisto plans for requests needing
+  strand-aware gene counts. <code>strict</code> restores the pre-revision behaviour. On
+  the 25 tool-inference prompts across four models this scored 76.7%
+  (<code>auto</code> 71.3%, raw model 55.7%, <code>strict</code> 45.0%).</li>
+<li><strong>Planning benchmarks: input files match each prompt.</strong> Every prompt now
+  declares its input-file names in <code>benchmarks/corpus/prompt_inputs.yaml</code>
+  and all lanes (FlowAgent, comparator agents, raw models) receive the same
+  list. Previously FlowAgent was told about one RNA-seq pair
+  (<code>HBR_Rep1_R1/R2.fastq.gz</code>) for every assay and the comparators were told
+  nothing; models planned QC on that pair and stopped on ChIP-seq,
+  tumour/normal and GEO requests. Results from before this change are not
+  comparable with results after it.</li>
+<li><strong>Interpretation benchmark corrected</strong> (reviewer-driven). Large inputs are
+  no longer cut to their first 24,000 characters: each gets whole-file
+  statistics (differential-expression tables now included), the rows for
+  identifiers named in the dataset's questions, and an evenly spaced row
+  sample; the exact context and its coverage are saved with each run.
+  Answer options that YAML read as numbers (<code>1:7</code> loaded as 67) are quoted
+  and the runner validates the question file before starting. All questions
+  share one instruction set. Open-ended answers are graded by judges from
+  providers other than the answering model's (default one judge per
+  provider) and the scores averaged, with agreement recorded. Results are
+  summarised by evidence class. <code>--context-mode head --char-budget 24000
+  --instructions per_class</code> reproduces the earlier behaviour.</li>
+<li><strong>Planning scorer</strong>: tools are recognised by their real entry points
+  (<code>configManta.py</code> for Manta, <code>mapper.pl</code>/<code>quantifier.pl</code> for miRDeep2, and
+  others), and the command validator's samtools, bcftools and kallisto
+  subcommand lists are complete.</li>
+<li><strong>Recovery benchmark made stricter</strong> (reviewer-driven):
+  <code>WorkflowManager._attempt_error_recovery</code> now returns a structured result
+  for every outcome, including exhausted attempts and LLM errors (previously
+  <code>None</code>), with a <code>recovery_history</code> of each fix tried. The benchmark records
+  attempted repairs separately from silent failures, fingerprints input data
+  before and after recovery, and validates recovered outputs
+  (<code>recovered_valid</code>, <code>output_valid</code>, <code>inputs_modified</code>). Unrecoverable-tier
+  faults now run the real tools (FastQC, samtools, bcftools) with declared
+  outputs; three were added (<code>truncated_bam</code>, <code>truncated_vcf</code>,
+  <code>empty_reference_fasta</code>) and <code>paired_single_mismatch</code> moved to the hard
+  tier with a real kallisto index. Catalogue: 31 faults (15 easy, 10 hard,
+  6 unrecoverable). Every step states that there is no network access and no
+  second copy of the inputs.</li>
+<li><strong>Model registry refreshed (2026-12-04)</strong> against each provider's
+  model-listing endpoint, deprecations page and price list. Added GPT-5.6
+  (Sol/Terra/Luna), GPT-6, GPT-6.1 and GPT-6.2; Claude Fable 5/5.1/5.2,
+  Opus 5/5.5, Sonnet 5/5.5 and Haiku 5.5; Gemini 3.5 Flash-Lite, 3.6 Flash,
+  3.8 Flash and Gemini 4 Carbon/Neon/Hydrogen. Entries now carry
+  <code>released</code> / <code>shutdown</code> dates.</li>
+<li><strong>Request rules for the new generations</strong>: no custom <code>temperature</code> for
+  GPT-5+, Claude Opus 4.7+ / Claude 5, or Gemini 3.6+; GPT-6 function
+  tools go through the Responses API; Claude 5 structured output uses
+  <code>output_config.format</code> and a larger default <code>max_tokens</code>; Gemini schemas
+  are stripped of <code>additionalProperties</code>.</li>
+<li><strong>AWS Bedrock LLM provider</strong> (<code>flowagent.core.providers.bedrock_provider</code>):
+  Converse / ConverseStream with structured JSON (forced tool + fallback),
+  multi-turn tool use, streaming, retries, and AWS credential-chain auth.
+  Install with <code>pip install 'flowagent[bedrock]'</code>; set <code>LLM_PROVIDER=bedrock</code>
+  and <code>AWS_REGION</code>. Benchmark registry entries and
+  <code>benchmarks/bedrock_preflight.py</code> included for open-model sweeps.</li>
 <li><strong>LLM-driven error recovery loop</strong> (<code>WorkflowManager._attempt_error_recovery</code>)
   with up to 3 retry attempts per failing step. Wired into both the
   sequential execution path and the DAG-parallel path via a new
@@ -2497,8 +2594,9 @@ on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>.</p>
   <code>flowagent.core.executor_factory.ExecutorFactory</code>: <code>local</code>, <code>cgat</code>,
   <code>hpc</code> (SLURM/SGE/TORQUE via DRMAA), <code>kubernetes</code>, <code>nextflow</code>, <code>snakemake</code>.</li>
 <li><strong>Multi-provider LLM layer</strong> (<code>flowagent.core.providers</code>): OpenAI,
-  Anthropic Claude, Google Gemini, Ollama. Switch with <code>LLM_PROVIDER</code> +
-  <code>LLM_MODEL</code>; provider auto-detected from model string when omitted.</li>
+  Anthropic Claude, Google Gemini, Ollama, AWS Bedrock. Switch with
+  <code>LLM_PROVIDER</code> + <code>LLM_MODEL</code>; provider auto-detected from model string
+  when omitted.</li>
 <li><strong>Reproducible benchmark suite</strong> under <a href="https://github.com/cribbslab/flowagent/tree/main/benchmarks"><code>benchmarks/</code></a>
   covering planning correctness (A), error recovery (B), generator
   fidelity (C), and executor coverage (D). See <a href="../benchmarking/">Benchmarking</a>.</li>
@@ -2562,6 +2660,18 @@ on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>.</p>
   <code>--executor cgat</code>, Nextflow with SLURM profile).</li>
 </ul>
 <hr />
+<h3 id="removed">Removed<a class="headerlink" href="#removed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Models the providers have shut down and for which no benchmark results
+  are stored: <code>o1</code>, <code>o3-mini</code>, <code>o4-mini</code>, <code>gpt-4-turbo</code>, <code>gpt-4.1-nano</code>,
+  the never-released <code>gpt-5.5-mini</code> placeholder, <code>claude-opus-4</code>,
+  <code>claude-sonnet-4</code>, <code>claude-sonnet-4-5</code>, <code>claude-haiku-3-5</code>,
+  <code>claude-3-5-sonnet-20241022</code>, <code>claude-3-haiku-20240307</code>,
+  <code>gemini-1.5-pro</code>, <code>gemini-1.5-flash</code>, <code>gemini-3-flash-preview</code>,
+  <code>gemini-3.1-flash-lite-preview</code>, and the Bedrock <code>jamba-1.5</code> entries.
+  Default models are now <code>gpt-6.1-terra</code> (fallback <code>gpt-6-luna</code>),
+  <code>claude-sonnet-5-5</code> and <code>gemini-3.8-flash</code>.</li>
+</ul>
 <h2 id="020-2025">[0.2.0] — 2025<a class="headerlink" href="#020-2025" title="Permanent link">&para;</a></h2>
 <p>Initial public release under the <strong>FlowAgent</strong> name.</p>
 <h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">&para;</a></h3>
@@ -2646,10 +2756,10 @@ on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

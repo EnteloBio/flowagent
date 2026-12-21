@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2465,95 +2465,95 @@
 <span class="c1"># data_cleanup.sh</span>
 
 <span class="c1"># Parse JSON arguments</span>
-<span class="nv">ARGS</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$1</span><span class="s2">&quot;</span>
-<span class="nv">WORKFLOW_DIR</span><span class="o">=</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$ARGS</span><span class="s2">&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">&#39;.workflow_dir&#39;</span><span class="k">)</span>
-<span class="nv">COMPRESS_INTERMEDIATES</span><span class="o">=</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$ARGS</span><span class="s2">&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">&#39;.compress_intermediates&#39;</span><span class="k">)</span>
+<span class="nv">ARGS</span><span class="o">=</span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span>
+<span class="nv">WORKFLOW_DIR</span><span class="o">=</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$ARGS</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.workflow_dir'</span><span class="k">)</span>
+<span class="nv">COMPRESS_INTERMEDIATES</span><span class="o">=</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$ARGS</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.compress_intermediates'</span><span class="k">)</span>
 
 <span class="c1"># Function to compress intermediate files</span>
 compress_intermediates<span class="o">()</span><span class="w"> </span><span class="o">{</span>
-<span class="w">    </span><span class="nb">local</span><span class="w"> </span><span class="nv">dir</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$1</span><span class="s2">&quot;</span>
-<span class="w">    </span>find<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$dir</span><span class="s2">&quot;</span><span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span><span class="se">\(</span><span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.sam&quot;</span><span class="w"> </span>-o<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.bed&quot;</span><span class="w"> </span><span class="se">\)</span><span class="w"> </span>-exec<span class="w"> </span>gzip<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span>
+<span class="w">    </span><span class="nb">local</span><span class="w"> </span><span class="nv">dir</span><span class="o">=</span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span>
+<span class="w">    </span>find<span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span><span class="se">\(</span><span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.sam"</span><span class="w"> </span>-o<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.bed"</span><span class="w"> </span><span class="se">\)</span><span class="w"> </span>-exec<span class="w"> </span>gzip<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span>
 <span class="o">}</span>
 
 <span class="c1"># Function to validate file integrity</span>
 validate_files<span class="o">()</span><span class="w"> </span><span class="o">{</span>
-<span class="w">    </span><span class="nb">local</span><span class="w"> </span><span class="nv">dir</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$1</span><span class="s2">&quot;</span>
+<span class="w">    </span><span class="nb">local</span><span class="w"> </span><span class="nv">dir</span><span class="o">=</span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span>
 <span class="w">    </span><span class="nb">local</span><span class="w"> </span><span class="nv">invalid_files</span><span class="o">=()</span>
 
 <span class="w">    </span><span class="c1"># Check BAM files</span>
 <span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="nv">IFS</span><span class="o">=</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>file<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<span class="w">        </span><span class="k">if</span><span class="w"> </span>!<span class="w"> </span>samtools<span class="w"> </span>quickcheck<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$file</span><span class="s2">&quot;</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<span class="w">            </span><span class="nv">invalid_files</span><span class="o">+=(</span><span class="s2">&quot;</span><span class="nv">$file</span><span class="s2">&quot;</span><span class="o">)</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span>!<span class="w"> </span>samtools<span class="w"> </span>quickcheck<span class="w"> </span><span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">            </span><span class="nv">invalid_files</span><span class="o">+=(</span><span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span><span class="o">)</span>
 <span class="w">        </span><span class="k">fi</span>
-<span class="w">    </span><span class="k">done</span><span class="w"> </span>&lt;<span class="w"> </span>&lt;<span class="o">(</span>find<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$dir</span><span class="s2">&quot;</span><span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.bam&quot;</span><span class="o">)</span>
+<span class="w">    </span><span class="k">done</span><span class="w"> </span>&lt;<span class="w"> </span>&lt;<span class="o">(</span>find<span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.bam"</span><span class="o">)</span>
 
 <span class="w">    </span><span class="c1"># Check FASTQ files</span>
 <span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="nv">IFS</span><span class="o">=</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>file<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<span class="w">        </span><span class="k">if</span><span class="w"> </span>!<span class="w"> </span>zcat<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$file</span><span class="s2">&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-q<span class="w"> </span><span class="s2">&quot;^@&quot;</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<span class="w">            </span><span class="nv">invalid_files</span><span class="o">+=(</span><span class="s2">&quot;</span><span class="nv">$file</span><span class="s2">&quot;</span><span class="o">)</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span>!<span class="w"> </span>zcat<span class="w"> </span><span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-q<span class="w"> </span><span class="s2">"^@"</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">            </span><span class="nv">invalid_files</span><span class="o">+=(</span><span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span><span class="o">)</span>
 <span class="w">        </span><span class="k">fi</span>
-<span class="w">    </span><span class="k">done</span><span class="w"> </span>&lt;<span class="w"> </span>&lt;<span class="o">(</span>find<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$dir</span><span class="s2">&quot;</span><span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.fastq.gz&quot;</span><span class="o">)</span>
+<span class="w">    </span><span class="k">done</span><span class="w"> </span>&lt;<span class="w"> </span>&lt;<span class="o">(</span>find<span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.fastq.gz"</span><span class="o">)</span>
 
-<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">invalid_files</span><span class="p">[@]</span><span class="si">}</span><span class="s2">&quot;</span>
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">invalid_files</span><span class="p">[@]</span><span class="si">}</span><span class="s2">"</span>
 <span class="o">}</span>
 
 <span class="c1"># Clean temporary files</span>
-find<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$WORKFLOW_DIR</span><span class="s2">&quot;</span><span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.tmp&quot;</span><span class="w"> </span>-delete
+find<span class="w"> </span><span class="s2">"</span><span class="nv">$WORKFLOW_DIR</span><span class="s2">"</span><span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.tmp"</span><span class="w"> </span>-delete
 
 <span class="c1"># Organize output directories</span>
-mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$WORKFLOW_DIR</span><span class="s2">&quot;</span>/<span class="o">{</span>fastqc,alignment,analysis,reports<span class="o">}</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$WORKFLOW_DIR</span><span class="s2">"</span>/<span class="o">{</span>fastqc,alignment,analysis,reports<span class="o">}</span>
 
 <span class="c1"># Compress intermediate files if requested</span>
-<span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$COMPRESS_INTERMEDIATES</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;true&quot;</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<span class="w">    </span>compress_intermediates<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$WORKFLOW_DIR</span><span class="s2">&quot;</span>
+<span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$COMPRESS_INTERMEDIATES</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"true"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">    </span>compress_intermediates<span class="w"> </span><span class="s2">"</span><span class="nv">$WORKFLOW_DIR</span><span class="s2">"</span>
 <span class="k">fi</span>
 
 <span class="c1"># Validate files</span>
-<span class="nv">invalid_files</span><span class="o">=</span><span class="k">$(</span>validate_files<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$WORKFLOW_DIR</span><span class="s2">&quot;</span><span class="k">)</span>
+<span class="nv">invalid_files</span><span class="o">=</span><span class="k">$(</span>validate_files<span class="w"> </span><span class="s2">"</span><span class="nv">$WORKFLOW_DIR</span><span class="s2">"</span><span class="k">)</span>
 
 <span class="c1"># Generate cleanup report</span>
 cat<span class="w"> </span>&gt;<span class="w"> </span>cleanup_report.json<span class="w"> </span><span class="s">&lt;&lt; EOF</span>
 <span class="s">{</span>
-<span class="s">    &quot;cleaned_temp_files&quot;: $(find &quot;$WORKFLOW_DIR&quot; -type f -name &quot;*.tmp&quot; | wc -l),</span>
-<span class="s">    &quot;compressed_files&quot;: $(find &quot;$WORKFLOW_DIR&quot; -type f -name &quot;*.gz&quot; | wc -l),</span>
-<span class="s">    &quot;invalid_files&quot;: [&quot;${invalid_files[@]}&quot;]</span>
+<span class="s">    "cleaned_temp_files": $(find "$WORKFLOW_DIR" -type f -name "*.tmp" | wc -l),</span>
+<span class="s">    "compressed_files": $(find "$WORKFLOW_DIR" -type f -name "*.gz" | wc -l),</span>
+<span class="s">    "invalid_files": ["${invalid_files[@]}"]</span>
 <span class="s">}</span>
 <span class="s">EOF</span>
 
 <span class="c1"># Output results</span>
-<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;{\&quot;cleanup_report\&quot;: \&quot;cleanup_report.json\&quot;}&quot;</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">"{\"cleanup_report\": \"cleanup_report.json\"}"</span>
 </code></pre></div>
 <h2 id="metadata">Metadata<a class="headerlink" href="#metadata" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;data_cleanup&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Universal data cleanup and organization script&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;script_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;data_cleanup.sh&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;language&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;bash&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;input_requirements&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"data_cleanup"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Universal data cleanup and organization script"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"script_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"data_cleanup.sh"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"language"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bash"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"input_requirements"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;workflow_dir&quot;</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Directory containing workflow data&quot;</span>
+<span class="w">            </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"workflow_dir"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Directory containing workflow data"</span>
 <span class="w">        </span><span class="p">},</span>
 <span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;compress_intermediates&quot;</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;boolean&quot;</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Whether to compress intermediate files&quot;</span>
+<span class="w">            </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"compress_intermediates"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"boolean"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Whether to compress intermediate files"</span>
 <span class="w">        </span><span class="p">}</span>
 <span class="w">    </span><span class="p">],</span>
-<span class="w">    </span><span class="nt">&quot;output_types&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="nt">"output_types"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;cleanup_report&quot;</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;file&quot;</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;JSON report of cleanup operations&quot;</span>
+<span class="w">            </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cleanup_report"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"file"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"JSON report of cleanup operations"</span>
 <span class="w">        </span><span class="p">}</span>
 <span class="w">    </span><span class="p">],</span>
-<span class="w">    </span><span class="nt">&quot;workflow_types&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;rna_seq&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;chip_seq&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;common&quot;</span><span class="p">],</span>
-<span class="w">    </span><span class="nt">&quot;execution_order&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="nt">&quot;after&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;all&quot;</span><span class="p">]</span>
+<span class="w">    </span><span class="nt">"workflow_types"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"rna_seq"</span><span class="p">,</span><span class="w"> </span><span class="s2">"chip_seq"</span><span class="p">,</span><span class="w"> </span><span class="s2">"common"</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"execution_order"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"after"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"all"</span><span class="p">]</span>
 <span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="nt">&quot;requirements&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="nt">&quot;system_dependencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;jq&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;samtools&quot;</span><span class="p">]</span>
+<span class="w">    </span><span class="nt">"requirements"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"system_dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"jq"</span><span class="p">,</span><span class="w"> </span><span class="s2">"samtools"</span><span class="p">]</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
@@ -2566,15 +2566,15 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>cleanup_report.json<span 
 <span class="c1"># Execute cleanup</span>
 <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">executor</span><span class="o">.</span><span class="n">execute_workflow</span><span class="p">(</span>
     <span class="n">input_data</span><span class="o">=</span><span class="p">{</span>
-        <span class="s2">&quot;workflow_dir&quot;</span><span class="p">:</span> <span class="s2">&quot;/path/to/workflow&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;compress_intermediates&quot;</span><span class="p">:</span> <span class="kc">True</span>
+        <span class="s2">"workflow_dir"</span><span class="p">:</span> <span class="s2">"/path/to/workflow"</span><span class="p">,</span>
+        <span class="s2">"compress_intermediates"</span><span class="p">:</span> <span class="kc">True</span>
     <span class="p">},</span>
-    <span class="n">workflow_type</span><span class="o">=</span><span class="s2">&quot;common&quot;</span><span class="p">,</span>
-    <span class="n">custom_script_requests</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;data_cleanup&quot;</span><span class="p">]</span>
+    <span class="n">workflow_type</span><span class="o">=</span><span class="s2">"common"</span><span class="p">,</span>
+    <span class="n">custom_script_requests</span><span class="o">=</span><span class="p">[</span><span class="s2">"data_cleanup"</span><span class="p">]</span>
 <span class="p">)</span>
 
 <span class="c1"># Access cleanup report</span>
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="s2">&quot;cleanup_report&quot;</span><span class="p">])</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="s2">"cleanup_report"</span><span class="p">])</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">cleanup_report</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="output-format">Output Format<a class="headerlink" href="#output-format" title="Permanent link">&para;</a></h2>
@@ -2693,10 +2693,10 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>cleanup_report.json<span 
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

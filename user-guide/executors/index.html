@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2624,24 +2624,24 @@ generated pipelines.</p>
 <h2 id="local"><code>local</code><a class="headerlink" href="#local" title="Permanent link">&para;</a></h2>
 <p>The default. Each step runs as a <code>bash -c</code> subprocess. Stdout/stderr are
 captured to <code>&lt;output&gt;/logs/&lt;step_name&gt;.log</code>.</p>
-<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;...&quot;</span><span class="w"> </span>--executor<span class="w"> </span><span class="nb">local</span><span class="w">   </span><span class="c1"># or omit; this is default</span>
+<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"..."</span><span class="w"> </span>--executor<span class="w"> </span><span class="nb">local</span><span class="w">   </span><span class="c1"># or omit; this is default</span>
 </code></pre></div>
 <p>No external dependencies. Honours <code>cwd</code> from the step dict.</p>
 <h2 id="cgat"><code>cgat</code><a class="headerlink" href="#cgat" title="Permanent link">&para;</a></h2>
 <p>Submits each step through <code>cgatcore.pipeline.submit()</code>. Inherits cluster
 config from <code>.cgat.yml</code> at the repo root.</p>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;.[hpc]&quot;</span>
-flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;...&quot;</span><span class="w"> </span>--executor<span class="w"> </span>cgat
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[hpc]"</span>
+flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"..."</span><span class="w"> </span>--executor<span class="w"> </span>cgat
 </code></pre></div>
 <p>Requires a working CGAT-core install + cluster credentials.</p>
 <h2 id="hpc"><code>hpc</code><a class="headerlink" href="#hpc" title="Permanent link">&para;</a></h2>
 <p>Direct DRMAA submission. Maps the plan's <code>resources</code> block to scheduler
 options (see <a href="../hpc/">HPC Configuration</a> for the per-scheduler mapping).</p>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;.[hpc]&quot;</span>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[hpc]"</span>
 <span class="c1"># Plus DRMAA library matching your scheduler:</span>
 <span class="c1">#   slurm-drmaa, libdrmaa.so (SGE), pbs-drmaa (TORQUE)</span>
 
-flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;...&quot;</span><span class="w"> </span>--executor<span class="w"> </span>hpc<span class="w"> </span>--hpc-system<span class="w"> </span>slurm
+flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"..."</span><span class="w"> </span>--executor<span class="w"> </span>hpc<span class="w"> </span>--hpc-system<span class="w"> </span>slurm
 </code></pre></div>
 <p>Each step becomes one job. Job IDs are logged; failures fall through to
 the <a href="../error-recovery/">error recovery loop</a> which sees the actual job
@@ -2650,10 +2650,10 @@ stderr.</p>
 <p>Each step becomes a Kubernetes <code>Job</code> via <code>BatchV1Api.create_namespaced_job()</code>.
 Container images come from the same registry as the Nextflow generator;
 falls back to <code>bash:latest</code> for shell steps.</p>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;.[kubernetes]&quot;</span>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[kubernetes]"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">KUBERNETES_ENABLED</span><span class="o">=</span><span class="nb">true</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">KUBERNETES_NAMESPACE</span><span class="o">=</span>flowagent
-flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;...&quot;</span><span class="w"> </span>--executor<span class="w"> </span>kubernetes
+flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"..."</span><span class="w"> </span>--executor<span class="w"> </span>kubernetes
 </code></pre></div>
 <p>Honours <code>KUBERNETES_JOB_TTL</code> for cleanup. Logs are retrieved via
 <code>CoreV1Api.read_namespaced_pod_log()</code>.</p>
@@ -2661,7 +2661,7 @@ flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">
 <p>Generates a <code>main.nf</code> (via <code>NextflowGenerator</code>) and runs it through
 <code>nextflow run main.nf -profile &lt;profile&gt; -resume</code>. This is the
 recommended path for HPC + container environments.</p>
-<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;...&quot;</span><span class="w"> </span>--pipeline-format<span class="w"> </span>nextflow<span class="w"> </span>--profile<span class="w"> </span>slurm
+<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"..."</span><span class="w"> </span>--pipeline-format<span class="w"> </span>nextflow<span class="w"> </span>--profile<span class="w"> </span>slurm
 </code></pre></div>
 <p>Live ANSI progress is shown in your terminal; on failure,
 <code>.nextflow.log</code> is read for error recovery.</p>
@@ -2669,7 +2669,7 @@ recommended path for HPC + container environments.</p>
 <p>Generates a <code>Snakefile</code> (via <code>SnakemakeGenerator</code>) and runs
 <code>snakemake --cores N -s Snakefile --use-conda</code>. Per-rule conda envs are
 auto-created.</p>
-<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;...&quot;</span><span class="w"> </span>--pipeline-format<span class="w"> </span>snakemake
+<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"..."</span><span class="w"> </span>--pipeline-format<span class="w"> </span>snakemake
 </code></pre></div>
 <p>Output is <code>tee</code>-ed to <code>snakemake.log</code> for both live display and post-mortem.
 <code>set -o pipefail</code> is enabled so the actual snakemake exit code propagates
@@ -2678,20 +2678,20 @@ through the <code>tee</code> pipe (this matters for failure detection).</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flowagent.core.executor_factory</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExecutorFactory</span>
 
 <span class="c1"># Local</span>
-<span class="n">exe</span> <span class="o">=</span> <span class="n">ExecutorFactory</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">&quot;local&quot;</span><span class="p">)</span>
+<span class="n">exe</span> <span class="o">=</span> <span class="n">ExecutorFactory</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">"local"</span><span class="p">)</span>
 
 <span class="c1"># Nextflow with a custom profile</span>
-<span class="n">exe</span> <span class="o">=</span> <span class="n">ExecutorFactory</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">&quot;nextflow&quot;</span><span class="p">,</span> <span class="n">profile</span><span class="o">=</span><span class="s2">&quot;docker&quot;</span><span class="p">)</span>
+<span class="n">exe</span> <span class="o">=</span> <span class="n">ExecutorFactory</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">"nextflow"</span><span class="p">,</span> <span class="n">profile</span><span class="o">=</span><span class="s2">"docker"</span><span class="p">)</span>
 
 <span class="c1"># Snakemake with N cores</span>
-<span class="n">exe</span> <span class="o">=</span> <span class="n">ExecutorFactory</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">&quot;snakemake&quot;</span><span class="p">,</span> <span class="n">cores</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">exe</span> <span class="o">=</span> <span class="n">ExecutorFactory</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">"snakemake"</span><span class="p">,</span> <span class="n">cores</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
 
 <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">exe</span><span class="o">.</span><span class="n">execute_step</span><span class="p">({</span>
-    <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;fastqc&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;command&quot;</span><span class="p">:</span> <span class="s2">&quot;fastqc reads.fastq.gz -o results/&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;dependencies&quot;</span><span class="p">:</span> <span class="p">[],</span>
-    <span class="s2">&quot;outputs&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;results/reads_fastqc.html&quot;</span><span class="p">],</span>
-    <span class="s2">&quot;resources&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;cpus&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;memory&quot;</span><span class="p">:</span> <span class="s2">&quot;1G&quot;</span><span class="p">,</span> <span class="s2">&quot;time_min&quot;</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span>
+    <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"fastqc"</span><span class="p">,</span>
+    <span class="s2">"command"</span><span class="p">:</span> <span class="s2">"fastqc reads.fastq.gz -o results/"</span><span class="p">,</span>
+    <span class="s2">"dependencies"</span><span class="p">:</span> <span class="p">[],</span>
+    <span class="s2">"outputs"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"results/reads_fastqc.html"</span><span class="p">],</span>
+    <span class="s2">"resources"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"cpus"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"memory"</span><span class="p">:</span> <span class="s2">"1G"</span><span class="p">,</span> <span class="s2">"time_min"</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span>
 <span class="p">})</span>
 </code></pre></div>
 <h2 id="how-execution-backends-are-validated">How execution backends are validated<a class="headerlink" href="#how-execution-backends-are-validated" title="Permanent link">&para;</a></h2>
@@ -2778,10 +2778,10 @@ without SLURM or K8s available.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

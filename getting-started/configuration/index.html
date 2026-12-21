@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2424,9 +2424,9 @@
 <h1 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h1>
 <h2 id="llm-provider-configuration">LLM Provider Configuration<a class="headerlink" href="#llm-provider-configuration" title="Permanent link">&para;</a></h2>
 <p>FlowAgent supports multiple LLM providers. Set your provider and model in <code>.env</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">LLM_PROVIDER</span><span class="o">=</span>openai<span class="w">           </span><span class="c1"># openai | anthropic | google | ollama</span>
-<span class="nv">LLM_MODEL</span><span class="o">=</span>gpt-4.1<span class="w">             </span><span class="c1"># Primary model</span>
-<span class="nv">LLM_FALLBACK_MODEL</span><span class="o">=</span>gpt-4.1-mini<span class="w">  </span><span class="c1"># Fallback if primary unavailable</span>
+<div class="highlight"><pre><span></span><code><span class="nv">LLM_PROVIDER</span><span class="o">=</span>openai<span class="w">           </span><span class="c1"># openai | anthropic | google | ollama | bedrock</span>
+<span class="nv">LLM_MODEL</span><span class="o">=</span>gpt-6.2-sol<span class="w">             </span><span class="c1"># Primary model</span>
+<span class="nv">LLM_FALLBACK_MODEL</span><span class="o">=</span>gpt-6-luna<span class="w">  </span><span class="c1"># Fallback if primary unavailable</span>
 </code></pre></div>
 <h3 id="provider-api-keys">Provider API keys<a class="headerlink" href="#provider-api-keys" title="Permanent link">&para;</a></h3>
 <p>Set the key matching your chosen provider:</p>
@@ -2454,18 +2454,18 @@
 <tbody>
 <tr>
 <td>OpenAI</td>
-<td><code>gpt-5.4-mini</code>, <code>gpt-4.1</code></td>
-<td><code>gpt-5.5</code> / <code>gpt-5.4</code> for flagship; <code>gpt-5.4-nano</code> for lightweight</td>
+<td><code>gpt-6.1-terra</code>, <code>gpt-6.2-sol</code></td>
+<td><code>gpt-6.2-astra</code> for the hardest analyses; <code>gpt-6-luna</code> for lightweight</td>
 </tr>
 <tr>
 <td>Anthropic</td>
-<td><code>claude-sonnet-4-6</code></td>
-<td><code>claude-opus-4-8</code> for complex analysis</td>
+<td><code>claude-sonnet-5-5</code></td>
+<td><code>claude-opus-5-5</code> for complex analysis; <code>claude-haiku-5-5</code> for lightweight</td>
 </tr>
 <tr>
 <td>Google</td>
-<td><code>gemini-2.5-flash</code>, <code>gemini-3.5-flash</code></td>
-<td><code>gemini-2.5-pro</code> / <code>gemini-3.1-pro-preview</code> for longer reasoning</td>
+<td><code>gemini-3.8-flash</code>, <code>gemini-4-hydrogen</code></td>
+<td><code>gemini-4-carbon</code> for longer reasoning; <code>gemini-3.5-flash-lite</code> for lightweight</td>
 </tr>
 <tr>
 <td>Ollama</td>
@@ -2479,15 +2479,15 @@
 <li>
 <p>Workflow execution (OpenAI):
    <div class="highlight"><pre><span></span><code><span class="nv">LLM_PROVIDER</span><span class="o">=</span>openai
-<span class="nv">LLM_MODEL</span><span class="o">=</span>gpt-4.1
-flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;Analyze RNA-seq data in my fastq.gz files using Kallisto...&quot;</span>
+<span class="nv">LLM_MODEL</span><span class="o">=</span>gpt-6.2-sol
+flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"Analyze RNA-seq data in my fastq.gz files using Kallisto..."</span>
 </code></pre></div></p>
 </li>
 <li>
 <p>Report generation (Anthropic):
    <div class="highlight"><pre><span></span><code><span class="nv">LLM_PROVIDER</span><span class="o">=</span>anthropic
 <span class="nv">LLM_MODEL</span><span class="o">=</span>claude-sonnet-4-6
-flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;analyze workflow results&quot;</span><span class="w"> </span>--analysis-dir<span class="o">=</span>results
+flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"analyze workflow results"</span><span class="w"> </span>--analysis-dir<span class="o">=</span>results
 </code></pre></div></p>
 </li>
 <li>
@@ -2495,12 +2495,21 @@ flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">
    <div class="highlight"><pre><span></span><code><span class="nv">LLM_PROVIDER</span><span class="o">=</span>ollama
 <span class="nv">LLM_MODEL</span><span class="o">=</span>llama4
 <span class="nv">LLM_BASE_URL</span><span class="o">=</span>http://localhost:11434/v1
-flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;Analyze my ChIP-seq data...&quot;</span>
+flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"Analyze my ChIP-seq data..."</span>
+</code></pre></div></p>
+</li>
+<li>
+<p>AWS Bedrock (open / partner models):
+   <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'flowagent[bedrock]'</span>
+<span class="nv">LLM_PROVIDER</span><span class="o">=</span>bedrock
+<span class="nv">LLM_MODEL</span><span class="o">=</span>deepseek.v3.2
+<span class="nv">AWS_REGION</span><span class="o">=</span>us-east-1
+flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"RNA-seq with kallisto..."</span>
 </code></pre></div></p>
 </li>
 </ol>
 <p>You can also override the model for a single run:
-<div class="highlight"><pre><span></span><code><span class="nv">LLM_MODEL</span><span class="o">=</span>gpt-4.1-mini<span class="w"> </span>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;quick QC check on my fastq files&quot;</span>
+<div class="highlight"><pre><span></span><code><span class="nv">LLM_MODEL</span><span class="o">=</span>gpt-6-luna<span class="w"> </span>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"quick QC check on my fastq files"</span>
 </code></pre></div></p>
 
 
@@ -2567,10 +2576,10 @@ flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2597,81 +2597,81 @@
 <span class="normal">135</span>
 <span class="normal">136</span>
 <span class="normal">137</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">MetricsCollector</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Collects and exposes metrics for monitoring.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Collects and exposes metrics for monitoring."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize metrics collector.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Initialize metrics collector."""</span>
         <span class="c1"># Workflow metrics</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">workflow_duration</span> <span class="o">=</span> <span class="n">Histogram</span><span class="p">(</span>
-            <span class="s2">&quot;workflow_duration_seconds&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;Time spent executing workflows&quot;</span><span class="p">,</span>
-            <span class="p">[</span><span class="s2">&quot;workflow_type&quot;</span><span class="p">]</span>
+            <span class="s2">"workflow_duration_seconds"</span><span class="p">,</span>
+            <span class="s2">"Time spent executing workflows"</span><span class="p">,</span>
+            <span class="p">[</span><span class="s2">"workflow_type"</span><span class="p">]</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">workflow_status</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span>
-            <span class="s2">&quot;workflow_status_total&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;Workflow execution status&quot;</span><span class="p">,</span>
-            <span class="p">[</span><span class="s2">&quot;workflow_type&quot;</span><span class="p">,</span> <span class="s2">&quot;status&quot;</span><span class="p">]</span>
+            <span class="s2">"workflow_status_total"</span><span class="p">,</span>
+            <span class="s2">"Workflow execution status"</span><span class="p">,</span>
+            <span class="p">[</span><span class="s2">"workflow_type"</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">]</span>
         <span class="p">)</span>
 
         <span class="c1"># Agent metrics</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">agent_execution_duration</span> <span class="o">=</span> <span class="n">Histogram</span><span class="p">(</span>
-            <span class="s2">&quot;agent_execution_duration_seconds&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;Time spent in agent execution&quot;</span><span class="p">,</span>
-            <span class="p">[</span><span class="s2">&quot;agent_name&quot;</span><span class="p">,</span> <span class="s2">&quot;operation&quot;</span><span class="p">]</span>
+            <span class="s2">"agent_execution_duration_seconds"</span><span class="p">,</span>
+            <span class="s2">"Time spent in agent execution"</span><span class="p">,</span>
+            <span class="p">[</span><span class="s2">"agent_name"</span><span class="p">,</span> <span class="s2">"operation"</span><span class="p">]</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">agent_errors</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span>
-            <span class="s2">&quot;agent_errors_total&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;Number of agent errors&quot;</span><span class="p">,</span>
-            <span class="p">[</span><span class="s2">&quot;agent_name&quot;</span><span class="p">,</span> <span class="s2">&quot;error_type&quot;</span><span class="p">]</span>
+            <span class="s2">"agent_errors_total"</span><span class="p">,</span>
+            <span class="s2">"Number of agent errors"</span><span class="p">,</span>
+            <span class="p">[</span><span class="s2">"agent_name"</span><span class="p">,</span> <span class="s2">"error_type"</span><span class="p">]</span>
         <span class="p">)</span>
 
         <span class="c1"># Resource metrics</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">active_workflows</span> <span class="o">=</span> <span class="n">Gauge</span><span class="p">(</span>
-            <span class="s2">&quot;active_workflows&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;Number of currently active workflows&quot;</span>
+            <span class="s2">"active_workflows"</span><span class="p">,</span>
+            <span class="s2">"Number of currently active workflows"</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">memory_usage</span> <span class="o">=</span> <span class="n">Gauge</span><span class="p">(</span>
-            <span class="s2">&quot;memory_usage_bytes&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;Current memory usage&quot;</span>
+            <span class="s2">"memory_usage_bytes"</span><span class="p">,</span>
+            <span class="s2">"Current memory usage"</span>
         <span class="p">)</span>
 
         <span class="c1"># API metrics</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">api_requests</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span>
-            <span class="s2">&quot;api_requests_total&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;Number of API requests&quot;</span><span class="p">,</span>
-            <span class="p">[</span><span class="s2">&quot;endpoint&quot;</span><span class="p">,</span> <span class="s2">&quot;method&quot;</span><span class="p">,</span> <span class="s2">&quot;status&quot;</span><span class="p">]</span>
+            <span class="s2">"api_requests_total"</span><span class="p">,</span>
+            <span class="s2">"Number of API requests"</span><span class="p">,</span>
+            <span class="p">[</span><span class="s2">"endpoint"</span><span class="p">,</span> <span class="s2">"method"</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">]</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">api_latency</span> <span class="o">=</span> <span class="n">Histogram</span><span class="p">(</span>
-            <span class="s2">&quot;api_latency_seconds&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;API request latency&quot;</span><span class="p">,</span>
-            <span class="p">[</span><span class="s2">&quot;endpoint&quot;</span><span class="p">]</span>
+            <span class="s2">"api_latency_seconds"</span><span class="p">,</span>
+            <span class="s2">"API request latency"</span><span class="p">,</span>
+            <span class="p">[</span><span class="s2">"endpoint"</span><span class="p">]</span>
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">start_metrics_server</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Start the Prometheus metrics server.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Start the Prometheus metrics server."""</span>
         <span class="k">if</span> <span class="n">settings</span><span class="o">.</span><span class="n">ENABLE_MONITORING</span><span class="p">:</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="n">start_http_server</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">METRICS_PORT</span><span class="p">)</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Metrics server started on port </span><span class="si">{</span><span class="n">settings</span><span class="o">.</span><span class="n">METRICS_PORT</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Metrics server started on port </span><span class="si">{</span><span class="n">settings</span><span class="o">.</span><span class="n">METRICS_PORT</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Failed to start metrics server: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to start metrics server: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="nd">@contextmanager</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">measure_workflow_duration</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">workflow_type</span><span class="p">:</span> <span class="nb">str</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Measure workflow execution duration.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Measure workflow execution duration."""</span>
         <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">active_workflows</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
 
         <span class="k">try</span><span class="p">:</span>
             <span class="k">yield</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">workflow_status</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span>
-                <span class="n">workflow_type</span><span class="o">=</span><span class="n">workflow_type</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">&quot;success&quot;</span>
+                <span class="n">workflow_type</span><span class="o">=</span><span class="n">workflow_type</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">"success"</span>
             <span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
         <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">workflow_status</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span>
-                <span class="n">workflow_type</span><span class="o">=</span><span class="n">workflow_type</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">&quot;error&quot;</span>
+                <span class="n">workflow_type</span><span class="o">=</span><span class="n">workflow_type</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">"error"</span>
             <span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
             <span class="k">raise</span>
         <span class="k">finally</span><span class="p">:</span>
@@ -2683,7 +2683,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">measure_agent_duration</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">operation</span><span class="p">:</span> <span class="nb">str</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Measure agent operation duration.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Measure agent operation duration."""</span>
         <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="k">yield</span>
@@ -2694,7 +2694,7 @@
             <span class="p">)</span><span class="o">.</span><span class="n">observe</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">record_agent_error</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">error_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Record an agent error.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Record an agent error."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">agent_errors</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span>
             <span class="n">agent_name</span><span class="o">=</span><span class="n">agent_name</span><span class="p">,</span> <span class="n">error_type</span><span class="o">=</span><span class="n">error_type</span>
         <span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
@@ -2702,14 +2702,14 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">record_api_request</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">endpoint</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">status</span><span class="p">:</span> <span class="nb">int</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Record an API request.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Record an API request."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">api_requests</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span>
             <span class="n">endpoint</span><span class="o">=</span><span class="n">endpoint</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span>
         <span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
 
     <span class="nd">@contextmanager</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">measure_api_latency</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">endpoint</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Measure API request latency.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Measure API request latency."""</span>
         <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="k">yield</span>
@@ -2718,7 +2718,7 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">api_latency</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span><span class="n">endpoint</span><span class="o">=</span><span class="n">endpoint</span><span class="p">)</span><span class="o">.</span><span class="n">observe</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">update_memory_usage</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">usage_bytes</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Update memory usage metric.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Update memory usage metric."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">memory_usage</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">usage_bytes</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
               </details>
@@ -2799,51 +2799,51 @@
 <span class="normal">61</span>
 <span class="normal">62</span>
 <span class="normal">63</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Initialize metrics collector.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Initialize metrics collector."""</span>
     <span class="c1"># Workflow metrics</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">workflow_duration</span> <span class="o">=</span> <span class="n">Histogram</span><span class="p">(</span>
-        <span class="s2">&quot;workflow_duration_seconds&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;Time spent executing workflows&quot;</span><span class="p">,</span>
-        <span class="p">[</span><span class="s2">&quot;workflow_type&quot;</span><span class="p">]</span>
+        <span class="s2">"workflow_duration_seconds"</span><span class="p">,</span>
+        <span class="s2">"Time spent executing workflows"</span><span class="p">,</span>
+        <span class="p">[</span><span class="s2">"workflow_type"</span><span class="p">]</span>
     <span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">workflow_status</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span>
-        <span class="s2">&quot;workflow_status_total&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;Workflow execution status&quot;</span><span class="p">,</span>
-        <span class="p">[</span><span class="s2">&quot;workflow_type&quot;</span><span class="p">,</span> <span class="s2">&quot;status&quot;</span><span class="p">]</span>
+        <span class="s2">"workflow_status_total"</span><span class="p">,</span>
+        <span class="s2">"Workflow execution status"</span><span class="p">,</span>
+        <span class="p">[</span><span class="s2">"workflow_type"</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">]</span>
     <span class="p">)</span>
 
     <span class="c1"># Agent metrics</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">agent_execution_duration</span> <span class="o">=</span> <span class="n">Histogram</span><span class="p">(</span>
-        <span class="s2">&quot;agent_execution_duration_seconds&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;Time spent in agent execution&quot;</span><span class="p">,</span>
-        <span class="p">[</span><span class="s2">&quot;agent_name&quot;</span><span class="p">,</span> <span class="s2">&quot;operation&quot;</span><span class="p">]</span>
+        <span class="s2">"agent_execution_duration_seconds"</span><span class="p">,</span>
+        <span class="s2">"Time spent in agent execution"</span><span class="p">,</span>
+        <span class="p">[</span><span class="s2">"agent_name"</span><span class="p">,</span> <span class="s2">"operation"</span><span class="p">]</span>
     <span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">agent_errors</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span>
-        <span class="s2">&quot;agent_errors_total&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;Number of agent errors&quot;</span><span class="p">,</span>
-        <span class="p">[</span><span class="s2">&quot;agent_name&quot;</span><span class="p">,</span> <span class="s2">&quot;error_type&quot;</span><span class="p">]</span>
+        <span class="s2">"agent_errors_total"</span><span class="p">,</span>
+        <span class="s2">"Number of agent errors"</span><span class="p">,</span>
+        <span class="p">[</span><span class="s2">"agent_name"</span><span class="p">,</span> <span class="s2">"error_type"</span><span class="p">]</span>
     <span class="p">)</span>
 
     <span class="c1"># Resource metrics</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">active_workflows</span> <span class="o">=</span> <span class="n">Gauge</span><span class="p">(</span>
-        <span class="s2">&quot;active_workflows&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;Number of currently active workflows&quot;</span>
+        <span class="s2">"active_workflows"</span><span class="p">,</span>
+        <span class="s2">"Number of currently active workflows"</span>
     <span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">memory_usage</span> <span class="o">=</span> <span class="n">Gauge</span><span class="p">(</span>
-        <span class="s2">&quot;memory_usage_bytes&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;Current memory usage&quot;</span>
+        <span class="s2">"memory_usage_bytes"</span><span class="p">,</span>
+        <span class="s2">"Current memory usage"</span>
     <span class="p">)</span>
 
     <span class="c1"># API metrics</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">api_requests</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span>
-        <span class="s2">&quot;api_requests_total&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;Number of API requests&quot;</span><span class="p">,</span>
-        <span class="p">[</span><span class="s2">&quot;endpoint&quot;</span><span class="p">,</span> <span class="s2">&quot;method&quot;</span><span class="p">,</span> <span class="s2">&quot;status&quot;</span><span class="p">]</span>
+        <span class="s2">"api_requests_total"</span><span class="p">,</span>
+        <span class="s2">"Number of API requests"</span><span class="p">,</span>
+        <span class="p">[</span><span class="s2">"endpoint"</span><span class="p">,</span> <span class="s2">"method"</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">]</span>
     <span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">api_latency</span> <span class="o">=</span> <span class="n">Histogram</span><span class="p">(</span>
-        <span class="s2">&quot;api_latency_seconds&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;API request latency&quot;</span><span class="p">,</span>
-        <span class="p">[</span><span class="s2">&quot;endpoint&quot;</span><span class="p">]</span>
+        <span class="s2">"api_latency_seconds"</span><span class="p">,</span>
+        <span class="s2">"API request latency"</span><span class="p">,</span>
+        <span class="p">[</span><span class="s2">"endpoint"</span><span class="p">]</span>
     <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -2883,7 +2883,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">measure_agent_duration</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">operation</span><span class="p">:</span> <span class="nb">str</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Measure agent operation duration.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Measure agent operation duration."""</span>
     <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">yield</span>
@@ -2924,7 +2924,7 @@
 <span class="normal">132</span>
 <span class="normal">133</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@contextmanager</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">measure_api_latency</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">endpoint</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Measure API request latency.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Measure API request latency."""</span>
     <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">yield</span>
@@ -2978,18 +2978,18 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">measure_workflow_duration</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span> <span class="n">workflow_type</span><span class="p">:</span> <span class="nb">str</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Measure workflow execution duration.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Measure workflow execution duration."""</span>
     <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">active_workflows</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
 
     <span class="k">try</span><span class="p">:</span>
         <span class="k">yield</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">workflow_status</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span>
-            <span class="n">workflow_type</span><span class="o">=</span><span class="n">workflow_type</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">&quot;success&quot;</span>
+            <span class="n">workflow_type</span><span class="o">=</span><span class="n">workflow_type</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">"success"</span>
         <span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
     <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">workflow_status</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span>
-            <span class="n">workflow_type</span><span class="o">=</span><span class="n">workflow_type</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">&quot;error&quot;</span>
+            <span class="n">workflow_type</span><span class="o">=</span><span class="n">workflow_type</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">"error"</span>
         <span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
         <span class="k">raise</span>
     <span class="k">finally</span><span class="p">:</span>
@@ -3023,7 +3023,7 @@
 <span class="normal">113</span>
 <span class="normal">114</span>
 <span class="normal">115</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">record_agent_error</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">error_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Record an agent error.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Record an agent error."""</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">agent_errors</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span>
         <span class="n">agent_name</span><span class="o">=</span><span class="n">agent_name</span><span class="p">,</span> <span class="n">error_type</span><span class="o">=</span><span class="n">error_type</span>
     <span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
@@ -3058,7 +3058,7 @@
 <span class="normal">123</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">record_api_request</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span> <span class="n">endpoint</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">status</span><span class="p">:</span> <span class="nb">int</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Record an API request.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Record an API request."""</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">api_requests</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span>
         <span class="n">endpoint</span><span class="o">=</span><span class="n">endpoint</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span>
     <span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
@@ -3092,13 +3092,13 @@
 <span class="normal">70</span>
 <span class="normal">71</span>
 <span class="normal">72</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">start_metrics_server</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Start the Prometheus metrics server.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Start the Prometheus metrics server."""</span>
     <span class="k">if</span> <span class="n">settings</span><span class="o">.</span><span class="n">ENABLE_MONITORING</span><span class="p">:</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">start_http_server</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">METRICS_PORT</span><span class="p">)</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Metrics server started on port </span><span class="si">{</span><span class="n">settings</span><span class="o">.</span><span class="n">METRICS_PORT</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Metrics server started on port </span><span class="si">{</span><span class="n">settings</span><span class="o">.</span><span class="n">METRICS_PORT</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Failed to start metrics server: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to start metrics server: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3124,7 +3124,7 @@
               <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">135</span>
 <span class="normal">136</span>
 <span class="normal">137</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">update_memory_usage</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">usage_bytes</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Update memory usage metric.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Update memory usage metric."""</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">memory_usage</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">usage_bytes</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -3216,10 +3216,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

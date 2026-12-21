@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2675,19 +2675,19 @@
     <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">args</span><span class="p">,</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Main entry point for the CLI.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Main entry point for the CLI."""</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">&quot;model&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
-            <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;LLM_MODEL&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">model</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"LLM_MODEL"</span><span class="p">]</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">model</span>
             <span class="c1"># Infer provider from model prefix unless user set it explicitly.</span>
-            <span class="k">if</span> <span class="s2">&quot;LLM_PROVIDER&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">:</span>
+            <span class="k">if</span> <span class="s2">"LLM_PROVIDER"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">:</span>
                 <span class="kn">from</span><span class="w"> </span><span class="nn">.core.providers.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">_infer_provider</span>
-                <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;LLM_PROVIDER&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">_infer_provider</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">model</span><span class="p">)</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"LLM_PROVIDER"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_infer_provider</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">model</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">&quot;no_dag&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-            <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;LLM_DAG_AWARE&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;false&quot;</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">"no_dag"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"LLM_DAG_AWARE"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"false"</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                <span class="s2">&quot;DAG-blind planner mode enabled (LLM_DAG_AWARE=false)&quot;</span>
+                <span class="s2">"DAG-blind planner mode enabled (LLM_DAG_AWARE=false)"</span>
             <span class="p">)</span>
 
         <span class="c1"># --preset shortcut</span>
@@ -2696,15 +2696,15 @@
             <span class="kn">from</span><span class="w"> </span><span class="nn">.core.pipeline_planner</span><span class="w"> </span><span class="kn">import</span> <span class="n">gather_pipeline_context</span>
             <span class="n">plan</span> <span class="o">=</span> <span class="n">get_preset</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">preset</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">plan</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;, &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">list_presets</span><span class="p">())</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unknown preset &#39;</span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">preset</span><span class="si">}</span><span class="s2">&#39;. Available: </span><span class="si">{</span><span class="n">names</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Using preset workflow: </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">plan</span><span class="p">[</span><span class="s2">&quot;name&quot;</span><span class="p">])</span>
+                <span class="n">names</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">list_presets</span><span class="p">())</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown preset '</span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">preset</span><span class="si">}</span><span class="s2">'. Available: </span><span class="si">{</span><span class="n">names</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Using preset workflow: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"name"</span><span class="p">])</span>
 
-            <span class="n">samplesheet_path</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">&quot;samplesheet&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="n">samplesheet_path</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">"samplesheet"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
             <span class="c1"># Run planning phase to resolve references</span>
             <span class="n">ctx</span> <span class="o">=</span> <span class="k">await</span> <span class="n">gather_pipeline_context</span><span class="p">(</span>
                 <span class="n">prompt</span><span class="p">,</span>
-                <span class="n">interactive</span><span class="o">=</span><span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">&quot;non_interactive&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+                <span class="n">interactive</span><span class="o">=</span><span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">"non_interactive"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
                 <span class="n">samplesheet</span><span class="o">=</span><span class="n">samplesheet_path</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="n">plan</span> <span class="o">=</span> <span class="n">apply_context_to_preset</span><span class="p">(</span><span class="n">plan</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
@@ -2715,35 +2715,35 @@
             <span class="kn">from</span><span class="w"> </span><span class="nn">.core.agent_types</span><span class="w"> </span><span class="kn">import</span> <span class="n">Workflow</span><span class="p">,</span> <span class="n">WorkflowStep</span>
             <span class="n">wm</span> <span class="o">=</span> <span class="n">WorkflowManager</span><span class="p">(</span><span class="n">executor_type</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">executor</span> <span class="ow">or</span> <span class="n">Settings</span><span class="p">()</span><span class="o">.</span><span class="n">EXECUTOR_TYPE</span><span class="p">)</span>
             <span class="n">steps</span> <span class="o">=</span> <span class="p">[</span><span class="n">WorkflowStep</span><span class="p">(</span>
-                <span class="n">name</span><span class="o">=</span><span class="n">s</span><span class="p">[</span><span class="s2">&quot;name&quot;</span><span class="p">],</span> <span class="n">command</span><span class="o">=</span><span class="n">s</span><span class="p">[</span><span class="s2">&quot;command&quot;</span><span class="p">],</span>
-                <span class="n">dependencies</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;dependencies&quot;</span><span class="p">,</span> <span class="p">[]),</span>
-                <span class="n">description</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;description&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">),</span>
-            <span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">plan</span><span class="p">[</span><span class="s2">&quot;steps&quot;</span><span class="p">]]</span>
-            <span class="n">wf</span> <span class="o">=</span> <span class="n">Workflow</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">plan</span><span class="p">[</span><span class="s2">&quot;name&quot;</span><span class="p">],</span> <span class="n">description</span><span class="o">=</span><span class="n">plan</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;description&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">),</span> <span class="n">steps</span><span class="o">=</span><span class="n">steps</span><span class="p">)</span>
+                <span class="n">name</span><span class="o">=</span><span class="n">s</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">command</span><span class="o">=</span><span class="n">s</span><span class="p">[</span><span class="s2">"command"</span><span class="p">],</span>
+                <span class="n">dependencies</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dependencies"</span><span class="p">,</span> <span class="p">[]),</span>
+                <span class="n">description</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+            <span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"steps"</span><span class="p">]]</span>
+            <span class="n">wf</span> <span class="o">=</span> <span class="n">Workflow</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">plan</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">description</span><span class="o">=</span><span class="n">plan</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span> <span class="n">steps</span><span class="o">=</span><span class="n">steps</span><span class="p">)</span>
             <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">wm</span><span class="o">.</span><span class="n">execute_workflow</span><span class="p">(</span><span class="n">wf</span><span class="p">)</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Workflow &#39;</span><span class="si">{</span><span class="n">plan</span><span class="p">[</span><span class="s1">&#39;name&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&#39; finished: </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;status&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;unknown&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;output_dir&quot;</span><span class="p">):</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Output: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">&#39;output_dir&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Workflow '</span><span class="si">{</span><span class="n">plan</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">' finished: </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'status'</span><span class="p">,</span><span class="w"> </span><span class="s1">'unknown'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"output_dir"</span><span class="p">):</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Output: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'output_dir'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="k">return</span>
 
         <span class="c1"># --analysis-dir shortcut</span>
         <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">analysis_dir</span><span class="p">:</span>
             <span class="kn">from</span><span class="w"> </span><span class="nn">.workflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">analyze_workflow</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Analyzing workflow results in </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">analysis_dir</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Analyzing workflow results in </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">analysis_dir</span><span class="p">)</span>
             <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">analyze_workflow</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">analysis_dir</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">results</span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;success&quot;</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">+</span> <span class="n">results</span><span class="p">[</span><span class="s2">&quot;report&quot;</span><span class="p">])</span>
-                <span class="k">if</span> <span class="n">results</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;agentic_report&quot;</span><span class="p">):</span>
-                    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">+</span> <span class="n">results</span><span class="p">[</span><span class="s2">&quot;agentic_report&quot;</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">results</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"success"</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="n">results</span><span class="p">[</span><span class="s2">"report"</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">results</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"agentic_report"</span><span class="p">):</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="n">results</span><span class="p">[</span><span class="s2">"agentic_report"</span><span class="p">])</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Analysis failed: </span><span class="si">{</span><span class="n">results</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;error&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Unknown error&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Analysis failed: </span><span class="si">{</span><span class="n">results</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'error'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Unknown error'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="k">return</span>
 
         <span class="c1"># --pipeline-format shortcut</span>
         <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">pipeline_format</span><span class="p">:</span>
             <span class="n">s</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">()</span>
             <span class="n">fmt</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">pipeline_format</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Generating </span><span class="si">%s</span><span class="s2"> pipeline from prompt&quot;</span><span class="p">,</span> <span class="n">fmt</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Generating </span><span class="si">%s</span><span class="s2"> pipeline from prompt"</span><span class="p">,</span> <span class="n">fmt</span><span class="p">)</span>
             <span class="kn">from</span><span class="w"> </span><span class="nn">.core.llm</span><span class="w"> </span><span class="kn">import</span> <span class="n">LLMInterface</span>
             <span class="kn">from</span><span class="w"> </span><span class="nn">.core.pipeline_generator</span><span class="w"> </span><span class="kn">import</span> <span class="n">NextflowGenerator</span><span class="p">,</span> <span class="n">SnakemakeGenerator</span>
             <span class="kn">from</span><span class="w"> </span><span class="nn">.core.pipeline_planner</span><span class="w"> </span><span class="kn">import</span> <span class="n">gather_pipeline_context</span>
@@ -2751,106 +2751,106 @@
             <span class="n">llm</span> <span class="o">=</span> <span class="n">LLMInterface</span><span class="p">()</span>
             <span class="n">context</span> <span class="o">=</span> <span class="k">await</span> <span class="n">gather_pipeline_context</span><span class="p">(</span>
                 <span class="n">prompt</span><span class="p">,</span>
-                <span class="n">interactive</span><span class="o">=</span><span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">&quot;non_interactive&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+                <span class="n">interactive</span><span class="o">=</span><span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">"non_interactive"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
             <span class="p">)</span>
             <span class="n">workflow_plan</span> <span class="o">=</span> <span class="k">await</span> <span class="n">llm</span><span class="o">.</span><span class="n">generate_workflow_plan</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="n">context</span><span class="p">)</span>
-            <span class="n">output_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;flowagent_pipeline_output&quot;</span><span class="p">)</span>
-            <span class="n">gen</span> <span class="o">=</span> <span class="n">NextflowGenerator</span><span class="p">()</span> <span class="k">if</span> <span class="n">fmt</span> <span class="o">==</span> <span class="s2">&quot;nextflow&quot;</span> <span class="k">else</span> <span class="n">SnakemakeGenerator</span><span class="p">()</span>
+            <span class="n">output_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"flowagent_pipeline_output"</span><span class="p">)</span>
+            <span class="n">gen</span> <span class="o">=</span> <span class="n">NextflowGenerator</span><span class="p">()</span> <span class="k">if</span> <span class="n">fmt</span> <span class="o">==</span> <span class="s2">"nextflow"</span> <span class="k">else</span> <span class="n">SnakemakeGenerator</span><span class="p">()</span>
             <span class="n">code</span> <span class="o">=</span> <span class="n">gen</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">workflow_plan</span><span class="p">,</span> <span class="n">output_dir</span><span class="o">=</span><span class="n">output_dir</span><span class="p">)</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Generated </span><span class="si">{</span><span class="n">gen</span><span class="o">.</span><span class="n">default_filename</span><span class="p">()</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">output_dir</span><span class="si">}</span><span class="s2">/&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Generated </span><span class="si">{</span><span class="n">gen</span><span class="o">.</span><span class="n">default_filename</span><span class="p">()</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">output_dir</span><span class="si">}</span><span class="s2">/"</span><span class="p">)</span>
 
             <span class="n">vresult</span> <span class="o">=</span> <span class="n">gen</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">output_dir</span><span class="o">=</span><span class="n">output_dir</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">warn</span> <span class="ow">in</span> <span class="n">vresult</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;warnings&quot;</span><span class="p">,</span> <span class="p">[]):</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Validation: </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">warn</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">err</span> <span class="ow">in</span> <span class="n">vresult</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;errors&quot;</span><span class="p">,</span> <span class="p">[]):</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;Validation: </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">warn</span> <span class="ow">in</span> <span class="n">vresult</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"warnings"</span><span class="p">,</span> <span class="p">[]):</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Validation: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">warn</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">err</span> <span class="ow">in</span> <span class="n">vresult</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"errors"</span><span class="p">,</span> <span class="p">[]):</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Validation: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
 
             <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">no_execute</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Pipeline generated (--no-execute). Run it manually.&quot;</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"Pipeline generated (--no-execute). Run it manually."</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
-                <span class="n">runner</span> <span class="o">=</span> <span class="s2">&quot;nextflow&quot;</span> <span class="k">if</span> <span class="n">fmt</span> <span class="o">==</span> <span class="s2">&quot;nextflow&quot;</span> <span class="k">else</span> <span class="s2">&quot;snakemake&quot;</span>
+                <span class="n">runner</span> <span class="o">=</span> <span class="s2">"nextflow"</span> <span class="k">if</span> <span class="n">fmt</span> <span class="o">==</span> <span class="s2">"nextflow"</span> <span class="k">else</span> <span class="s2">"snakemake"</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="n">runner</span><span class="p">):</span>
-                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="si">{</span><span class="n">runner</span><span class="si">}</span><span class="s2"> is not installed. Install it to execute the pipeline:&quot;</span><span class="p">)</span>
-                    <span class="k">if</span> <span class="n">runner</span> <span class="o">==</span> <span class="s2">&quot;snakemake&quot;</span><span class="p">:</span>
-                        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  conda install -c bioconda -c conda-forge snakemake&quot;</span><span class="p">)</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="n">runner</span><span class="si">}</span><span class="s2"> is not installed. Install it to execute the pipeline:"</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">runner</span> <span class="o">==</span> <span class="s2">"snakemake"</span><span class="p">:</span>
+                        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  conda install -c bioconda -c conda-forge snakemake"</span><span class="p">)</span>
                     <span class="k">else</span><span class="p">:</span>
-                        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  conda install -c bioconda nextflow&quot;</span><span class="p">)</span>
-                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Or re-run with --no-execute to just generate the file.&quot;</span><span class="p">)</span>
+                        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  conda install -c bioconda nextflow"</span><span class="p">)</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Or re-run with --no-execute to just generate the file."</span><span class="p">)</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="kn">from</span><span class="w"> </span><span class="nn">.core.executor_factory</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExecutorFactory</span>
                     <span class="n">executor</span> <span class="o">=</span> <span class="n">ExecutorFactory</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">fmt</span><span class="p">,</span> <span class="n">profile</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">profile</span> <span class="ow">or</span> <span class="n">s</span><span class="o">.</span><span class="n">PIPELINE_PROFILE</span><span class="p">)</span>
-                    <span class="c1"># Run from the user&#39;s cwd (where input files are), not the output dir</span>
+                    <span class="c1"># Run from the user's cwd (where input files are), not the output dir</span>
                     <span class="n">pipeline_file</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">output_dir</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span> <span class="o">/</span> <span class="n">gen</span><span class="o">.</span><span class="n">default_filename</span><span class="p">())</span>
-                    <span class="n">step</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">fmt</span><span class="si">}</span><span class="s2">_run&quot;</span><span class="p">,</span> <span class="s2">&quot;pipeline_file&quot;</span><span class="p">:</span> <span class="n">pipeline_file</span><span class="p">,</span> <span class="s2">&quot;cwd&quot;</span><span class="p">:</span> <span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">()}</span>
-                    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Executing </span><span class="si">%s</span><span class="s2"> pipeline: </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">fmt</span><span class="p">,</span> <span class="n">pipeline_file</span><span class="p">)</span>
+                    <span class="n">step</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fmt</span><span class="si">}</span><span class="s2">_run"</span><span class="p">,</span> <span class="s2">"pipeline_file"</span><span class="p">:</span> <span class="n">pipeline_file</span><span class="p">,</span> <span class="s2">"cwd"</span><span class="p">:</span> <span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">()}</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Executing </span><span class="si">%s</span><span class="s2"> pipeline: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">fmt</span><span class="p">,</span> <span class="n">pipeline_file</span><span class="p">)</span>
                     <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">executor</span><span class="o">.</span><span class="n">execute_step</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
 
                     <span class="c1"># ── Error recovery loop for pipeline execution ────</span>
                     <span class="n">max_recovery</span> <span class="o">=</span> <span class="mi">3</span>
                     <span class="k">for</span> <span class="n">recovery_attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_recovery</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
-                        <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;completed&quot;</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"completed"</span><span class="p">:</span>
                             <span class="k">break</span>
 
-                        <span class="n">error_detail</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;stderr&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;stdout&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
-                        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;Pipeline failed (attempt </span><span class="si">%d</span><span class="s2">/</span><span class="si">%d</span><span class="s2">):</span><span class="se">\n</span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span>
+                        <span class="n">error_detail</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stderr"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">or</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stdout"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+                        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Pipeline failed (attempt </span><span class="si">%d</span><span class="s2">/</span><span class="si">%d</span><span class="s2">):</span><span class="se">\n</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
                                      <span class="n">recovery_attempt</span><span class="p">,</span> <span class="n">max_recovery</span><span class="p">,</span> <span class="n">error_detail</span><span class="p">[</span><span class="o">-</span><span class="mi">2000</span><span class="p">:])</span>
-                        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Attempting LLM error recovery...&quot;</span><span class="p">)</span>
+                        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Attempting LLM error recovery..."</span><span class="p">)</span>
 
                         <span class="n">recovery_prompt</span> <span class="o">=</span> <span class="p">(</span>
-                            <span class="sa">f</span><span class="s2">&quot;A </span><span class="si">{</span><span class="n">fmt</span><span class="si">}</span><span class="s2"> pipeline failed during execution. &quot;</span>
-                            <span class="s2">&quot;Analyse the error and return a corrected workflow plan.</span><span class="se">\n\n</span><span class="s2">&quot;</span>
-                            <span class="sa">f</span><span class="s2">&quot;Error output:</span><span class="se">\n</span><span class="si">{</span><span class="n">error_detail</span><span class="p">[</span><span class="o">-</span><span class="mi">3000</span><span class="p">:]</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">&quot;</span>
-                            <span class="sa">f</span><span class="s2">&quot;Original workflow plan:</span><span class="se">\n</span><span class="si">{</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">workflow_plan</span><span class="p">,</span><span class="w"> </span><span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">&quot;</span>
-                            <span class="s2">&quot;Fix ONLY the failing step command. Keep the primary &quot;</span>
-                            <span class="s2">&quot;bioinformatics tool (fastqc, kallisto, multiqc, etc.) as &quot;</span>
-                            <span class="s2">&quot;the FIRST token of the command so the pipeline generator &quot;</span>
-                            <span class="s2">&quot;can route to the correct conda environment / container. &quot;</span>
-                            <span class="s2">&quot;Do not prepend &#39;mkdir -p&#39; to commands whose tool does not &quot;</span>
-                            <span class="s2">&quot;create its output directory itself — rely on the existing &quot;</span>
-                            <span class="s2">&quot;create_results_dirs step instead.</span><span class="se">\n\n</span><span class="s2">&quot;</span>
-                            <span class="s2">&quot;Common fixes:</span><span class="se">\n</span><span class="s2">&quot;</span>
-                            <span class="s2">&quot;- &#39;command not found&#39; (exit 127): substitute an equivalent &quot;</span>
-                            <span class="s2">&quot;tool (curl -fSL -o &lt;file&gt; &lt;url&gt; for wget, etc.)</span><span class="se">\n</span><span class="s2">&quot;</span>
-                            <span class="s2">&quot;- &#39;No such file or directory&#39; for an OUTPUT dir: depend on &quot;</span>
-                            <span class="s2">&quot;the directory-creation step rather than prepending mkdir.</span><span class="se">\n</span><span class="s2">&quot;</span>
-                            <span class="s2">&quot;- &#39;Specified output directory does not exist&#39; (FastQC): &quot;</span>
-                            <span class="s2">&quot;the output directory must exist before FastQC runs — add &quot;</span>
-                            <span class="s2">&quot;a dependency on the directory-creation step.</span><span class="se">\n</span><span class="s2">&quot;</span>
-                            <span class="s2">&quot;- multiqc missing output / created _1.html / _2.html: add &quot;</span>
-                            <span class="s2">&quot;&#39;-f&#39; flag so it overwrites existing files, and use &#39;-n &quot;</span>
-                            <span class="s2">&quot;multiqc_report&#39; to force the exact output name.</span><span class="se">\n</span><span class="s2">&quot;</span>
-                            <span class="s2">&quot;Return the COMPLETE corrected workflow plan as JSON (same &quot;</span>
-                            <span class="s2">&quot;schema as above). Return ONLY the JSON, no other text.&quot;</span>
+                            <span class="sa">f</span><span class="s2">"A </span><span class="si">{</span><span class="n">fmt</span><span class="si">}</span><span class="s2"> pipeline failed during execution. "</span>
+                            <span class="s2">"Analyse the error and return a corrected workflow plan.</span><span class="se">\n\n</span><span class="s2">"</span>
+                            <span class="sa">f</span><span class="s2">"Error output:</span><span class="se">\n</span><span class="si">{</span><span class="n">error_detail</span><span class="p">[</span><span class="o">-</span><span class="mi">3000</span><span class="p">:]</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
+                            <span class="sa">f</span><span class="s2">"Original workflow plan:</span><span class="se">\n</span><span class="si">{</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">workflow_plan</span><span class="p">,</span><span class="w"> </span><span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
+                            <span class="s2">"Fix ONLY the failing step command. Keep the primary "</span>
+                            <span class="s2">"bioinformatics tool (fastqc, kallisto, multiqc, etc.) as "</span>
+                            <span class="s2">"the FIRST token of the command so the pipeline generator "</span>
+                            <span class="s2">"can route to the correct conda environment / container. "</span>
+                            <span class="s2">"Do not prepend 'mkdir -p' to commands whose tool does not "</span>
+                            <span class="s2">"create its output directory itself — rely on the existing "</span>
+                            <span class="s2">"create_results_dirs step instead.</span><span class="se">\n\n</span><span class="s2">"</span>
+                            <span class="s2">"Common fixes:</span><span class="se">\n</span><span class="s2">"</span>
+                            <span class="s2">"- 'command not found' (exit 127): substitute an equivalent "</span>
+                            <span class="s2">"tool (curl -fSL -o &lt;file&gt; &lt;url&gt; for wget, etc.)</span><span class="se">\n</span><span class="s2">"</span>
+                            <span class="s2">"- 'No such file or directory' for an OUTPUT dir: depend on "</span>
+                            <span class="s2">"the directory-creation step rather than prepending mkdir.</span><span class="se">\n</span><span class="s2">"</span>
+                            <span class="s2">"- 'Specified output directory does not exist' (FastQC): "</span>
+                            <span class="s2">"the output directory must exist before FastQC runs — add "</span>
+                            <span class="s2">"a dependency on the directory-creation step.</span><span class="se">\n</span><span class="s2">"</span>
+                            <span class="s2">"- multiqc missing output / created _1.html / _2.html: add "</span>
+                            <span class="s2">"'-f' flag so it overwrites existing files, and use '-n "</span>
+                            <span class="s2">"multiqc_report' to force the exact output name.</span><span class="se">\n</span><span class="s2">"</span>
+                            <span class="s2">"Return the COMPLETE corrected workflow plan as JSON (same "</span>
+                            <span class="s2">"schema as above). Return ONLY the JSON, no other text."</span>
                         <span class="p">)</span>
                         <span class="k">try</span><span class="p">:</span>
                             <span class="n">raw</span> <span class="o">=</span> <span class="k">await</span> <span class="n">llm</span><span class="o">.</span><span class="n">_call_openai</span><span class="p">([</span>
-                                <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="p">(</span>
-                                    <span class="s2">&quot;You are a bioinformatics pipeline debugging expert. &quot;</span>
-                                    <span class="s2">&quot;Return only valid JSON.&quot;</span>
+                                <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="p">(</span>
+                                    <span class="s2">"You are a bioinformatics pipeline debugging expert. "</span>
+                                    <span class="s2">"Return only valid JSON."</span>
                                 <span class="p">)},</span>
-                                <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">recovery_prompt</span><span class="p">},</span>
+                                <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">recovery_prompt</span><span class="p">},</span>
                             <span class="p">])</span>
                             <span class="n">fixed_plan</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">llm</span><span class="o">.</span><span class="n">_clean_llm_response</span><span class="p">(</span><span class="n">raw</span><span class="p">))</span>
 
                             <span class="c1"># Regenerate and re-run</span>
                             <span class="n">code</span> <span class="o">=</span> <span class="n">gen</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">fixed_plan</span><span class="p">,</span> <span class="n">output_dir</span><span class="o">=</span><span class="n">output_dir</span><span class="p">)</span>
-                            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Regenerated </span><span class="si">%s</span><span class="s2"> with LLM fix (attempt </span><span class="si">%d</span><span class="s2">)&quot;</span><span class="p">,</span>
+                            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Regenerated </span><span class="si">%s</span><span class="s2"> with LLM fix (attempt </span><span class="si">%d</span><span class="s2">)"</span><span class="p">,</span>
                                         <span class="n">gen</span><span class="o">.</span><span class="n">default_filename</span><span class="p">(),</span> <span class="n">recovery_attempt</span><span class="p">)</span>
                             <span class="n">workflow_plan</span> <span class="o">=</span> <span class="n">fixed_plan</span>
                             <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">executor</span><span class="o">.</span><span class="n">execute_step</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
                         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">rec_err</span><span class="p">:</span>
-                            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Recovery attempt </span><span class="si">%d</span><span class="s2"> failed: </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span>
+                            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Recovery attempt </span><span class="si">%d</span><span class="s2"> failed: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
                                            <span class="n">recovery_attempt</span><span class="p">,</span> <span class="n">rec_err</span><span class="p">)</span>
                             <span class="k">break</span>
 
-                    <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;completed&quot;</span><span class="p">:</span>
-                        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Pipeline completed successfully&quot;</span><span class="p">)</span>
-                        <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;stdout&quot;</span><span class="p">):</span>
-                            <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">&quot;stdout&quot;</span><span class="p">][</span><span class="o">-</span><span class="mi">2000</span><span class="p">:])</span>
+                    <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"completed"</span><span class="p">:</span>
+                        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Pipeline completed successfully"</span><span class="p">)</span>
+                        <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stdout"</span><span class="p">):</span>
+                            <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"stdout"</span><span class="p">][</span><span class="o">-</span><span class="mi">2000</span><span class="p">:])</span>
                     <span class="k">else</span><span class="p">:</span>
-                        <span class="n">error_detail</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;stderr&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;stdout&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
-                        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;Pipeline failed after </span><span class="si">%d</span><span class="s2"> recovery attempts:</span><span class="se">\n</span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span>
+                        <span class="n">error_detail</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stderr"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">or</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stdout"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+                        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Pipeline failed after </span><span class="si">%d</span><span class="s2"> recovery attempts:</span><span class="se">\n</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
                                      <span class="n">max_recovery</span><span class="p">,</span> <span class="n">error_detail</span><span class="p">[</span><span class="o">-</span><span class="mi">2000</span><span class="p">:])</span>
             <span class="k">return</span>
 
@@ -2858,14 +2858,14 @@
         <span class="k">if</span> <span class="k">await</span> <span class="n">_should_use_workflow</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">args</span><span class="p">):</span>
             <span class="c1"># Workflow path</span>
             <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">resume</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">args</span><span class="o">.</span><span class="n">checkpoint_dir</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;--checkpoint-dir is required with --resume&quot;</span><span class="p">)</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"--checkpoint-dir is required with --resume"</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">executor</span><span class="p">:</span>
-                <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;EXECUTOR_TYPE&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">executor</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"EXECUTOR_TYPE"</span><span class="p">]</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">executor</span>
             <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">hpc_system</span><span class="p">:</span>
-                <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;HPC_SYSTEM&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">hpc_system</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"HPC_SYSTEM"</span><span class="p">]</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">hpc_system</span>
             <span class="n">s</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">()</span>
             <span class="n">exec_type</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">executor</span> <span class="ow">or</span> <span class="n">s</span><span class="o">.</span><span class="n">EXECUTOR_TYPE</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Workflow mode (executor=</span><span class="si">%s</span><span class="s2">)&quot;</span><span class="p">,</span> <span class="n">exec_type</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Workflow mode (executor=</span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="n">exec_type</span><span class="p">)</span>
             <span class="kn">from</span><span class="w"> </span><span class="nn">.workflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_workflow</span>
             <span class="k">await</span> <span class="n">run_workflow</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">checkpoint_dir</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">resume</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">force_resume</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
@@ -2873,7 +2873,7 @@
             <span class="k">await</span> <span class="n">_run_agent_cli</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
 
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;Operation failed: </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Operation failed: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
         <span class="k">raise</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -3168,18 +3168,18 @@
 <span class="normal">290</span>
 <span class="normal">291</span>
 <span class="normal">292</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">parse_args</span><span class="p">():</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Parse command line arguments.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Parse command line arguments."""</span>
     <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;FlowAgent: AI-powered bioinformatics workflow assistant.&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"FlowAgent: AI-powered bioinformatics workflow assistant."</span><span class="p">,</span>
         <span class="n">formatter_class</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">RawDescriptionHelpFormatter</span><span class="p">,</span>
-        <span class="n">epilog</span><span class="o">=</span><span class="s2">&quot;&quot;&quot;</span>
+        <span class="n">epilog</span><span class="o">=</span><span class="s2">"""</span>
 <span class="s2">Examples:</span>
 <span class="s2">    # Scaffold a new project directory</span>
 <span class="s2">    flowagent init my_rnaseq</span>
 
 <span class="s2">    # Plan only — writes workflow.json + workflow.md for review</span>
-<span class="s2">    flowagent plan &quot;RNA-seq with kallisto on data/*.fastq.gz&quot;</span>
-<span class="s2">    flowagent plan &quot;ChIP-seq hg38&quot; --preset chipseq --out chipseq_plan/</span>
+<span class="s2">    flowagent plan "RNA-seq with kallisto on data/*.fastq.gz"</span>
+<span class="s2">    flowagent plan "ChIP-seq hg38" --preset chipseq --out chipseq_plan/</span>
 
 <span class="s2">    # Run a frozen plan (no re-LLM)</span>
 <span class="s2">    flowagent run workflow.json</span>
@@ -3197,245 +3197,245 @@
 <span class="s2">    flowagent diff workflow_v1.json workflow_v2.json</span>
 
 <span class="s2">    # Ask the agent anything (default -- smart routing)</span>
-<span class="s2">    flowagent prompt &quot;Check which bioinformatics tools are installed&quot;</span>
-<span class="s2">    flowagent prompt &quot;Run RNA-seq analysis on FASTQ files in data/&quot;</span>
+<span class="s2">    flowagent prompt "Check which bioinformatics tools are installed"</span>
+<span class="s2">    flowagent prompt "Run RNA-seq analysis on FASTQ files in data/"</span>
 
 <span class="s2">    # Force a specific mode</span>
-<span class="s2">    flowagent prompt &quot;Run kallisto on my data&quot; --workflow</span>
-<span class="s2">    flowagent prompt &quot;What files are here?&quot; --agent</span>
+<span class="s2">    flowagent prompt "Run kallisto on my data" --workflow</span>
+<span class="s2">    flowagent prompt "What files are here?" --agent</span>
 
 <span class="s2">    # Use a preset (skips LLM planning)</span>
-<span class="s2">    flowagent prompt &quot;run it&quot; --preset rnaseq-kallisto</span>
+<span class="s2">    flowagent prompt "run it" --preset rnaseq-kallisto</span>
 
 <span class="s2">    # Generate a pipeline file</span>
-<span class="s2">    flowagent prompt &quot;RNA-seq with HISAT2&quot; --pipeline-format nextflow --no-execute</span>
+<span class="s2">    flowagent prompt "RNA-seq with HISAT2" --pipeline-format nextflow --no-execute</span>
 
 <span class="s2">    # Analyze results</span>
-<span class="s2">    flowagent prompt &quot;analyze&quot; --analysis-dir results/</span>
+<span class="s2">    flowagent prompt "analyze" --analysis-dir results/</span>
 
 <span class="s2">    # Web interface</span>
 <span class="s2">    flowagent serve</span>
 
 <span class="s2">    # MCP tool server (for Cursor / VS Code)</span>
 <span class="s2">    flowagent mcp serve</span>
-<span class="s2">    &quot;&quot;&quot;</span><span class="p">,</span>
+<span class="s2">    """</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="n">subparsers</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">add_subparsers</span><span class="p">(</span><span class="n">dest</span><span class="o">=</span><span class="s2">&quot;command&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Command to run&quot;</span><span class="p">)</span>
+    <span class="n">subparsers</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">add_subparsers</span><span class="p">(</span><span class="n">dest</span><span class="o">=</span><span class="s2">"command"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Command to run"</span><span class="p">)</span>
 
     <span class="c1"># ── init ────────────────────────────────────────────────────</span>
     <span class="n">init_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
-        <span class="s2">&quot;init&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Scaffold a new FlowAgent project directory&quot;</span><span class="p">,</span>
+        <span class="s2">"init"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Scaffold a new FlowAgent project directory"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">init_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;directory&quot;</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">&quot;?&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;.&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Target directory (default: current directory)&quot;</span><span class="p">,</span>
+        <span class="s2">"directory"</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">"?"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Target directory (default: current directory)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">init_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--preset&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Copy a sample preset plan into the directory (e.g. rnaseq-kallisto)&quot;</span><span class="p">,</span>
+        <span class="s2">"--preset"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Copy a sample preset plan into the directory (e.g. rnaseq-kallisto)"</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># ── plan ────────────────────────────────────────────────────</span>
     <span class="n">plan_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
-        <span class="s2">&quot;plan&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Generate a workflow plan and save it for review (no execution)&quot;</span><span class="p">,</span>
+        <span class="s2">"plan"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Generate a workflow plan and save it for review (no execution)"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">plan_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;prompt&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Natural language description of the analysis&quot;</span><span class="p">)</span>
+    <span class="n">plan_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"prompt"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Natural language description of the analysis"</span><span class="p">)</span>
     <span class="n">plan_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--out&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;.&quot;</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">&quot;DIR&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Directory to write workflow.json + workflow.md (default: .)&quot;</span><span class="p">,</span>
+        <span class="s2">"--out"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"DIR"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Directory to write workflow.json + workflow.md (default: .)"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">plan_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--preset&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Base plan on a preset instead of LLM&quot;</span><span class="p">)</span>
+    <span class="n">plan_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--preset"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Base plan on a preset instead of LLM"</span><span class="p">)</span>
     <span class="n">plan_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--non-interactive&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Skip interactive reference questions; use defaults&quot;</span><span class="p">,</span>
+        <span class="s2">"--non-interactive"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Skip interactive reference questions; use defaults"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">plan_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--model&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;LLM model override (e.g. gpt-4.1, claude-sonnet-4-6)&quot;</span><span class="p">,</span>
+        <span class="s2">"--model"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"LLM model override (e.g. gpt-4.1, claude-sonnet-4-6)"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">plan_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--no-dag&quot;</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="s2">&quot;no_dag&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">)</span>
+    <span class="n">plan_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--no-dag"</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="s2">"no_dag"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">)</span>
     <span class="n">plan_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--samplesheet&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Path to samplesheet CSV (nf-core format: sample,fastq_1,fastq_2,condition)&quot;</span><span class="p">,</span>
+        <span class="s2">"--samplesheet"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Path to samplesheet CSV (nf-core format: sample,fastq_1,fastq_2,condition)"</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># ── run ─────────────────────────────────────────────────────</span>
     <span class="n">run_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
-        <span class="s2">&quot;run&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Execute a frozen plan (workflow.json) without re-planning&quot;</span><span class="p">,</span>
+        <span class="s2">"run"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Execute a frozen plan (workflow.json) without re-planning"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">run_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;plan_path&quot;</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">&quot;?&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;workflow.json&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Path to workflow.json (or directory containing it). Default: workflow.json&quot;</span><span class="p">,</span>
+        <span class="s2">"plan_path"</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">"?"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"workflow.json"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Path to workflow.json (or directory containing it). Default: workflow.json"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">run_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--executor&quot;</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;local&quot;</span><span class="p">,</span> <span class="s2">&quot;cgat&quot;</span><span class="p">,</span> <span class="s2">&quot;hpc&quot;</span><span class="p">,</span> <span class="s2">&quot;kubernetes&quot;</span><span class="p">,</span> <span class="s2">&quot;nextflow&quot;</span><span class="p">,</span> <span class="s2">&quot;snakemake&quot;</span><span class="p">],</span>
+        <span class="s2">"--executor"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"cgat"</span><span class="p">,</span> <span class="s2">"hpc"</span><span class="p">,</span> <span class="s2">"kubernetes"</span><span class="p">,</span> <span class="s2">"nextflow"</span><span class="p">,</span> <span class="s2">"snakemake"</span><span class="p">],</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">run_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--hpc-system&quot;</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;slurm&quot;</span><span class="p">,</span> <span class="s2">&quot;sge&quot;</span><span class="p">,</span> <span class="s2">&quot;torque&quot;</span><span class="p">],</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-    <span class="n">run_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--checkpoint-dir&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;workflow_state&quot;</span><span class="p">,</span>
-                            <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Directory for step checkpoints (default: workflow_state)&quot;</span><span class="p">)</span>
-    <span class="n">run_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--resume&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Skip already-completed steps&quot;</span><span class="p">)</span>
+    <span class="n">run_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--hpc-system"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="s2">"slurm"</span><span class="p">,</span> <span class="s2">"sge"</span><span class="p">,</span> <span class="s2">"torque"</span><span class="p">],</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="n">run_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--checkpoint-dir"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"workflow_state"</span><span class="p">,</span>
+                            <span class="n">help</span><span class="o">=</span><span class="s2">"Directory for step checkpoints (default: workflow_state)"</span><span class="p">)</span>
+    <span class="n">run_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--resume"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Skip already-completed steps"</span><span class="p">)</span>
 
     <span class="c1"># ── status ──────────────────────────────────────────────────</span>
     <span class="n">status_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
-        <span class="s2">&quot;status&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Show status of a workflow run&quot;</span><span class="p">,</span>
+        <span class="s2">"status"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Show status of a workflow run"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">status_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--checkpoint-dir&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;workflow_state&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Checkpoint directory to inspect (default: workflow_state)&quot;</span><span class="p">,</span>
+        <span class="s2">"--checkpoint-dir"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"workflow_state"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Checkpoint directory to inspect (default: workflow_state)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">status_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--plan&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;workflow.json&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Plan file to cross-reference step names (default: workflow.json)&quot;</span><span class="p">,</span>
+        <span class="s2">"--plan"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"workflow.json"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Plan file to cross-reference step names (default: workflow.json)"</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># ── logs ────────────────────────────────────────────────────</span>
     <span class="n">logs_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
-        <span class="s2">&quot;logs&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Print logs for a workflow step&quot;</span><span class="p">,</span>
+        <span class="s2">"logs"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Print logs for a workflow step"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">logs_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;step&quot;</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">&quot;?&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-                             <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Step name to show (omit to list available steps)&quot;</span><span class="p">)</span>
+    <span class="n">logs_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"step"</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">"?"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                             <span class="n">help</span><span class="o">=</span><span class="s2">"Step name to show (omit to list available steps)"</span><span class="p">)</span>
     <span class="n">logs_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--checkpoint-dir&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;workflow_state&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Checkpoint directory (default: workflow_state)&quot;</span><span class="p">,</span>
+        <span class="s2">"--checkpoint-dir"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"workflow_state"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Checkpoint directory (default: workflow_state)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">logs_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--tail&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">&quot;N&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Show only the last N lines (default: all)&quot;</span><span class="p">,</span>
+        <span class="s2">"--tail"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"N"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Show only the last N lines (default: all)"</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># ── diff ────────────────────────────────────────────────────</span>
     <span class="n">diff_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
-        <span class="s2">&quot;diff&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Diff two plan files&quot;</span><span class="p">,</span>
+        <span class="s2">"diff"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Diff two plan files"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">diff_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;plan_a&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;First plan (path to workflow.json or directory)&quot;</span><span class="p">)</span>
-    <span class="n">diff_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;plan_b&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Second plan (path to workflow.json or directory)&quot;</span><span class="p">)</span>
+    <span class="n">diff_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"plan_a"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"First plan (path to workflow.json or directory)"</span><span class="p">)</span>
+    <span class="n">diff_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"plan_b"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Second plan (path to workflow.json or directory)"</span><span class="p">)</span>
 
     <span class="c1"># ── prompt (existing) ───────────────────────────────────────</span>
     <span class="n">prompt_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
-        <span class="s2">&quot;prompt&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Send a prompt to FlowAgent&quot;</span><span class="p">,</span>
+        <span class="s2">"prompt"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Send a prompt to FlowAgent"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;prompt&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Natural language prompt&quot;</span><span class="p">)</span>
+    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"prompt"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Natural language prompt"</span><span class="p">)</span>
 
     <span class="c1"># Mode overrides (mutually exclusive)</span>
     <span class="n">mode_group</span> <span class="o">=</span> <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_mutually_exclusive_group</span><span class="p">()</span>
     <span class="n">mode_group</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--agent&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Force agent mode (interactive tool-calling loop)&quot;</span><span class="p">,</span>
+        <span class="s2">"--agent"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Force agent mode (interactive tool-calling loop)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">mode_group</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--workflow&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Force workflow mode (plan-then-execute pipeline)&quot;</span><span class="p">,</span>
+        <span class="s2">"--workflow"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Force workflow mode (plan-then-execute pipeline)"</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># Workflow options</span>
-    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--resume&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Resume from checkpoint&quot;</span><span class="p">)</span>
-    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--force-resume&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Resume and re-run all steps&quot;</span><span class="p">)</span>
-    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--checkpoint-dir&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Checkpoint directory&quot;</span><span class="p">)</span>
-    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--analysis-dir&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Directory to analyze&quot;</span><span class="p">)</span>
+    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--resume"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Resume from checkpoint"</span><span class="p">)</span>
+    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--force-resume"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Resume and re-run all steps"</span><span class="p">)</span>
+    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--checkpoint-dir"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Checkpoint directory"</span><span class="p">)</span>
+    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--analysis-dir"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Directory to analyze"</span><span class="p">)</span>
     <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--pipeline-format&quot;</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;nextflow&quot;</span><span class="p">,</span> <span class="s2">&quot;snakemake&quot;</span><span class="p">],</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Export as Nextflow or Snakemake pipeline&quot;</span><span class="p">,</span>
+        <span class="s2">"--pipeline-format"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="s2">"nextflow"</span><span class="p">,</span> <span class="s2">"snakemake"</span><span class="p">],</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Export as Nextflow or Snakemake pipeline"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--profile&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Nextflow profile&quot;</span><span class="p">)</span>
-    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--no-execute&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Generate pipeline without running&quot;</span><span class="p">)</span>
+    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--profile"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Nextflow profile"</span><span class="p">)</span>
+    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--no-execute"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Generate pipeline without running"</span><span class="p">)</span>
     <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--executor&quot;</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;local&quot;</span><span class="p">,</span> <span class="s2">&quot;cgat&quot;</span><span class="p">,</span> <span class="s2">&quot;hpc&quot;</span><span class="p">,</span> <span class="s2">&quot;kubernetes&quot;</span><span class="p">,</span> <span class="s2">&quot;nextflow&quot;</span><span class="p">,</span> <span class="s2">&quot;snakemake&quot;</span><span class="p">],</span>
-        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Execution backend&quot;</span><span class="p">,</span>
+        <span class="s2">"--executor"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"cgat"</span><span class="p">,</span> <span class="s2">"hpc"</span><span class="p">,</span> <span class="s2">"kubernetes"</span><span class="p">,</span> <span class="s2">"nextflow"</span><span class="p">,</span> <span class="s2">"snakemake"</span><span class="p">],</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Execution backend"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--hpc-system&quot;</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;slurm&quot;</span><span class="p">,</span> <span class="s2">&quot;sge&quot;</span><span class="p">,</span> <span class="s2">&quot;torque&quot;</span><span class="p">],</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--preset&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Use a preset workflow (e.g. rnaseq-kallisto)&quot;</span><span class="p">)</span>
+    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--hpc-system"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="s2">"slurm"</span><span class="p">,</span> <span class="s2">"sge"</span><span class="p">,</span> <span class="s2">"torque"</span><span class="p">],</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--preset"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Use a preset workflow (e.g. rnaseq-kallisto)"</span><span class="p">)</span>
     <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--non-interactive&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Skip interactive questions; use defaults (human/GRCh38/Ensembl)&quot;</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--model&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;LLM model to use (e.g. claude-sonnet-4-5-20250929, gpt-4.1). &quot;</span>
-             <span class="s2">&quot;Overrides LLM_MODEL; provider is auto-detected from the model prefix.&quot;</span><span class="p">,</span>
+        <span class="s2">"--non-interactive"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Skip interactive questions; use defaults (human/GRCh38/Ensembl)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--no-dag&quot;</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="s2">&quot;no_dag&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;DAG-blind planner ablation: instruct the LLM to emit a flat &quot;</span>
-             <span class="s2">&quot;ordered list of steps without any &#39;dependencies&#39; field. &quot;</span>
-             <span class="s2">&quot;Used by benchmarks/bench_ablation.py to test whether DAG &quot;</span>
-             <span class="s2">&quot;awareness in the prompt improves bioinformatics plan quality.&quot;</span><span class="p">,</span>
+        <span class="s2">"--model"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"LLM model to use (e.g. claude-sonnet-4-5-20250929, gpt-4.1). "</span>
+             <span class="s2">"Overrides LLM_MODEL; provider is auto-detected from the model prefix."</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--samplesheet&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Path to samplesheet CSV (nf-core format: sample,fastq_1,fastq_2,condition)&quot;</span><span class="p">,</span>
+        <span class="s2">"--no-dag"</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="s2">"no_dag"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"DAG-blind planner ablation: instruct the LLM to emit a flat "</span>
+             <span class="s2">"ordered list of steps without any 'dependencies' field. "</span>
+             <span class="s2">"Used by benchmarks/bench_ablation.py to test whether DAG "</span>
+             <span class="s2">"awareness in the prompt improves bioinformatics plan quality."</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--validate-output&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">&quot;CASE&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;After running, score outputs against a fidelity reference case &quot;</span>
-             <span class="s2">&quot;(e.g. gse52778_dex_de). Requires benchmarks/ to be on sys.path.&quot;</span><span class="p">,</span>
+        <span class="s2">"--samplesheet"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Path to samplesheet CSV (nf-core format: sample,fastq_1,fastq_2,condition)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--interpret&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;After running, run LLM interpretation on analysis outputs &quot;</span>
-             <span class="s2">&quot;(Benchmark G questions). Requires --analysis-dir or auto-detected results/.&quot;</span><span class="p">,</span>
+        <span class="s2">"--validate-output"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"CASE"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"After running, score outputs against a fidelity reference case "</span>
+             <span class="s2">"(e.g. gse52778_dex_de). Requires benchmarks/ to be on sys.path."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">prompt_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--interpret"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"After running, run LLM interpretation on analysis outputs "</span>
+             <span class="s2">"(Benchmark G questions). Requires --analysis-dir or auto-detected results/."</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># ── validate-output ─────────────────────────────────────────</span>
     <span class="n">vo_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
-        <span class="s2">&quot;validate-output&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Score workflow outputs against a fidelity reference (Benchmark F)&quot;</span><span class="p">,</span>
+        <span class="s2">"validate-output"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Score workflow outputs against a fidelity reference (Benchmark F)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">vo_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;results_dir&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Directory containing the workflow outputs to validate&quot;</span><span class="p">,</span>
+        <span class="s2">"results_dir"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Directory containing the workflow outputs to validate"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">vo_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--case&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Fidelity case ID to score against (e.g. gse52778_dex_de). &quot;</span>
-             <span class="s2">&quot;Omit to auto-detect from results_dir contents.&quot;</span><span class="p">,</span>
+        <span class="s2">"--case"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Fidelity case ID to score against (e.g. gse52778_dex_de). "</span>
+             <span class="s2">"Omit to auto-detect from results_dir contents."</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">vo_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--cases-file&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Path to fidelity_cases.yaml (default: built-in benchmarks/config/fidelity_cases.yaml)&quot;</span><span class="p">,</span>
+        <span class="s2">"--cases-file"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Path to fidelity_cases.yaml (default: built-in benchmarks/config/fidelity_cases.yaml)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">vo_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--references-dir&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Directory containing reference outputs (default: benchmarks/references/)&quot;</span><span class="p">,</span>
+        <span class="s2">"--references-dir"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Directory containing reference outputs (default: benchmarks/references/)"</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># ── interpret ───────────────────────────────────────────────</span>
     <span class="n">interp_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
-        <span class="s2">&quot;interpret&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Run LLM interpretation on workflow outputs (Benchmark G style)&quot;</span><span class="p">,</span>
+        <span class="s2">"interpret"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Run LLM interpretation on workflow outputs (Benchmark G style)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">interp_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;results_dir&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Directory containing workflow outputs to interpret&quot;</span><span class="p">,</span>
+        <span class="s2">"results_dir"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Directory containing workflow outputs to interpret"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">interp_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--model&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;LLM model for interpretation (e.g. gpt-4.1)&quot;</span><span class="p">,</span>
+        <span class="s2">"--model"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"LLM model for interpretation (e.g. gpt-4.1)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">interp_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--no-save&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Do not write report.md to results_dir&quot;</span><span class="p">,</span>
+        <span class="s2">"--no-save"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Do not write report.md to results_dir"</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># ── serve ───────────────────────────────────────────────────</span>
-    <span class="n">serve_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span><span class="s2">&quot;serve&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Start the web interface&quot;</span><span class="p">)</span>
-    <span class="n">serve_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--host&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;0.0.0.0&quot;</span><span class="p">)</span>
-    <span class="n">serve_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--port&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">8000</span><span class="p">)</span>
+    <span class="n">serve_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span><span class="s2">"serve"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Start the web interface"</span><span class="p">)</span>
+    <span class="n">serve_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--host"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"0.0.0.0"</span><span class="p">)</span>
+    <span class="n">serve_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--port"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">8000</span><span class="p">)</span>
 
     <span class="c1"># ── mcp ─────────────────────────────────────────────────────</span>
     <span class="n">mcp_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
-        <span class="s2">&quot;mcp&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Model Context Protocol tool server&quot;</span><span class="p">,</span>
+        <span class="s2">"mcp"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Model Context Protocol tool server"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">mcp_subparsers</span> <span class="o">=</span> <span class="n">mcp_parser</span><span class="o">.</span><span class="n">add_subparsers</span><span class="p">(</span><span class="n">dest</span><span class="o">=</span><span class="s2">&quot;mcp_command&quot;</span><span class="p">)</span>
+    <span class="n">mcp_subparsers</span> <span class="o">=</span> <span class="n">mcp_parser</span><span class="o">.</span><span class="n">add_subparsers</span><span class="p">(</span><span class="n">dest</span><span class="o">=</span><span class="s2">"mcp_command"</span><span class="p">)</span>
     <span class="n">mcp_serve</span> <span class="o">=</span> <span class="n">mcp_subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
-        <span class="s2">&quot;serve&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Start an MCP server exposing FlowAgent tools&quot;</span><span class="p">,</span>
+        <span class="s2">"serve"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Start an MCP server exposing FlowAgent tools"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">mcp_serve</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--host&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;127.0.0.1&quot;</span><span class="p">)</span>
-    <span class="n">mcp_serve</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--port&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">8765</span><span class="p">)</span>
-    <span class="n">mcp_serve</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--stdio&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span>
-                           <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Use stdio transport (for Cursor/VS Code)&quot;</span><span class="p">)</span>
+    <span class="n">mcp_serve</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--host"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"127.0.0.1"</span><span class="p">)</span>
+    <span class="n">mcp_serve</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--port"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">8765</span><span class="p">)</span>
+    <span class="n">mcp_serve</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--stdio"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
+                           <span class="n">help</span><span class="o">=</span><span class="s2">"Use stdio transport (for Cursor/VS Code)"</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">parser</span><span class="p">,</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
 </code></pre></div></td></tr></table></div>
@@ -3524,39 +3524,39 @@
 <span class="normal">1027</span>
 <span class="normal">1028</span>
 <span class="normal">1029</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">():</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Run the CLI.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Run the CLI."""</span>
     <span class="n">parser</span><span class="p">,</span> <span class="n">args</span> <span class="o">=</span> <span class="n">parse_args</span><span class="p">()</span>
 
     <span class="k">try</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">&quot;init&quot;</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"init"</span><span class="p">:</span>
             <span class="n">_cmd_init</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
 
-        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">&quot;plan&quot;</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"plan"</span><span class="p">:</span>
             <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">_cmd_plan</span><span class="p">(</span><span class="n">args</span><span class="p">))</span>
 
-        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">&quot;run&quot;</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"run"</span><span class="p">:</span>
             <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">_cmd_run</span><span class="p">(</span><span class="n">args</span><span class="p">))</span>
 
-        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">&quot;status&quot;</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"status"</span><span class="p">:</span>
             <span class="n">_cmd_status</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
 
-        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">&quot;logs&quot;</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"logs"</span><span class="p">:</span>
             <span class="n">_cmd_logs</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
 
-        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">&quot;diff&quot;</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"diff"</span><span class="p">:</span>
             <span class="n">_cmd_diff</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
 
-        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">&quot;validate-output&quot;</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"validate-output"</span><span class="p">:</span>
             <span class="n">_cmd_validate_output</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
 
-        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">&quot;interpret&quot;</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"interpret"</span><span class="p">:</span>
             <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">_cmd_interpret</span><span class="p">(</span><span class="n">args</span><span class="p">))</span>
 
-        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">&quot;prompt&quot;</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"prompt"</span><span class="p">:</span>
             <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">(</span><span class="n">prompt</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">prompt</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="n">args</span><span class="p">))</span>
 
-        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">&quot;mcp&quot;</span><span class="p">:</span>
-            <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">&quot;mcp_command&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;serve&quot;</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"mcp"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">"mcp_command"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"serve"</span><span class="p">:</span>
                 <span class="kn">from</span><span class="w"> </span><span class="nn">.mcp_server</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_mcp_server</span>
                 <span class="n">run_mcp_server</span><span class="p">(</span>
                     <span class="n">host</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">host</span><span class="p">,</span>
@@ -3565,27 +3565,27 @@
                 <span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="c1"># Print mcp subparser help</span>
-                <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">([</span><span class="s2">&quot;mcp&quot;</span><span class="p">,</span> <span class="s2">&quot;--help&quot;</span><span class="p">])</span>
+                <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">([</span><span class="s2">"mcp"</span><span class="p">,</span> <span class="s2">"--help"</span><span class="p">])</span>
 
-        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">&quot;serve&quot;</span><span class="p">:</span>
-            <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;USER_EXECUTION_DIR&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">()</span>
+        <span class="k">elif</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"serve"</span><span class="p">:</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"USER_EXECUTION_DIR"</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">()</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="kn">import</span><span class="w"> </span><span class="nn">uvicorn</span>
             <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;uvicorn required: pip install &#39;flowagent[web]&#39;&quot;</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"uvicorn required: pip install 'flowagent[web]'"</span><span class="p">)</span>
                 <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 
-            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Starting FlowAgent web UI on </span><span class="si">%s</span><span class="s2">:</span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">host</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">port</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Starting FlowAgent web UI on </span><span class="si">%s</span><span class="s2">:</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">host</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">port</span><span class="p">)</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="n">uvicorn</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">&quot;flowagent.web:app&quot;</span><span class="p">,</span> <span class="n">host</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">host</span><span class="p">),</span> <span class="n">port</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">port</span><span class="p">),</span> <span class="n">log_level</span><span class="o">=</span><span class="s2">&quot;info&quot;</span><span class="p">)</span>
+                <span class="n">uvicorn</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"flowagent.web:app"</span><span class="p">,</span> <span class="n">host</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">host</span><span class="p">),</span> <span class="n">port</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">port</span><span class="p">),</span> <span class="n">log_level</span><span class="o">=</span><span class="s2">"info"</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Shutting down...&quot;</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Shutting down..."</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">parser</span><span class="o">.</span><span class="n">print_help</span><span class="p">()</span>
             <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;Operation failed: </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Operation failed: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
         <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -3668,10 +3668,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

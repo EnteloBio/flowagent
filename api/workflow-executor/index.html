@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2495,14 +2495,14 @@
 <p>The Workflow Executor manages the execution of workflows, integrating both standard steps and custom scripts.</p>
 <h2 id="class-workflowexecutor">Class: WorkflowExecutor<a class="headerlink" href="#class-workflowexecutor" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">WorkflowExecutor</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Executes workflows with integrated custom scripts.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Executes workflows with integrated custom scripts."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">llm_interface</span><span class="p">:</span> <span class="n">LLMInterface</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize workflow executor.</span>
+<span class="w">        </span><span class="sd">"""Initialize workflow executor.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            llm_interface: LLM interface for workflow customization</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
 </code></pre></div>
 <h3 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h3>
 <h4 id="execute_workflow">execute_workflow<a class="headerlink" href="#execute_workflow" title="Permanent link">&para;</a></h4>
@@ -2510,23 +2510,23 @@
                          <span class="n">input_data</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span>
                          <span class="n">workflow_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
                          <span class="n">custom_script_requests</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Execute workflow with custom scripts.</span>
+<span class="w">    </span><span class="sd">"""Execute workflow with custom scripts.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        input_data: Dictionary of input file paths</span>
-<span class="sd">        workflow_type: Type of workflow (e.g., &quot;rna_seq&quot;, &quot;chip_seq&quot;)</span>
+<span class="sd">        workflow_type: Type of workflow (e.g., "rna_seq", "chip_seq")</span>
 <span class="sd">        custom_script_requests: Optional list of custom scripts to include</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        Dictionary containing workflow results</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 </code></pre></div>
 <h2 id="class-workflowstep">Class: WorkflowStep<a class="headerlink" href="#class-workflowstep" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">WorkflowStep</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Represents a step in the workflow.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Represents a step in the workflow."""</span>
     <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="nb">type</span><span class="p">:</span> <span class="nb">str</span>  <span class="c1"># &#39;standard&#39; or &#39;custom&#39;</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="nb">str</span>  <span class="c1"># 'standard' or 'custom'</span>
     <span class="n">inputs</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span>
     <span class="n">outputs</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span>
     <span class="n">script_info</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ScriptInfo</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
@@ -2541,11 +2541,11 @@
 <span class="c1"># Execute workflow with custom scripts</span>
 <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">executor</span><span class="o">.</span><span class="n">execute_workflow</span><span class="p">(</span>
     <span class="n">input_data</span><span class="o">=</span><span class="p">{</span>
-        <span class="s2">&quot;fastq&quot;</span><span class="p">:</span> <span class="s2">&quot;path/to/input.fastq&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;annotation&quot;</span><span class="p">:</span> <span class="s2">&quot;path/to/annotation.gtf&quot;</span>
+        <span class="s2">"fastq"</span><span class="p">:</span> <span class="s2">"path/to/input.fastq"</span><span class="p">,</span>
+        <span class="s2">"annotation"</span><span class="p">:</span> <span class="s2">"path/to/annotation.gtf"</span>
     <span class="p">},</span>
-    <span class="n">workflow_type</span><span class="o">=</span><span class="s2">&quot;rna_seq&quot;</span><span class="p">,</span>
-    <span class="n">custom_script_requests</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;deseq2_normalize&quot;</span><span class="p">]</span>
+    <span class="n">workflow_type</span><span class="o">=</span><span class="s2">"rna_seq"</span><span class="p">,</span>
+    <span class="n">custom_script_requests</span><span class="o">=</span><span class="p">[</span><span class="s2">"deseq2_normalize"</span><span class="p">]</span>
 <span class="p">)</span>
 </code></pre></div>
 <h2 id="workflow-types">Workflow Types<a class="headerlink" href="#workflow-types" title="Permanent link">&para;</a></h2>
@@ -2558,9 +2558,9 @@
 <p>Example with custom script:
 <div class="highlight"><pre><span></span><code><span class="c1"># RNA-seq workflow with normalization</span>
 <span class="n">workflow</span> <span class="o">=</span> <span class="k">await</span> <span class="n">executor</span><span class="o">.</span><span class="n">execute_workflow</span><span class="p">(</span>
-    <span class="n">input_data</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;fastq&quot;</span><span class="p">:</span> <span class="s2">&quot;input.fastq&quot;</span><span class="p">},</span>
-    <span class="n">workflow_type</span><span class="o">=</span><span class="s2">&quot;rna_seq&quot;</span><span class="p">,</span>
-    <span class="n">custom_script_requests</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;deseq2_normalize&quot;</span><span class="p">]</span>
+    <span class="n">input_data</span><span class="o">=</span><span class="p">{</span><span class="s2">"fastq"</span><span class="p">:</span> <span class="s2">"input.fastq"</span><span class="p">},</span>
+    <span class="n">workflow_type</span><span class="o">=</span><span class="s2">"rna_seq"</span><span class="p">,</span>
+    <span class="n">custom_script_requests</span><span class="o">=</span><span class="p">[</span><span class="s2">"deseq2_normalize"</span><span class="p">]</span>
 <span class="p">)</span>
 </code></pre></div></p>
 <h3 id="chip-seq-workflow">ChIP-seq Workflow<a class="headerlink" href="#chip-seq-workflow" title="Permanent link">&para;</a></h3>
@@ -2572,9 +2572,9 @@
 <p>Example with custom script:
 <div class="highlight"><pre><span></span><code><span class="c1"># ChIP-seq workflow with custom peak analysis</span>
 <span class="n">workflow</span> <span class="o">=</span> <span class="k">await</span> <span class="n">executor</span><span class="o">.</span><span class="n">execute_workflow</span><span class="p">(</span>
-    <span class="n">input_data</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;fastq&quot;</span><span class="p">:</span> <span class="s2">&quot;input.fastq&quot;</span><span class="p">},</span>
-    <span class="n">workflow_type</span><span class="o">=</span><span class="s2">&quot;chip_seq&quot;</span><span class="p">,</span>
-    <span class="n">custom_script_requests</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;custom_peak_analysis&quot;</span><span class="p">]</span>
+    <span class="n">input_data</span><span class="o">=</span><span class="p">{</span><span class="s2">"fastq"</span><span class="p">:</span> <span class="s2">"input.fastq"</span><span class="p">},</span>
+    <span class="n">workflow_type</span><span class="o">=</span><span class="s2">"chip_seq"</span><span class="p">,</span>
+    <span class="n">custom_script_requests</span><span class="o">=</span><span class="p">[</span><span class="s2">"custom_peak_analysis"</span><span class="p">]</span>
 <span class="p">)</span>
 </code></pre></div></p>
 <h2 id="error-handling">Error Handling<a class="headerlink" href="#error-handling" title="Permanent link">&para;</a></h2>
@@ -2601,9 +2601,9 @@
         <span class="n">custom_scripts</span>
     <span class="p">)</span>
 <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Invalid workflow configuration: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid workflow configuration: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">RuntimeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Workflow execution failed: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Workflow execution failed: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div></p>
 <h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
 <ol>
@@ -2611,7 +2611,7 @@
 <p><strong>Input Validation</strong>
    <div class="highlight"><pre><span></span><code><span class="c1"># Validate inputs before execution</span>
 <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">input_data</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
-    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Input files not found&quot;</span><span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Input files not found"</span><span class="p">)</span>
 </code></pre></div></p>
 </li>
 <li>
@@ -2619,8 +2619,8 @@
    <div class="highlight"><pre><span></span><code><span class="c1"># Request specific custom scripts</span>
 <span class="n">workflow</span> <span class="o">=</span> <span class="k">await</span> <span class="n">executor</span><span class="o">.</span><span class="n">execute_workflow</span><span class="p">(</span>
     <span class="n">input_data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span>
-    <span class="n">workflow_type</span><span class="o">=</span><span class="s2">&quot;rna_seq&quot;</span><span class="p">,</span>
-    <span class="n">custom_script_requests</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;script1&quot;</span><span class="p">,</span> <span class="s2">&quot;script2&quot;</span><span class="p">]</span>
+    <span class="n">workflow_type</span><span class="o">=</span><span class="s2">"rna_seq"</span><span class="p">,</span>
+    <span class="n">custom_script_requests</span><span class="o">=</span><span class="p">[</span><span class="s2">"script1"</span><span class="p">,</span> <span class="s2">"script2"</span><span class="p">]</span>
 <span class="p">)</span>
 </code></pre></div></p>
 </li>
@@ -2629,7 +2629,7 @@
    <div class="highlight"><pre><span></span><code><span class="c1"># Process workflow results</span>
 <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">executor</span><span class="o">.</span><span class="n">execute_workflow</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">step</span><span class="p">,</span> <span class="n">outputs</span> <span class="ow">in</span> <span class="n">results</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Step </span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2"> outputs: </span><span class="si">{</span><span class="n">outputs</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Step </span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2"> outputs: </span><span class="si">{</span><span class="n">outputs</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div></p>
 </li>
 </ol>
@@ -2698,10 +2698,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

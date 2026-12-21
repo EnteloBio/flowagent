@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2445,54 +2445,54 @@
 <p>The Script Manager is responsible for discovering, validating, and executing custom scripts.</p>
 <h2 id="class-scriptmanager">Class: ScriptManager<a class="headerlink" href="#class-scriptmanager" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ScriptManager</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Manages custom workflow scripts.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Manages custom workflow scripts."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">custom_scripts_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize script manager.</span>
+<span class="w">        </span><span class="sd">"""Initialize script manager.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            custom_scripts_dir: Path to custom scripts directory</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
 </code></pre></div>
 <h3 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h3>
 <h4 id="get_script">get_script<a class="headerlink" href="#get_script" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_script</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ScriptInfo</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get script info by name.</span>
+<span class="w">    </span><span class="sd">"""Get script info by name.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        name: Name of the script to retrieve</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        ScriptInfo object if found, None otherwise</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 </code></pre></div>
 <h4 id="get_scripts_for_workflow">get_scripts_for_workflow<a class="headerlink" href="#get_scripts_for_workflow" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_scripts_for_workflow</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">workflow_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">ScriptInfo</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get all scripts compatible with a workflow type.</span>
+<span class="w">    </span><span class="sd">"""Get all scripts compatible with a workflow type.</span>
 
 <span class="sd">    Args:</span>
-<span class="sd">        workflow_type: Type of workflow (e.g., &quot;rna_seq&quot;, &quot;chip_seq&quot;)</span>
+<span class="sd">        workflow_type: Type of workflow (e.g., "rna_seq", "chip_seq")</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        List of compatible ScriptInfo objects</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 </code></pre></div>
 <h4 id="validate_script_requirements">validate_script_requirements<a class="headerlink" href="#validate_script_requirements" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_script_requirements</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">script</span><span class="p">:</span> <span class="n">ScriptInfo</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Validate that all script requirements are met.</span>
+<span class="w">    </span><span class="sd">"""Validate that all script requirements are met.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        script: ScriptInfo object to validate</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        True if all requirements are met, False otherwise</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 </code></pre></div>
 <h4 id="execute_script">execute_script<a class="headerlink" href="#execute_script" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">execute_script</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> 
                         <span class="n">script</span><span class="p">:</span> <span class="n">ScriptInfo</span><span class="p">,</span> 
                         <span class="n">inputs</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Execute a custom script.</span>
+<span class="w">    </span><span class="sd">"""Execute a custom script.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        script: ScriptInfo object to execute</span>
@@ -2504,12 +2504,12 @@
 <span class="sd">    Raises:</span>
 <span class="sd">        ValueError: If required inputs are missing</span>
 <span class="sd">        RuntimeError: If script execution fails</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 </code></pre></div>
 <h2 id="class-scriptinfo">Class: ScriptInfo<a class="headerlink" href="#class-scriptinfo" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ScriptInfo</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Information about a custom script.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Information about a custom script."""</span>
     <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">description</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">script_file</span><span class="p">:</span> <span class="nb">str</span>
@@ -2525,17 +2525,17 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flowagent.core.script_manager</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScriptManager</span>
 
 <span class="c1"># Initialize manager</span>
-<span class="n">manager</span> <span class="o">=</span> <span class="n">ScriptManager</span><span class="p">(</span><span class="s2">&quot;path/to/custom_scripts&quot;</span><span class="p">)</span>
+<span class="n">manager</span> <span class="o">=</span> <span class="n">ScriptManager</span><span class="p">(</span><span class="s2">"path/to/custom_scripts"</span><span class="p">)</span>
 
 <span class="c1"># Get script for workflow</span>
-<span class="n">scripts</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">get_scripts_for_workflow</span><span class="p">(</span><span class="s2">&quot;rna_seq&quot;</span><span class="p">)</span>
+<span class="n">scripts</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">get_scripts_for_workflow</span><span class="p">(</span><span class="s2">"rna_seq"</span><span class="p">)</span>
 
 <span class="c1"># Execute specific script</span>
-<span class="n">script</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">get_script</span><span class="p">(</span><span class="s2">&quot;deseq2_normalize&quot;</span><span class="p">)</span>
+<span class="n">script</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">get_script</span><span class="p">(</span><span class="s2">"deseq2_normalize"</span><span class="p">)</span>
 <span class="k">if</span> <span class="n">script</span> <span class="ow">and</span> <span class="n">manager</span><span class="o">.</span><span class="n">validate_script_requirements</span><span class="p">(</span><span class="n">script</span><span class="p">):</span>
     <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">manager</span><span class="o">.</span><span class="n">execute_script</span><span class="p">(</span>
         <span class="n">script</span><span class="p">,</span>
-        <span class="p">{</span><span class="s2">&quot;counts_matrix&quot;</span><span class="p">:</span> <span class="s2">&quot;path/to/counts.csv&quot;</span><span class="p">}</span>
+        <span class="p">{</span><span class="s2">"counts_matrix"</span><span class="p">:</span> <span class="s2">"path/to/counts.csv"</span><span class="p">}</span>
     <span class="p">)</span>
 </code></pre></div>
 <h2 id="error-handling">Error Handling<a class="headerlink" href="#error-handling" title="Permanent link">&para;</a></h2>
@@ -2558,9 +2558,9 @@
 <div class="highlight"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
     <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">manager</span><span class="o">.</span><span class="n">execute_script</span><span class="p">(</span><span class="n">script</span><span class="p">,</span> <span class="n">inputs</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Invalid input: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid input: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">RuntimeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Execution failed: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Execution failed: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div></p>
 
 
@@ -2627,10 +2627,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

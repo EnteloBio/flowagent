@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2487,7 +2487,7 @@ baseline.</p>
 <p>The full canonical definitions live in
 <a href="https://github.com/cribbslab/flowagent/blob/main/flowagent/presets/catalog.py"><code>flowagent/presets/catalog.py</code></a>.</p>
 <h2 id="using-a-preset">Using a preset<a class="headerlink" href="#using-a-preset" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;go&quot;</span><span class="w"> </span>--preset<span class="w"> </span>rnaseq-kallisto<span class="w"> </span>--pipeline-format<span class="w"> </span>nextflow
+<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"go"</span><span class="w"> </span>--preset<span class="w"> </span>rnaseq-kallisto<span class="w"> </span>--pipeline-format<span class="w"> </span>nextflow
 </code></pre></div>
 <p>The prompt text is essentially ignored — the preset's <code>steps</code> are loaded
 verbatim. You can still combine <code>--preset</code> with:</p>
@@ -2505,7 +2505,7 @@ FlowAgent inspects the cwd. If a local file is found
 correct URL for the chosen organism + source (Ensembl by default,
 Gencode optional).</p>
 <p>You can override organism/source non-interactively:</p>
-<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">&quot;go&quot;</span><span class="w"> </span>--preset<span class="w"> </span>rnaseq-kallisto<span class="w"> </span>--non-interactive
+<div class="highlight"><pre><span></span><code>flowagent<span class="w"> </span>prompt<span class="w"> </span><span class="s2">"go"</span><span class="w"> </span>--preset<span class="w"> </span>rnaseq-kallisto<span class="w"> </span>--non-interactive
 <span class="c1"># uses defaults: human, GRCh38, Ensembl</span>
 </code></pre></div>
 <h2 id="programmatic-access">Programmatic access<a class="headerlink" href="#programmatic-access" title="Permanent link">&para;</a></h2>
@@ -2516,18 +2516,18 @@ Gencode optional).</p>
 
 <span class="c1"># List</span>
 <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">list_presets</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">],</span> <span class="s2">&quot;-&quot;</span><span class="p">,</span> <span class="n">p</span><span class="p">[</span><span class="s2">&quot;description&quot;</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span> <span class="s2">"-"</span><span class="p">,</span> <span class="n">p</span><span class="p">[</span><span class="s2">"description"</span><span class="p">])</span>
 
 <span class="c1"># Fetch</span>
-<span class="n">plan</span> <span class="o">=</span> <span class="n">get_preset</span><span class="p">(</span><span class="s2">&quot;rnaseq-kallisto&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">plan</span><span class="p">[</span><span class="s2">&quot;workflow_type&quot;</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">plan</span><span class="p">[</span><span class="s2">&quot;steps&quot;</span><span class="p">]))</span>
+<span class="n">plan</span> <span class="o">=</span> <span class="n">get_preset</span><span class="p">(</span><span class="s2">"rnaseq-kallisto"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">plan</span><span class="p">[</span><span class="s2">"workflow_type"</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">plan</span><span class="p">[</span><span class="s2">"steps"</span><span class="p">]))</span>
 
 <span class="c1"># Inject reference download steps</span>
 <span class="n">ctx</span> <span class="o">=</span> <span class="n">PipelineContext</span><span class="p">(</span>
-    <span class="n">organism</span><span class="o">=</span><span class="s2">&quot;mouse&quot;</span><span class="p">,</span> <span class="n">genome_build</span><span class="o">=</span><span class="s2">&quot;GRCm39&quot;</span><span class="p">,</span>
-    <span class="n">reference_url</span><span class="o">=</span><span class="s2">&quot;https://ftp.ensembl.org/pub/release-113/fasta/mus_musculus/cdna/Mus_musculus.GRCm39.cdna.all.fa.gz&quot;</span><span class="p">,</span>
+    <span class="n">organism</span><span class="o">=</span><span class="s2">"mouse"</span><span class="p">,</span> <span class="n">genome_build</span><span class="o">=</span><span class="s2">"GRCm39"</span><span class="p">,</span>
+    <span class="n">reference_url</span><span class="o">=</span><span class="s2">"https://ftp.ensembl.org/pub/release-113/fasta/mus_musculus/cdna/Mus_musculus.GRCm39.cdna.all.fa.gz"</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">plan</span> <span class="o">=</span> <span class="n">apply_context_to_preset</span><span class="p">(</span><span class="n">get_preset</span><span class="p">(</span><span class="s2">&quot;rnaseq-kallisto&quot;</span><span class="p">),</span> <span class="n">ctx</span><span class="p">)</span>
+<span class="n">plan</span> <span class="o">=</span> <span class="n">apply_context_to_preset</span><span class="p">(</span><span class="n">get_preset</span><span class="p">(</span><span class="s2">"rnaseq-kallisto"</span><span class="p">),</span> <span class="n">ctx</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="when-to-use-a-preset-vs-an-llm-prompt">When to use a preset vs. an LLM prompt<a class="headerlink" href="#when-to-use-a-preset-vs-an-llm-prompt" title="Permanent link">&para;</a></h2>
 <table>
@@ -2561,18 +2561,18 @@ Gencode optional).</p>
 generators reproduce them faithfully.</p>
 <h2 id="adding-a-custom-preset">Adding a custom preset<a class="headerlink" href="#adding-a-custom-preset" title="Permanent link">&para;</a></h2>
 <p>Add an entry to <code>flowagent/presets/catalog.py::PRESET_CATALOG</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="n">PRESET_CATALOG</span><span class="p">[</span><span class="s2">&quot;my-pipeline&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;My pipeline&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;What it does&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;workflow_type&quot;</span><span class="p">:</span> <span class="s2">&quot;custom&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;reference_needs&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;genome&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;gtf&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">&quot;cdna&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
-    <span class="s2">&quot;steps&quot;</span><span class="p">:</span> <span class="p">[</span>
+<div class="highlight"><pre><span></span><code><span class="n">PRESET_CATALOG</span><span class="p">[</span><span class="s2">"my-pipeline"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"My pipeline"</span><span class="p">,</span>
+    <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"What it does"</span><span class="p">,</span>
+    <span class="s2">"workflow_type"</span><span class="p">:</span> <span class="s2">"custom"</span><span class="p">,</span>
+    <span class="s2">"reference_needs"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"genome"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"gtf"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"cdna"</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
+    <span class="s2">"steps"</span><span class="p">:</span> <span class="p">[</span>
         <span class="p">{</span>
-            <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;create_dirs&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;command&quot;</span><span class="p">:</span> <span class="s2">&quot;mkdir -p results/qc&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;dependencies&quot;</span><span class="p">:</span> <span class="p">[],</span>
-            <span class="s2">&quot;outputs&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;results/&quot;</span><span class="p">],</span>
-            <span class="s2">&quot;resources&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;cpus&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;memory&quot;</span><span class="p">:</span> <span class="s2">&quot;1G&quot;</span><span class="p">,</span> <span class="s2">&quot;time_min&quot;</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span>
+            <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"create_dirs"</span><span class="p">,</span>
+            <span class="s2">"command"</span><span class="p">:</span> <span class="s2">"mkdir -p results/qc"</span><span class="p">,</span>
+            <span class="s2">"dependencies"</span><span class="p">:</span> <span class="p">[],</span>
+            <span class="s2">"outputs"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"results/"</span><span class="p">],</span>
+            <span class="s2">"resources"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"cpus"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"memory"</span><span class="p">:</span> <span class="s2">"1G"</span><span class="p">,</span> <span class="s2">"time_min"</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span>
         <span class="p">},</span>
         <span class="c1"># ...</span>
     <span class="p">],</span>
@@ -2656,10 +2656,10 @@ generators reproduce them faithfully.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

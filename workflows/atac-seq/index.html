@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2571,9 +2571,9 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">gaussian_kde</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">detect_footprints</span><span class="p">(</span><span class="n">signal_data</span><span class="p">,</span> <span class="n">motifs</span><span class="p">,</span> <span class="n">params</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Detect transcription factor footprints.&quot;&quot;&quot;</span>
-    <span class="n">window_size</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;window_size&#39;</span><span class="p">]</span>
-    <span class="n">min_depth</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;min_depth&#39;</span><span class="p">]</span>
+<span class="w">    </span><span class="sd">"""Detect transcription factor footprints."""</span>
+    <span class="n">window_size</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s1">'window_size'</span><span class="p">]</span>
+    <span class="n">min_depth</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s1">'min_depth'</span><span class="p">]</span>
 
     <span class="n">footprints</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">motif</span> <span class="ow">in</span> <span class="n">motifs</span><span class="p">:</span>
@@ -2586,16 +2586,16 @@
         <span class="c1"># Call footprints</span>
         <span class="k">if</span> <span class="n">protection</span> <span class="o">&gt;</span> <span class="n">min_depth</span><span class="p">:</span>
             <span class="n">footprints</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
-                <span class="s1">&#39;motif&#39;</span><span class="p">:</span> <span class="n">motif</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-                <span class="s1">&#39;position&#39;</span><span class="p">:</span> <span class="n">motif</span><span class="o">.</span><span class="n">position</span><span class="p">,</span>
-                <span class="s1">&#39;score&#39;</span><span class="p">:</span> <span class="n">protection</span><span class="p">,</span>
-                <span class="s1">&#39;signal&#39;</span><span class="p">:</span> <span class="n">signal</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+                <span class="s1">'motif'</span><span class="p">:</span> <span class="n">motif</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+                <span class="s1">'position'</span><span class="p">:</span> <span class="n">motif</span><span class="o">.</span><span class="n">position</span><span class="p">,</span>
+                <span class="s1">'score'</span><span class="p">:</span> <span class="n">protection</span><span class="p">,</span>
+                <span class="s1">'signal'</span><span class="p">:</span> <span class="n">signal</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
             <span class="p">})</span>
 
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">footprints</span><span class="p">)</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">calculate_protection</span><span class="p">(</span><span class="n">signal</span><span class="p">,</span> <span class="n">window_size</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate TF protection score.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Calculate TF protection score."""</span>
     <span class="n">flanks</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span>
         <span class="n">signal</span><span class="p">[:,</span> <span class="p">:</span><span class="n">window_size</span><span class="o">//</span><span class="mi">4</span><span class="p">],</span>
         <span class="n">signal</span><span class="p">[:,</span> <span class="o">-</span><span class="n">window_size</span><span class="o">//</span><span class="mi">4</span><span class="p">:]</span>
@@ -2617,13 +2617,13 @@
 <span class="c1"># Execute ATAC-seq workflow with custom footprinting</span>
 <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">executor</span><span class="o">.</span><span class="n">execute_workflow</span><span class="p">(</span>
     <span class="n">input_data</span><span class="o">=</span><span class="p">{</span>
-        <span class="s2">&quot;fastq1&quot;</span><span class="p">:</span> <span class="s2">&quot;read1.fastq&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;fastq2&quot;</span><span class="p">:</span> <span class="s2">&quot;read2.fastq&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;genome&quot;</span><span class="p">:</span> <span class="s2">&quot;reference.fa&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;motifs&quot;</span><span class="p">:</span> <span class="s2">&quot;motifs.txt&quot;</span>
+        <span class="s2">"fastq1"</span><span class="p">:</span> <span class="s2">"read1.fastq"</span><span class="p">,</span>
+        <span class="s2">"fastq2"</span><span class="p">:</span> <span class="s2">"read2.fastq"</span><span class="p">,</span>
+        <span class="s2">"genome"</span><span class="p">:</span> <span class="s2">"reference.fa"</span><span class="p">,</span>
+        <span class="s2">"motifs"</span><span class="p">:</span> <span class="s2">"motifs.txt"</span>
     <span class="p">},</span>
-    <span class="n">workflow_type</span><span class="o">=</span><span class="s2">&quot;atac_seq&quot;</span><span class="p">,</span>
-    <span class="n">custom_script_requests</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;custom_footprints&quot;</span><span class="p">]</span>
+    <span class="n">workflow_type</span><span class="o">=</span><span class="s2">"atac_seq"</span><span class="p">,</span>
+    <span class="n">custom_script_requests</span><span class="o">=</span><span class="p">[</span><span class="s2">"custom_footprints"</span><span class="p">]</span>
 <span class="p">)</span>
 </code></pre></div>
 <h2 id="output-structure">Output Structure<a class="headerlink" href="#output-structure" title="Permanent link">&para;</a></h2>
@@ -2780,10 +2780,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.highlight", "navigation.instant", "navigation.tracking", "toc.follow", "toc.integrate", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
