@@ -20,9 +20,10 @@ PROV = {"openai": "#0072B2", "anthropic": "#E69F00", "google": "#009E73"}
 TIERS = [("std", "Standard explicit-tool", "#111827"), ("hard", "Hard explicit-tool", "#b91c1c"), ("inf", "Tool inference", "#1d4ed8")]
 
 def score_all():
-    base = {p["id"]: p for p in yaml.safe_load(open(HERE / "corpus/prompts.yaml"))["prompts"]}
-    rev = {p["id"]: p for p in yaml.safe_load(open(HERE / "corpus/prompts_revised.yaml"))["prompts"]}
-    rows = json.load(open(R / "figures_input/planning/2026-12-06T00-00-00/results.json")); out = []
+    with open(HERE / "corpus/prompts.yaml", encoding="utf-8") as fh: base = {p["id"]: p for p in yaml.safe_load(fh)["prompts"]}
+    with open(HERE / "corpus/prompts_revised.yaml", encoding="utf-8") as fh: rev = {p["id"]: p for p in yaml.safe_load(fh)["prompts"]}
+    with open(R / "figures_input/planning/2026-12-06T00-00-00/results.json", encoding="utf-8") as fh: rows = json.load(fh)
+    out = []
     for r in rows:
         plan = r.get("plan") if isinstance(r.get("plan"), dict) else {"workflow_type": "", "steps": []}
         p1 = (not r.get("error")) and bool(score_plan(plan, rev[r["input_id"]])["overall_pass"])
@@ -33,9 +34,11 @@ def score_all():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--rescore", action="store_true"); ap.add_argument("--rubric", default="revised", choices=["revised", "prespecified"]); a = ap.parse_args(); K = 1 if a.rubric == "revised" else 0; RNAME = "revised rubric" if K else "pre-specified rubric"
     cache = R / "figures_input" / "figure4_cache.pkl"
-    if cache.exists() and not a.rescore: rows, tier = pickle.load(open(cache, "rb"))
+    if cache.exists() and not a.rescore:
+        with open(cache, "rb") as fh: rows, tier = pickle.load(fh)
     else:
-        rows, tier = score_all(); pickle.dump((rows, tier), open(cache, "wb"))
+        rows, tier = score_all()
+        with open(cache, "wb") as fh: pickle.dump((rows, tier), fh)
     rng = np.random.default_rng(4); P._set_publication_style()
     models = sorted({r["model"] for r in rows}); prompts = sorted({r["prompt"] for r in rows})
     cell = collections.defaultdict(list)

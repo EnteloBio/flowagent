@@ -71,7 +71,7 @@ def main():
                     placed.append(bb); break
                 t.remove()
             else:
-                t = ax.annotate(name[m], (S[m]["wall_med"], S[m]["pass_pct"]), xytext=(5, 3), textcoords="offset points", fontsize=6.6, color="#374151")
+                ax.annotate(name[m], (S[m]["wall_med"], S[m]["pass_pct"]), xytext=(5, 3), textcoords="offset points", fontsize=6.6, color="#374151")
         if ring:
             for p in PROV:
                 f = min((m for m in models if prov[m] == p), key=lambda m: S[m]["wall_med"])

@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import math
 import re
 import sys
 import time
@@ -249,7 +250,7 @@ def _to_float(value: str) -> Optional[float]:
         x = float(value)
     except (TypeError, ValueError):
         return None
-    return None if x != x else x          # drop NaN
+    return None if math.isnan(x) else x
 
 
 def _parse_de_table(text: str) -> Optional[Dict[str, Any]]:

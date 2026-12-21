@@ -38,9 +38,10 @@ def load_arm(model_dir: Path, sub: str, arm: str) -> dict:
         fs = fixed or fs
     out = {}
     if fs:
-        for line in open(fs[-1]):
-            if line.strip():
-                r = json.loads(line); out[(r["input_id"], r["replicate"])] = r
+        with open(fs[-1], encoding="utf-8") as fh:
+            for line in fh:
+                if line.strip():
+                    r = json.loads(line); out[(r["input_id"], r["replicate"])] = r
     return out
 
 
@@ -73,7 +74,7 @@ def main():
         METRICS = [("tool_coverage", "Tool coverage (%)"), ("hallucination", "Hallucinated tools (%)"),
                    ("edge_density", "DAG edge density"), ("stage_efficiency", "Stage efficiency")]
     comps = [c for c in COMPONENTS if not args.components or c[0] in args.components.split(",")]
-    pre = {p["id"]: p for p in yaml.safe_load(open(HERE / "corpus/prompts.yaml"))["prompts"]}
+    with open(HERE / "corpus/prompts.yaml", encoding="utf-8") as fh: pre = {p["id"]: p for p in yaml.safe_load(fh)["prompts"]}
     if args.dirs:
         dirs = [R / d for d in args.dirs.split(",")]; models = [d.name.split("_", 2)[2] for d in dirs]
     else:

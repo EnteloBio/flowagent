@@ -23,7 +23,8 @@ def main():
     rows = []
     for f in glob.glob(str(R / "recovery_full_run/*/recovery/*/results.json")):
         m = f.split("/recovery_full_run/")[1].split("/")[0]
-        for r in json.load(open(f)):
+        with open(f, encoding="utf-8") as fh: loaded = json.load(fh)
+        for r in loaded:
             if r.get("skipped"): continue
             r["model"] = m; r["behaviour"] = r.get("behaviour") or ("no_response" if r.get("error") else "invalid_test"); rows.append(r)
     models = sorted({r["model"] for r in rows}); faults = list(dict.fromkeys(r["fault"] for r in rows))
