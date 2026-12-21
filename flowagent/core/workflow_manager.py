@@ -797,6 +797,45 @@ class WorkflowManager:
             )
             return _failed_without_fix(f"exception: {type(exc).__name__}: {exc}")
 
+    async def _check_request_fulfilment(self, prompt, steps, results, output_dir) -> Optional[Dict[str, Any]]:
+        """Check a finished run against the request; see ``core/fulfilment.py``.
+
+        Every step exiting cleanly shows that the workflow ran, not that it
+        did what was asked. Returns the fulfilment record, or ``None`` when
+        the check is off, there is no request text, or the check failed to
+        run (which must never lose a finished run).
+        """
+        if not prompt:
+            return None
+        try:
+            from . import fulfilment as _ful
+            if not _ful.is_enabled():
+                return None
+            step_dicts = [s if isinstance(s, dict) else {
+                "name": s.name, "command": s.command,
+                "outputs": getattr(s, "outputs", None) or []} for s in steps or []]
+            record = await _ful.check_fulfilment(self.llm, prompt, step_dicts, results or [], Path.cwd())
+            _ful.write_report(record, output_dir)
+            log = self.logger.error if record["verdict"] == "unmet" else (
+                self.logger.info if record["verdict"] == "met" else self.logger.warning)
+            for line in _ful.report_lines(record):
+                log(line)
+            return record
+        except Exception as ful_err:
+            self.logger.warning("Request-fulfilment check skipped: %s", ful_err)
+            return None
+
+    @staticmethod
+    def _apply_fulfilment(result: Dict[str, Any], record: Optional[Dict[str, Any]]) -> None:
+        """Attach the record; a run that did not meet the request is not a success."""
+        if record is None:
+            return
+        result["fulfilment"] = record
+        if record.get("verdict") == "unmet":
+            from .fulfilment import report_lines
+            result["status"] = "unfulfilled"
+            result["error"] = " ".join(line.strip() for line in report_lines(record))
+
     async def execute_workflow(self, prompt_or_workflow: Union[str, Workflow]) -> Dict[str, Any]:
         """Execute workflow from prompt or workflow object."""
         try:
@@ -1166,6 +1205,9 @@ class WorkflowManager:
                 "report": report,
                 "output_dir": output_dir
             }
+            if workflow_status == "success":
+                self._apply_fulfilment(result_dict, await self._check_request_fulfilment(
+                    prompt, workflow_steps, results, output_dir))
             
             # Only add dag_visualization if it was successfully created
             if dag_image_path:
@@ -1445,6 +1487,16 @@ class WorkflowManager:
             
             # Execute the workflow
             result = await self.execute_workflow(workflow)
+
+            # execute_workflow was given a Workflow object and so had no
+            # request text to check the run against; do it here.
+            if result.get("status") == "success" and "fulfilment" not in result:
+                try:
+                    _steps, _out = (workflow_plan or {}).get("steps", []), output_dir
+                except Exception:
+                    _steps, _out = [], None
+                self._apply_fulfilment(result, await self._check_request_fulfilment(
+                    prompt, _steps, result.get("results", []), _out))
             
             # Generate analysis report if workflow was successful
             if result.get("status") == "success":
@@ -1989,6 +2041,16 @@ class WorkflowManager:
             
             # Execute the workflow
             result = await self.execute_workflow(workflow)
+
+            # execute_workflow was given a Workflow object and so had no
+            # request text to check the run against; do it here.
+            if result.get("status") == "success" and "fulfilment" not in result:
+                try:
+                    _steps, _out = (workflow_plan or {}).get("steps", []), output_dir
+                except Exception:
+                    _steps, _out = [], None
+                self._apply_fulfilment(result, await self._check_request_fulfilment(
+                    prompt, _steps, result.get("results", []), _out))
             
             # Generate analysis report if workflow was successful
             if result.get("status") == "success":
