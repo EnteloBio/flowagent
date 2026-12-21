@@ -55,6 +55,7 @@ from harness.competitors import (                              # noqa: E402
 )
 from harness.metrics import score_plan, cost_usd               # noqa: E402
 from harness.mock_plans import mock_plan_from_prompt             # noqa: E402
+from harness.prompt_inputs import context_for                   # noqa: E402
 from harness.runner import (                                    # noqa: E402
     load_yaml, set_provider, timestamped_dir, write_manifest, _write_csv,
 )
@@ -169,7 +170,9 @@ async def _run_cell(competitor: Competitor, prompt_entry: Dict[str, Any],
     try:
         t0 = time.perf_counter()
         cres: CompetitorResult = await asyncio.wait_for(
-            competitor.plan(prompt_entry["prompt"]),
+            # Every lane is told about the same input files.
+            competitor.plan(prompt_entry["prompt"],
+                            context=context_for(prompt_entry)),
             timeout=timeout,
         )
         wall = time.perf_counter() - t0
@@ -207,6 +210,7 @@ async def _run_cell(competitor: Competitor, prompt_entry: Dict[str, Any],
         "llm_calls":         cres.llm_calls,
         "cost_usd":          final_cost,
         "error":             cres.error,
+        "models_served":     getattr(cres, "models_served", ""),
         "plan":              cres.plan,
         **metrics,
     }
@@ -383,7 +387,7 @@ def main() -> None:
                          "``--competitors=edison`` for an Edison-only sweep, "
                          "or use ``make competitors-all``.")
     ap.add_argument("--raw-models",
-                    default="gpt-5.4,claude-opus-4-8,gemini-2.5-pro",
+                    default="gpt-6.2-sol,claude-opus-5-5,gemini-4-carbon",
                     help="Comma-separated model IDs to run as zero-shot "
                          "raw-LLM baselines (one provider call, no "
                          "scaffolding). Each becomes a ``raw_<model_id>`` "
@@ -391,6 +395,10 @@ def main() -> None:
     ap.add_argument("--prompts",
                     help="Comma-separated prompt ids "
                          "(default: 10 representative prompts)")
+    ap.add_argument("--tier",
+                    help="Run every prompt of one corpus tier (e.g. "
+                         "'inference') instead of the default subset. "
+                         "Ignored when --prompts is given.")
     ap.add_argument("--prompts-file",
                     default=str(HERE / "corpus" / "prompts.yaml"))
     ap.add_argument("--model", default="gpt-4.1",
@@ -465,8 +473,15 @@ def main() -> None:
         "hard_full_germline_pipeline", "hard_methylation_bismark_wgbs",
         "hard_rnaseq_full_de_pipeline", "hard_metagenomics_kraken",
     ]
-    prompt_ids = (args.prompts.split(",") if args.prompts else default_subset)
-    prompts = _load_prompts(Path(args.prompts_file), prompt_ids)
+    if args.tier and not args.prompts:
+        prompts = [p for p in _load_prompts(Path(args.prompts_file), None)
+                   if p.get("tier", "transcription") == args.tier]
+        if not prompts:
+            raise SystemExit(f"No prompts with tier={args.tier!r}")
+    else:
+        prompt_ids = (args.prompts.split(",") if args.prompts
+                      else default_subset)
+        prompts = _load_prompts(Path(args.prompts_file), prompt_ids)
 
     out_dir = timestamped_dir(Path(args.out), "competitors")
     rows = asyncio.run(_drive(

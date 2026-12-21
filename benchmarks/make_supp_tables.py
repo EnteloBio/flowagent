@@ -232,7 +232,7 @@ def build_table2(models_yaml: Path, metrics_csv: Path,
             "median_wall": _median(d["wall_seconds"]),
             "mean_cost": _mean(d["cost_usd"]),
         })
-    order = {"openai": 0, "anthropic": 1, "google": 2}
+    order = {"openai": 0, "anthropic": 1, "google": 2, "bedrock": 3}
     rows.sort(key=lambda r: (order.get(r["provider"], 9), r["model"]))
     return rows
 

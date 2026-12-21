@@ -118,7 +118,7 @@ def _empirical(metrics_csv: Path) -> pd.DataFrame:
     return g
 
 
-_PROVIDER_ORDER  = {"openai": 0, "anthropic": 1, "google": 2, "ollama": 3}
+_PROVIDER_ORDER  = {"openai": 0, "anthropic": 1, "google": 2, "bedrock": 3, "ollama": 4}
 _TIER_ORDER      = {"current": 0, "preview": 1, "legacy": 2, "deprecated": 3, "": 4}
 
 

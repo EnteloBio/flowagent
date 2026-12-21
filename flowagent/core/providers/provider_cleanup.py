@@ -26,5 +26,13 @@ async def aclose_provider(provider: Any) -> None:
     if provider is None:
         return
     inner = getattr(provider, "_inner", provider)
+    # Prefer a real class-defined ``aclose`` (e.g. BedrockProvider). Looking
+    # up on the type avoids MagicMock auto-attributes in unit tests.
+    aclose = getattr(type(inner), "aclose", None)
+    if callable(aclose):
+        result = inner.aclose()
+        if asyncio.iscoroutine(result):
+            await result
+        return
     client = getattr(inner, "client", None)
     await aclose_client(client)

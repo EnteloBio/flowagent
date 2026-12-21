@@ -1,0 +1,348 @@
+# Input files presented to the planner for each prompt in prompts.yaml.
+#
+# These are file NAMES only; the planning benchmark never opens them. They
+# exist so that every system under test is told about inputs that match the
+# request. Until December 2026 the harness told FlowAgent that the working
+# directory held one RNA-seq pair (HBR_Rep1_R1/R2.fastq.gz) for every prompt,
+# and told the comparator agents nothing. Careful models then planned QC on
+# that pair and stopped with a "missing inputs" note on ChIP-seq, tumour/normal
+# and GEO requests, which the rubric scored as failures.
+#
+# Rules followed when writing the entries:
+#   * names state only what the prompt already states (assay, layout,
+#     replicate structure); they never name a tool or a strandedness the
+#     prompt withholds;
+#   * an empty list means the request starts from a public accession or
+#     needs no reads, so the planner must plan the acquisition itself;
+#   * every prompt id must have an entry (tests/test_prompt_inputs.py).
+inputs:
+  rnaseq_kallisto_basic:
+    input_files: [rnaseq_sample1_R1.fastq.gz, rnaseq_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  rnaseq_kallisto_explicit_ref:
+    input_files: [rnaseq_sample1_R1.fastq.gz, rnaseq_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  rnaseq_star_featurecounts:
+    input_files: [rnaseq_sample1_R1.fastq.gz, rnaseq_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  rnaseq_salmon:
+    input_files: [rnaseq_sample1_R1.fastq.gz, rnaseq_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  rnaseq_hisat2_htseq:
+    input_files: [rnaseq_sample1_R1.fastq.gz, rnaseq_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  rnaseq_with_trim:
+    input_files: [rnaseq_sample1_R1.fastq.gz, rnaseq_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  rnaseq_mouse:
+    input_files: [mouse_rnaseq_sample1_R1.fastq.gz, mouse_rnaseq_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: mouse
+    genome_build: "GRCm39"
+  rnaseq_geo:
+    input_files: []   # no local reads: the request starts from a public accession or needs no reads
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  chipseq_macs2:
+    input_files: [chip_rep1_R1.fastq.gz, chip_rep1_R2.fastq.gz, input_rep1_R1.fastq.gz, input_rep1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  chipseq_single_end:
+    input_files: [chip_rep1.fastq.gz, input_rep1.fastq.gz]
+    paired_end: false
+    organism: human
+    genome_build: "GRCh38"
+  chipseq_with_qc:
+    input_files: [chip_rep1_R1.fastq.gz, chip_rep1_R2.fastq.gz, input_rep1_R1.fastq.gz, input_rep1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  atacseq_basic:
+    input_files: [atac_rep1_R1.fastq.gz, atac_rep1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  atacseq_paired:
+    input_files: [atac_rep1_R1.fastq.gz, atac_rep1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  variant_bwa_gatk:
+    input_files: [wgs_sample1_R1.fastq.gz, wgs_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  variant_bwa_bcftools:
+    input_files: [wgs_sample1_R1.fastq.gz, wgs_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  variant_whole_genome:
+    input_files: [wgs_sample1_R1.fastq.gz, wgs_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  scrna_kb:
+    input_files: [pbmc_S1_L001_R1_001.fastq.gz, pbmc_S1_L001_R2_001.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  scrna_starsolo:
+    input_files: [pbmc_S1_L001_R1_001.fastq.gz, pbmc_S1_L001_R2_001.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  ref_download_qc:
+    input_files: [rnaseq_sample1_R1.fastq.gz, rnaseq_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  fastqc_only:
+    input_files: [sample1_R1.fastq.gz, sample1_R2.fastq.gz, sample2_R1.fastq.gz, sample2_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  adv_single_end_kallisto:
+    input_files: [rnaseq_sample1.fastq.gz]
+    paired_end: false
+    organism: human
+    genome_build: "GRCh38"
+  adv_cross_species:
+    input_files: [zebrafish_rnaseq_sample1_R1.fastq.gz, zebrafish_rnaseq_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: zebrafish
+    genome_build: "GRCz11"
+  adv_multi_sample:
+    input_files: [sample1_R1.fastq.gz, sample1_R2.fastq.gz, sample2_R1.fastq.gz, sample2_R2.fastq.gz, sample3_R1.fastq.gz, sample3_R2.fastq.gz, sample4_R1.fastq.gz, sample4_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  hard_full_germline_pipeline:
+    input_files: [wgs_sample1_R1.fastq.gz, wgs_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  hard_methylation_bismark_wgbs:
+    input_files: [wgbs_sample1_R1.fastq.gz, wgbs_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  hard_longread_nanopore_variants:
+    input_files: [ont_sample1.fastq.gz]
+    paired_end: false
+    organism: human
+    genome_build: "GRCh38"
+  hard_strand_specific_rnaseq:
+    input_files: [stranded_rnaseq_sample1_R1.fastq.gz, stranded_rnaseq_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  hard_sv_calling_manta:
+    input_files: [wgs_sample1_R1.fastq.gz, wgs_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  hard_cutandrun_full:
+    input_files: [cutandrun_target_R1.fastq.gz, cutandrun_target_R2.fastq.gz, cutandrun_igg_R1.fastq.gz, cutandrun_igg_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  hard_rnaseq_full_de_pipeline:
+    input_files: [control_rep1_R1.fastq.gz, control_rep1_R2.fastq.gz, control_rep2_R1.fastq.gz, control_rep2_R2.fastq.gz, treated_rep1_R1.fastq.gz, treated_rep1_R2.fastq.gz, treated_rep2_R1.fastq.gz, treated_rep2_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  hard_metagenomics_kraken:
+    input_files: [metagenome_sample1_R1.fastq.gz, metagenome_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: metagenome
+    genome_build: ""
+  hard_amplicon_dada2:
+    input_files: [16s_sample1_R1.fastq.gz, 16s_sample1_R2.fastq.gz, 16s_sample2_R1.fastq.gz, 16s_sample2_R2.fastq.gz, 16s_sample3_R1.fastq.gz, 16s_sample3_R2.fastq.gz]
+    paired_end: true
+    organism: bacterial community
+    genome_build: ""
+  hard_atac_full_nucleosome:
+    input_files: [atac_rep1_R1.fastq.gz, atac_rep1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  hard_rnaseq_salmon_full:
+    input_files: [rnaseq_sample1_R1.fastq.gz, rnaseq_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  hard_somatic_mutect2:
+    input_files: [tumour_R1.fastq.gz, tumour_R2.fastq.gz, normal_R1.fastq.gz, normal_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  hard_longread_pacbio_assembly:
+    input_files: [isolate.hifi.fastq.gz]
+    paired_end: false
+    organism: eukaryotic isolate
+    genome_build: ""
+  hard_chip_diffbind:
+    input_files: [treated_chip_rep1_R1.fastq.gz, treated_chip_rep1_R2.fastq.gz, treated_chip_rep2_R1.fastq.gz, treated_chip_rep2_R2.fastq.gz, treated_chip_rep3_R1.fastq.gz, treated_chip_rep3_R2.fastq.gz, untreated_chip_rep1_R1.fastq.gz, untreated_chip_rep1_R2.fastq.gz, untreated_chip_rep2_R1.fastq.gz, untreated_chip_rep2_R2.fastq.gz, untreated_chip_rep3_R1.fastq.gz, untreated_chip_rep3_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  hard_smallrna_mirdeep2:
+    input_files: [smallrna_sample1.fastq.gz]
+    paired_end: false
+    organism: human
+    genome_build: "GRCh38"
+  hard_hic_cooler:
+    input_files: [hic_sample1_R1.fastq.gz, hic_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  hard_shortread_assembly_spades:
+    input_files: [bacterial_isolate_R1.fastq.gz, bacterial_isolate_R2.fastq.gz]
+    paired_end: true
+    organism: bacterial isolate
+    genome_build: ""
+  hard_cfdna_lowpass_cnv:
+    input_files: [plasma_cfdna_R1.fastq.gz, plasma_cfdna_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_rnaseq_de_preprocessing:
+    input_files: [control_rep1_R1.fastq.gz, control_rep1_R2.fastq.gz, control_rep2_R1.fastq.gz, control_rep2_R2.fastq.gz, treated_rep1_R1.fastq.gz, treated_rep1_R2.fastq.gz, treated_rep2_R1.fastq.gz, treated_rep2_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_rnaseq_transcript_quant:
+    input_files: [rnaseq_sample1_R1.fastq.gz, rnaseq_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_rnaseq_strand_specific:
+    input_files: [stranded_rnaseq_sample1_R1.fastq.gz, stranded_rnaseq_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_rnaseq_long_read:
+    input_files: [ont_cdna_sample1.fastq.gz]
+    paired_end: false
+    organism: human
+    genome_build: "GRCh38"
+  inf_rnaseq_geo_full:
+    input_files: []   # no local reads: the request starts from a public accession or needs no reads
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_chipseq_tf_peaks:
+    input_files: [chip_rep1_R1.fastq.gz, chip_rep1_R2.fastq.gz, input_rep1_R1.fastq.gz, input_rep1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_chipseq_histone_broad:
+    input_files: [h3k27me3_rep1_R1.fastq.gz, h3k27me3_rep1_R2.fastq.gz, input_rep1_R1.fastq.gz, input_rep1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_chipseq_diffbind:
+    input_files: [treated_chip_rep1_R1.fastq.gz, treated_chip_rep1_R2.fastq.gz, treated_chip_rep2_R1.fastq.gz, treated_chip_rep2_R2.fastq.gz, treated_chip_rep3_R1.fastq.gz, treated_chip_rep3_R2.fastq.gz, untreated_chip_rep1_R1.fastq.gz, untreated_chip_rep1_R2.fastq.gz, untreated_chip_rep2_R1.fastq.gz, untreated_chip_rep2_R2.fastq.gz, untreated_chip_rep3_R1.fastq.gz, untreated_chip_rep3_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_atac_open_chromatin:
+    input_files: [atac_rep1_R1.fastq.gz, atac_rep1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_atac_full_qc:
+    input_files: [atac_rep1_R1.fastq.gz, atac_rep1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_germline_short_variants:
+    input_files: [wgs_sample1_R1.fastq.gz, wgs_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_somatic_variants:
+    input_files: [tumour_R1.fastq.gz, tumour_R2.fastq.gz, normal_R1.fastq.gz, normal_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_structural_variants:
+    input_files: [wgs_sample1_R1.fastq.gz, wgs_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_longread_variants:
+    input_files: [ont_sample1.fastq.gz]
+    paired_end: false
+    organism: human
+    genome_build: "GRCh38"
+  inf_scrna_10x:
+    input_files: [pbmc_S1_L001_R1_001.fastq.gz, pbmc_S1_L001_R2_001.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_methylation_wgbs:
+    input_files: [wgbs_sample1_R1.fastq.gz, wgbs_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_assembly_long_read:
+    input_files: [isolate.hifi.fastq.gz]
+    paired_end: false
+    organism: eukaryotic isolate
+    genome_build: ""
+  inf_assembly_short_read:
+    input_files: [bacterial_isolate_R1.fastq.gz, bacterial_isolate_R2.fastq.gz]
+    paired_end: true
+    organism: bacterial isolate
+    genome_build: ""
+  inf_metagenomics_taxonomy:
+    input_files: [metagenome_sample1_R1.fastq.gz, metagenome_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: metagenome
+    genome_build: ""
+  inf_amplicon_16s:
+    input_files: [16s_sample1_R1.fastq.gz, 16s_sample1_R2.fastq.gz, 16s_sample2_R1.fastq.gz, 16s_sample2_R2.fastq.gz, 16s_sample3_R1.fastq.gz, 16s_sample3_R2.fastq.gz]
+    paired_end: true
+    organism: bacterial community
+    genome_build: ""
+  inf_smallrna_mirna:
+    input_files: [smallrna_sample1.fastq.gz]
+    paired_end: false
+    organism: human
+    genome_build: "GRCh38"
+  inf_hic_contact_map:
+    input_files: [hic_sample1_R1.fastq.gz, hic_sample1_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_cfdna_cnv:
+    input_files: [plasma_cfdna_R1.fastq.gz, plasma_cfdna_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_qc_only:
+    input_files: [sample1_R1.fastq.gz, sample1_R2.fastq.gz, sample2_R1.fastq.gz, sample2_R2.fastq.gz]
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"
+  inf_reference_download_index:
+    input_files: []   # no local reads: the request starts from a public accession or needs no reads
+    paired_end: true
+    organism: human
+    genome_build: "GRCh38"

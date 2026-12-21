@@ -1,10 +1,11 @@
-"""OpenAI provider (GPT-4o, GPT-4o-mini, o1, o3, etc.)."""
+"""OpenAI provider (GPT-4.x, GPT-5.x and GPT-6.x families)."""
 
+import re
 import json
 import logging
 from typing import Any, AsyncIterator, Dict, List, Optional
 
-from openai import AsyncOpenAI, RateLimitError
+from openai import AsyncOpenAI, BadRequestError, RateLimitError
 
 from .base import LLMProvider, ProviderResponse
 from .openai_models import requires_responses_api, resolve_openai_model
@@ -28,7 +29,7 @@ class OpenAIProvider(LLMProvider):
     def __init__(
         self,
         api_key: str,
-        model: str = "gpt-4.1",
+        model: str = "gpt-6.2-sol",
         base_url: Optional[str] = None,
         timeout: float = 120.0,
         max_retries: int = 3,
@@ -57,7 +58,21 @@ class OpenAIProvider(LLMProvider):
     @classmethod
     def _is_reasoning_model(cls, model: str) -> bool:
         m = (model or "").lower()
-        return any(m.startswith(p) for p in cls._REASONING_MODEL_PREFIXES)
+        if any(m.startswith(p) for p in cls._REASONING_MODEL_PREFIXES):
+            return True
+        # GPT-5 and every later generation (gpt-6-sol, gpt-6.2-astra, ...)
+        # are reasoning models: they reject a custom ``temperature`` and
+        # take ``max_completion_tokens`` + ``reasoning_effort`` instead.
+        gen = re.match(r"gpt-(\d+)", m)
+        return bool(gen) and int(gen.group(1)) >= 5
+
+    def _sampling(self, model: str, temperature: float) -> Dict[str, Any]:
+        """``temperature`` kwarg for models that accept one, else nothing.
+
+        Reasoning models either ignore or reject (GPT-6: HTTP 400) a custom
+        temperature, so it is only sent to the non-reasoning families.
+        """
+        return {} if self._is_reasoning_model(model) else {"temperature": temperature}
 
     @staticmethod
     def _reasoning_effort(model: str, override: Optional[str]) -> str:
@@ -65,7 +80,7 @@ class OpenAIProvider(LLMProvider):
         if override:
             return override
         m = (model or "").lower()
-        if m.endswith("-pro") and m.startswith("gpt-5"):
+        if m.endswith("-pro") and m.startswith("gpt-"):
             return "high"
         return OpenAIProvider._DEFAULT_REASONING_EFFORT
 
@@ -184,6 +199,114 @@ class OpenAIProvider(LLMProvider):
             raw=completion,
         )
 
+    @staticmethod
+    def _tools_need_responses_api(model: str) -> bool:
+        """GPT-6 and later refuse function tools on ``v1/chat/completions``
+        unless reasoning is switched off, which GPT-6.1 Sol and GPT-6.2 do
+        not allow. Route their tool calls through ``v1/responses``."""
+        gen = re.match(r"gpt-(\d+)", (model or "").lower())
+        return bool(gen) and int(gen.group(1)) >= 6
+
+    @staticmethod
+    def _tools_for_responses_api(tools: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Chat Completions tool definitions -> Responses API (flat) form."""
+        out: List[Dict[str, Any]] = []
+        for t in tools:
+            fn = t.get("function", t)
+            item: Dict[str, Any] = {
+                "type": "function",
+                "name": fn["name"],
+                "description": fn.get("description", ""),
+                "parameters": fn.get("parameters", {"type": "object", "properties": {}}),
+            }
+            if "strict" in fn:
+                item["strict"] = fn["strict"]
+            out.append(item)
+        return out
+
+    @staticmethod
+    def _tool_messages_for_responses_api(
+        messages: List[Dict[str, Any]],
+    ) -> tuple[Optional[str], List[Dict[str, Any]]]:
+        """Chat-style history (incl. tool calls / results) -> Responses input."""
+        system_parts: List[str] = []
+        items: List[Dict[str, Any]] = []
+        for msg in messages:
+            role = msg.get("role", "user")
+            content = msg.get("content") or ""
+            if role == "system":
+                system_parts.append(content)
+            elif role == "tool":
+                items.append({
+                    "type": "function_call_output",
+                    "call_id": msg.get("tool_call_id", ""),
+                    "output": content if isinstance(content, str) else json.dumps(content),
+                })
+            elif role == "assistant" and msg.get("tool_calls"):
+                if content:
+                    items.append({"role": "assistant", "content": content})
+                for tc in msg["tool_calls"]:
+                    fn = tc.get("function", {})
+                    args = fn.get("arguments", "{}")
+                    items.append({
+                        "type": "function_call",
+                        "call_id": tc.get("id", ""),
+                        "name": fn.get("name", ""),
+                        "arguments": args if isinstance(args, str) else json.dumps(args),
+                    })
+            else:
+                items.append({"role": role, "content": content})
+        return ("\n\n".join(system_parts) if system_parts else None), items
+
+    async def _chat_with_tools_via_responses(
+        self,
+        messages: List[Dict[str, Any]],
+        tools: List[Dict[str, Any]],
+        *,
+        model: str,
+        tool_choice: str = "auto",
+    ) -> ProviderResponse:
+        instructions, items = self._tool_messages_for_responses_api(messages)
+        kwargs: Dict[str, Any] = {
+            "model": model,
+            "input": items,
+            "tools": self._tools_for_responses_api(tools),
+            "tool_choice": tool_choice,
+            "max_output_tokens": self._DEFAULT_MAX_COMPLETION_TOKENS,
+            "reasoning": {"effort": self._reasoning_effort(model, None)},
+            "store": False,
+        }
+        if instructions:
+            kwargs["instructions"] = instructions
+        response = await self._call_responses_with_retry(**kwargs)
+        tool_calls: List[Dict[str, Any]] = []
+        for item in getattr(response, "output", None) or []:
+            if getattr(item, "type", None) != "function_call":
+                continue
+            try:
+                args = json.loads(item.arguments)
+            except (json.JSONDecodeError, TypeError):
+                args = {}
+            tool_calls.append({
+                "id": getattr(item, "call_id", None) or getattr(item, "id", ""),
+                "name": item.name,
+                "arguments": args,
+            })
+        usage: Dict[str, Any] = {}
+        if getattr(response, "usage", None):
+            usage = (
+                response.usage.model_dump()
+                if hasattr(response.usage, "model_dump")
+                else dict(response.usage)
+            )
+        return ProviderResponse(
+            content=response.output_text or "",
+            model=getattr(response, "model", model) or model,
+            usage=usage,
+            tool_calls=tool_calls,
+            raw=response,
+        )
+
     async def chat_with_tools(
         self,
         messages: List[Dict[str, str]],
@@ -193,13 +316,25 @@ class OpenAIProvider(LLMProvider):
         temperature: float = 0.2,
         tool_choice: str = "auto",
     ) -> ProviderResponse:
-        completion = await self._call_with_retry(
-            model=self._model(model),
-            messages=messages,
-            tools=tools,
-            tool_choice=tool_choice,
-            temperature=temperature,
-        )
+        effective_model = self._model(model)
+        if self._tools_need_responses_api(effective_model):
+            return await self._chat_with_tools_via_responses(
+                messages, tools, model=effective_model, tool_choice=tool_choice,
+            )
+        try:
+            completion = await self._call_with_retry(
+                model=effective_model,
+                messages=messages,
+                tools=tools,
+                tool_choice=tool_choice,
+                **self._sampling(effective_model, temperature),
+            )
+        except BadRequestError as exc:
+            if "function tools" in str(exc).lower() and "responses" in str(exc).lower():
+                return await self._chat_with_tools_via_responses(
+                    messages, tools, model=effective_model, tool_choice=tool_choice,
+                )
+            raise
         if not completion.choices:
             return ProviderResponse(content="", model=completion.model, raw=completion)
         choice = completion.choices[0]
@@ -234,7 +369,7 @@ class OpenAIProvider(LLMProvider):
         completion = await self._call_with_retry(
             model=self._model(model),
             messages=messages,
-            temperature=temperature,
+            **self._sampling(self._model(model), temperature),
             response_format={
                 "type": "json_schema",
                 "json_schema": {
@@ -264,7 +399,7 @@ class OpenAIProvider(LLMProvider):
         response = await self.client.chat.completions.create(
             model=self._model(model),
             messages=messages,
-            temperature=temperature,
+            **self._sampling(self._model(model), temperature),
             stream=True,
         )
         async for chunk in response:

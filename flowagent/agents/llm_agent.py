@@ -17,7 +17,7 @@ class LLMAgent:
     """Agent that uses LLM for decision making and tool execution.
 
     Now delegates to the multi-provider abstraction so OpenAI, Anthropic,
-    Google Gemini, and Ollama all work identically.
+    Google Gemini, Ollama, and AWS Bedrock all work identically.
     """
 
     def __init__(self, agent_settings: Optional[Settings] = None):
@@ -31,11 +31,19 @@ class LLMAgent:
                 f"No API key found for provider '{self.settings.LLM_PROVIDER}'"
             )
 
+        provider_kwargs = {}
+        if self.settings.LLM_PROVIDER.lower() == "bedrock":
+            if self.settings.AWS_REGION:
+                provider_kwargs["region"] = self.settings.AWS_REGION
+            if self.settings.AWS_PROFILE:
+                provider_kwargs["profile"] = self.settings.AWS_PROFILE
+
         self.provider = create_provider(
             self.settings.LLM_PROVIDER,
             model=self.settings.LLM_MODEL,
             api_key=api_key,
             base_url=self.settings.LLM_BASE_URL,
+            **provider_kwargs,
         )
         self.logger.info("LLMAgent using provider=%s model=%s",
                          self.settings.LLM_PROVIDER, self.settings.LLM_MODEL)

@@ -79,6 +79,20 @@ def set_provider(model_cfg: Dict[str, Any], *, defaults: Optional[Dict[str, Any]
     if model_cfg["provider"] == "openai":
         from flowagent.core.providers.openai_models import resolve_openai_model
         api_model = resolve_openai_model(api_model)
+    elif model_cfg["provider"] == "bedrock":
+        from flowagent.core.providers.bedrock_models import resolve_bedrock_model
+        api_model = resolve_bedrock_model(api_model)
+        region = (
+            model_cfg.get("region")
+            or os.environ.get("AWS_REGION")
+            or os.environ.get("AWS_DEFAULT_REGION")
+        )
+        if not region:
+            raise RuntimeError(
+                f"AWS_REGION (or AWS_DEFAULT_REGION) is required for Bedrock "
+                f"model {model_cfg['id']!r}."
+            )
+        os.environ["AWS_REGION"] = region
     os.environ["LLM_MODEL"] = api_model
 
     timeout = model_cfg.get("timeout_seconds")
@@ -97,6 +111,36 @@ def set_provider(model_cfg: Dict[str, Any], *, defaults: Optional[Dict[str, Any]
     base_url = model_cfg.get("base_url")
     if base_url:
         os.environ["LLM_BASE_URL"] = base_url
+
+
+def validate_bedrock_session(*, region: Optional[str] = None) -> str:
+    """Fail fast if AWS credentials / region are missing for Bedrock sweeps.
+
+    Returns the resolved region. Does not call Bedrock (no cost).
+    """
+    resolved = (
+        region
+        or os.environ.get("AWS_REGION")
+        or os.environ.get("AWS_DEFAULT_REGION")
+    )
+    if not resolved:
+        raise RuntimeError(
+            "AWS_REGION or AWS_DEFAULT_REGION must be set for Bedrock benchmarks."
+        )
+    try:
+        import boto3
+    except ImportError as exc:
+        raise RuntimeError(
+            "boto3 is required for Bedrock. Install with: pip install 'flowagent[bedrock]'"
+        ) from exc
+    session = boto3.Session(profile_name=os.environ.get("AWS_PROFILE") or None)
+    creds = session.get_credentials()
+    if creds is None:
+        raise RuntimeError(
+            "No AWS credentials found for Bedrock. Configure AWS_PROFILE, "
+            "environment keys, or an IAM role."
+        )
+    return resolved
 
 
 def load_yaml(path: Path) -> Dict[str, Any]:
@@ -152,10 +196,14 @@ def write_manifest(out_dir: Path, *, benchmark: str,
                    for m in models],
         # Redact sensitive env vars
         "env_snapshot": {
-            k: (v if not any(s in k for s in ("KEY", "TOKEN", "SECRET"))
+            k: (v if not any(s in k for s in ("KEY", "TOKEN", "SECRET", "PASSWORD"))
                 else "<redacted>")
             for k, v in os.environ.items()
-            if k.startswith(("LLM_", "OPENAI_", "ANTHROPIC_", "GOOGLE_", "OLLAMA_"))
+            if k.startswith((
+                "LLM_", "OPENAI_", "ANTHROPIC_", "GOOGLE_", "OLLAMA_",
+                "AWS_REGION", "AWS_DEFAULT_REGION", "AWS_PROFILE",
+            ))
+            or k in ("AWS_REGION", "AWS_DEFAULT_REGION", "AWS_PROFILE")
         },
         "packages": _package_versions(),
     }

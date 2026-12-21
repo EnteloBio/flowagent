@@ -41,6 +41,9 @@ web = [
     "uvicorn[standard]>=0.30.0",
     "sse-starlette>=2.0.0",
 ]
+bedrock = [
+    "boto3>=1.34.0",
+]
 dev = [
     "pytest>=7.0.0",
     "pytest-asyncio>=0.21.0",
@@ -49,7 +52,7 @@ dev = [
     "mypy>=1.0.0",
 ]
 all = [
-    "flowagent[hpc,kubernetes,web,dev]",
+    "flowagent[hpc,kubernetes,web,bedrock,dev]",
 ]
 
 [project.scripts]

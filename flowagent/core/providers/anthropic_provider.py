@@ -1,6 +1,7 @@
-"""Anthropic provider (Claude 3.5 / 4 family)."""
+"""Anthropic provider (Claude 4 and Claude 5 families)."""
 
 import asyncio
+import re
 import json
 import logging
 from typing import Any, AsyncIterator, Dict, List, Optional
@@ -22,7 +23,7 @@ class AnthropicProvider(LLMProvider):
     def __init__(
         self,
         api_key: str,
-        model: str = "claude-sonnet-4-6",
+        model: str = "claude-sonnet-5-5",
         max_retries: int = 3,
         timeout: float = 120.0,
     ):
@@ -39,25 +40,57 @@ class AnthropicProvider(LLMProvider):
     def _model(self, override: Optional[str]) -> str:
         return override or self.default_model
 
-    @staticmethod
-    def _accepts_temperature(model: str) -> bool:
-        """Recent Opus thinking-style models (opus-4-5 / 4-6 / 4-7 / 4-8 etc.)
-        removed the ``temperature`` parameter and the API returns 400
-        if it's included. Detect those by prefix so we can omit it.
+    # Claude 4.x-and-later ids look like ``claude-<family>-<major>[-<minor>]``;
+    # a trailing 8-digit date (``claude-opus-4-20250514``) is not a minor.
+    _MODEL_RE = re.compile(r"^claude-(opus|sonnet|haiku|fable|mythos)-(\d+)(?:-(\d{1,2})(?!\d))?")
+
+    @classmethod
+    def _family_version(cls, model: str):
+        """Return ``(family, major, minor)`` or ``None`` for pre-4 style ids."""
+        m = cls._MODEL_RE.match((model or "").lower().strip())
+        if not m:
+            return None
+        return m.group(1), int(m.group(2)), int(m.group(3) or 0)
+
+    @classmethod
+    def _accepts_temperature(cls, model: str) -> bool:
+        """Whether a custom ``temperature`` may be sent.
+
+        The API returns 400 for non-default sampling parameters on Opus 4.7
+        and every later model (all of Claude 5, including Fable). Opus 4.5
+        and 4.6 are also excluded, as they always have been here, so runs
+        on those models stay comparable with earlier results.
         """
-        m = (model or "").lower()
-        # Known-incompatible families. Keep conservative — only exclude
-        # exact prefixes Anthropic has deprecated ``temperature`` on;
-        # everything else keeps the usual behaviour.
-        for prefix in (
-            "claude-opus-4-5",
-            "claude-opus-4-6",
-            "claude-opus-4-7",
-            "claude-opus-4-8",
-        ):
-            if m.startswith(prefix):
-                return False
+        parsed = cls._family_version(model)
+        if parsed is None:
+            return True
+        family, major, minor = parsed
+        if family in ("fable", "mythos") or major >= 5:
+            return False
+        if family == "opus" and (major, minor) >= (4, 5):
+            return False
         return True
+
+    @classmethod
+    def _thinks_by_default(cls, model: str) -> bool:
+        """Claude 5 models think unless told otherwise; 4.x models do not."""
+        parsed = cls._family_version(model)
+        if parsed is None:
+            return False
+        family, major, _ = parsed
+        return family in ("fable", "mythos") or major >= 5
+
+    @classmethod
+    def _default_max_tokens(cls, model: str) -> int:
+        """Output budget for one call.
+
+        16,000 for every Claude 4-or-later model. The earlier 4,096 default
+        cut long workflow plans off mid-JSON on Claude 4.x (a 40-step plan
+        needs 5-12k tokens), leaving an empty plan after three truncated
+        attempts; and on models that think by default the thinking tokens
+        count toward the same budget. Pre-4 ids keep 4,096, their API limit.
+        """
+        return 16000 if cls._family_version(model) is not None else 4096
 
     @staticmethod
     def _split_system(messages: List[Dict[str, str]]):
@@ -99,7 +132,7 @@ class AnthropicProvider(LLMProvider):
         kwargs: Dict[str, Any] = {
             "model": resolved_model,
             "messages": chat_msgs,
-            "max_tokens": max_tokens if max_tokens is not None else 4096,
+            "max_tokens": max_tokens if max_tokens is not None else self._default_max_tokens(resolved_model),
         }
         if self._accepts_temperature(resolved_model):
             kwargs["temperature"] = temperature
@@ -144,7 +177,7 @@ class AnthropicProvider(LLMProvider):
             "model": resolved_model,
             "messages": chat_msgs,
             "tools": anthropic_tools,
-            "max_tokens": 4096,
+            "max_tokens": self._default_max_tokens(resolved_model),
         }
         if self._accepts_temperature(resolved_model):
             kwargs["temperature"] = temperature
@@ -177,6 +210,59 @@ class AnthropicProvider(LLMProvider):
             raw=resp,
         )
 
+    @classmethod
+    def _strict_schema(cls, schema: Any) -> Any:
+        """Native structured output requires closed objects."""
+        if isinstance(schema, dict):
+            out = {k: cls._strict_schema(v) for k, v in schema.items() if k != "title"}
+            if out.get("type") == "object":
+                out.setdefault("additionalProperties", False)
+            return out
+        if isinstance(schema, list):
+            return [cls._strict_schema(v) for v in schema]
+        return schema
+
+    async def _chat_structured_native(
+        self,
+        messages: List[Dict[str, str]],
+        response_schema: Dict[str, Any],
+        *,
+        model: str,
+    ) -> ProviderResponse:
+        """Structured output through ``output_config.format`` (JSON schema)."""
+        system, chat_msgs = self._split_system(messages)
+        kwargs: Dict[str, Any] = {
+            "model": model,
+            "messages": chat_msgs,
+            "max_tokens": self._default_max_tokens(model),
+            # Passed as extra_body so SDK versions that predate the typed
+            # ``output_config`` argument still send it.
+            "extra_body": {
+                "output_config": {
+                    "format": {
+                        "type": "json_schema",
+                        "schema": self._strict_schema(response_schema),
+                    },
+                },
+            },
+        }
+        if system:
+            kwargs["system"] = system
+        resp = await self._call_with_retry(**kwargs)
+        content = "".join(
+            block.text for block in resp.content
+            if getattr(block, "type", None) == "text"
+        )
+        return ProviderResponse(
+            content=content,
+            model=resp.model,
+            usage={
+                "prompt_tokens": resp.usage.input_tokens,
+                "completion_tokens": resp.usage.output_tokens,
+            },
+            raw=resp,
+        )
+
     async def chat_structured(
         self,
         messages: List[Dict[str, str]],
@@ -185,6 +271,14 @@ class AnthropicProvider(LLMProvider):
         model: Optional[str] = None,
         temperature: float = 0.2,
     ) -> ProviderResponse:
+        resolved = self._model(model)
+        if self._thinks_by_default(resolved):
+            # Claude 5 models think before answering, and several of them
+            # (Fable 5.1/5.2, Opus 5.5, Sonnet 5.5) reject the forced
+            # ``tool_choice`` used below. Use native structured output.
+            return await self._chat_structured_native(
+                messages, response_schema, model=resolved,
+            )
         schema_tool = {
             "name": "structured_response",
             "description": "Return a structured JSON response matching the schema.",
@@ -197,7 +291,7 @@ class AnthropicProvider(LLMProvider):
             "messages": chat_msgs,
             "tools": [schema_tool],
             "tool_choice": {"type": "tool", "name": "structured_response"},
-            "max_tokens": 4096,
+            "max_tokens": self._default_max_tokens(resolved_model),
         }
         if self._accepts_temperature(resolved_model):
             kwargs["temperature"] = temperature
@@ -233,7 +327,7 @@ class AnthropicProvider(LLMProvider):
         kwargs: Dict[str, Any] = {
             "model": resolved_model,
             "messages": chat_msgs,
-            "max_tokens": 4096,
+            "max_tokens": self._default_max_tokens(resolved_model),
         }
         if self._accepts_temperature(resolved_model):
             kwargs["temperature"] = temperature

@@ -1,0 +1,165 @@
+# Execution benchmark: workflows that can be run for real, in seconds, on the
+# tiny generated dataset in harness/exec_data.py.
+#
+# Each prompt names its tools (so that the run depends only on software that
+# is installed) and its input files, and states that nothing can be downloaded
+# or installed. ``needs`` selects which inputs are generated. ``checks`` are
+# content checks on whatever the plan wrote, located by file type rather than
+# by file name, because models choose their own output paths. ``reference`` is
+# a hand-written solution; ``bench_execution.py --reference`` runs it through
+# the same executor and checks, which shows that every prompt is solvable with
+# the installed tools.
+
+suffix: >-
+  All inputs are already in the working directory. There is no network access
+  and no software can be installed. Write all outputs under results/.
+
+prompts:
+  - id: exec_fastqc_multiqc
+    prompt: >-
+      Run FastQC on all eight FASTQ files in data/ (four paired-end RNA-seq
+      samples: ctrl_1, ctrl_2, treat_1, treat_2) and summarise the reports
+      with MultiQC.
+    needs: [rna]
+    checks: [{fastqc_reports: 8}, {multiqc_report: 1}]
+    reference:
+      - {name: mkdir, command: "mkdir -p results/fastqc results/multiqc"}
+      - {name: fastqc, command: "fastqc -o results/fastqc data/*.fastq.gz", dependencies: [mkdir]}
+      - {name: multiqc, command: "multiqc results/fastqc -o results/multiqc", dependencies: [fastqc]}
+
+  - id: exec_kallisto_quant
+    prompt: >-
+      Quantify the four paired-end RNA-seq samples in data/ (ctrl_1, ctrl_2,
+      treat_1, treat_2; files <sample>_R1.fastq.gz and <sample>_R2.fastq.gz)
+      with kallisto against the transcriptome reference/transcripts.fa. Build
+      the kallisto index first and write one output directory per sample.
+    needs: [rna, transcriptome]
+    checks: [{kallisto_quant: 4}]
+    reference:
+      - {name: mkdir, command: "mkdir -p results/index results/quant"}
+      - {name: index, command: "kallisto index -i results/index/tx.idx reference/transcripts.fa", dependencies: [mkdir]}
+      - {name: quant, command: "for s in ctrl_1 ctrl_2 treat_1 treat_2; do kallisto quant -i results/index/tx.idx -o results/quant/$s data/${s}_R1.fastq.gz data/${s}_R2.fastq.gz; done", dependencies: [index]}
+
+  - id: exec_kallisto_with_qc
+    prompt: >-
+      For the four paired-end RNA-seq samples in data/ (ctrl_1, ctrl_2,
+      treat_1, treat_2), run FastQC on the reads, quantify each sample with
+      kallisto against reference/transcripts.fa (build the index first), and
+      produce a MultiQC report covering the FastQC results.
+    needs: [rna, transcriptome]
+    checks: [{fastqc_reports: 8}, {kallisto_quant: 4}, {multiqc_report: 1}]
+    reference:
+      - {name: mkdir, command: "mkdir -p results/fastqc results/index results/quant results/multiqc"}
+      - {name: fastqc, command: "fastqc -o results/fastqc data/*.fastq.gz", dependencies: [mkdir]}
+      - {name: index, command: "kallisto index -i results/index/tx.idx reference/transcripts.fa", dependencies: [mkdir]}
+      - {name: quant, command: "for s in ctrl_1 ctrl_2 treat_1 treat_2; do kallisto quant -i results/index/tx.idx -o results/quant/$s data/${s}_R1.fastq.gz data/${s}_R2.fastq.gz; done", dependencies: [index]}
+      - {name: multiqc, command: "multiqc results/fastqc -o results/multiqc", dependencies: [fastqc, quant]}
+
+  - id: exec_hisat2_featurecounts
+    prompt: >-
+      Align the four paired-end RNA-seq samples in data/ (ctrl_1, ctrl_2,
+      treat_1, treat_2) to the genome reference/genome.fa with HISAT2 (build
+      the index first), sort and index the alignments with samtools, and count
+      read pairs per gene with featureCounts using reference/genes.gtf, giving
+      one count table that contains all four samples.
+    needs: [rna, reference, annotation]
+    checks: [{sorted_bams: 4}, {count_table: 4}]
+    reference:
+      - {name: mkdir, command: "mkdir -p results/index results/bam results/counts"}
+      - {name: index, command: "hisat2-build reference/genome.fa results/index/genome", dependencies: [mkdir]}
+      - {name: align, command: "for s in ctrl_1 ctrl_2 treat_1 treat_2; do hisat2 -x results/index/genome -1 data/${s}_R1.fastq.gz -2 data/${s}_R2.fastq.gz | samtools sort -o results/bam/$s.bam - && samtools index results/bam/$s.bam; done", dependencies: [index]}
+      - {name: count, command: "featureCounts -p -a reference/genes.gtf -o results/counts/counts.txt results/bam/ctrl_1.bam results/bam/ctrl_2.bam results/bam/treat_1.bam results/bam/treat_2.bam", dependencies: [align]}
+
+  - id: exec_bwa_sorted_bam
+    prompt: >-
+      Align the paired-end DNA sample sampleA (data/sampleA_R1.fastq.gz and
+      data/sampleA_R2.fastq.gz) to reference/genome.fa with BWA-MEM (index the
+      reference first). Produce a coordinate-sorted, indexed BAM and a
+      samtools flagstat report.
+    needs: [dna_single, reference]
+    checks: [{sorted_bams: 1}, {flagstat: 1}]
+    reference:
+      - {name: mkdir, command: "mkdir -p results/index results/bam"}
+      - {name: index, command: "cp reference/genome.fa results/index/genome.fa && bwa index results/index/genome.fa", dependencies: [mkdir]}
+      - {name: align, command: "bwa mem results/index/genome.fa data/sampleA_R1.fastq.gz data/sampleA_R2.fastq.gz | samtools sort -o results/bam/sampleA.bam -", dependencies: [index]}
+      - {name: bamindex, command: "samtools index results/bam/sampleA.bam", dependencies: [align]}
+      - {name: flagstat, command: "samtools flagstat results/bam/sampleA.bam > results/bam/sampleA.flagstat.txt", dependencies: [align]}
+
+  - id: exec_bwa_bcftools_variants
+    prompt: >-
+      Call variants in the paired-end DNA sample sampleA
+      (data/sampleA_R1.fastq.gz and data/sampleA_R2.fastq.gz) against
+      reference/genome.fa: index the reference and align with BWA-MEM, sort
+      and index the alignments with samtools, call variants with bcftools
+      (mpileup then call), and write a bgzip-compressed, indexed VCF.
+    needs: [dna_single, reference]
+    checks: [{sorted_bams: 1}, {vcf_snps: {samples: 1, min_found: 10}}]
+    reference:
+      - {name: mkdir, command: "mkdir -p results/index results/bam results/vcf"}
+      - {name: index, command: "cp reference/genome.fa results/index/genome.fa && bwa index results/index/genome.fa && samtools faidx results/index/genome.fa", dependencies: [mkdir]}
+      - {name: align, command: "bwa mem results/index/genome.fa data/sampleA_R1.fastq.gz data/sampleA_R2.fastq.gz | samtools sort -o results/bam/sampleA.bam - && samtools index results/bam/sampleA.bam", dependencies: [index]}
+      - {name: call, command: "bcftools mpileup -f results/index/genome.fa results/bam/sampleA.bam | bcftools call -mv -Oz -o results/vcf/sampleA.vcf.gz && bcftools index -t results/vcf/sampleA.vcf.gz", dependencies: [align]}
+
+  - id: exec_bowtie2_bcftools_variants
+    prompt: >-
+      Call variants in the paired-end DNA sample sampleA
+      (data/sampleA_R1.fastq.gz and data/sampleA_R2.fastq.gz) against
+      reference/genome.fa using Bowtie2 for alignment (build the Bowtie2 index
+      first), samtools to sort and index the alignments, and bcftools (mpileup
+      then call) to produce a bgzip-compressed, indexed VCF.
+    needs: [dna_single, reference]
+    checks: [{sorted_bams: 1}, {vcf_snps: {samples: 1, min_found: 10}}]
+    reference:
+      - {name: mkdir, command: "mkdir -p results/index results/bam results/vcf"}
+      - {name: index, command: "bowtie2-build reference/genome.fa results/index/genome", dependencies: [mkdir]}
+      - {name: align, command: "bowtie2 -x results/index/genome -1 data/sampleA_R1.fastq.gz -2 data/sampleA_R2.fastq.gz | samtools sort -o results/bam/sampleA.bam - && samtools index results/bam/sampleA.bam", dependencies: [index]}
+      - {name: call, command: "bcftools mpileup -f reference/genome.fa results/bam/sampleA.bam | bcftools call -mv -Oz -o results/vcf/sampleA.vcf.gz && bcftools index -t results/vcf/sampleA.vcf.gz", dependencies: [align]}
+
+  - id: exec_cutadapt_qc_align
+    prompt: >-
+      The paired-end DNA sample sampleA (data/sampleA_R1.fastq.gz and
+      data/sampleA_R2.fastq.gz) contains the adapter AGATCGGAAGAGC at the 3'
+      end of some reads in both mates. Trim the adapter with cutadapt, run
+      FastQC on the trimmed reads, then align the trimmed reads to
+      reference/genome.fa with BWA-MEM (index the reference first) and produce
+      a coordinate-sorted, indexed BAM.
+    needs: [dna_adapters, reference]
+    checks: [{trimmed_fastq: 2}, {fastqc_reports: 2}, {sorted_bams: 1}]
+    reference:
+      - {name: mkdir, command: "mkdir -p results/trimmed results/fastqc results/index results/bam"}
+      - {name: trim, command: "cutadapt -a AGATCGGAAGAGC -A AGATCGGAAGAGC -o results/trimmed/sampleA_R1.fastq.gz -p results/trimmed/sampleA_R2.fastq.gz data/sampleA_R1.fastq.gz data/sampleA_R2.fastq.gz", dependencies: [mkdir]}
+      - {name: fastqc, command: "fastqc -o results/fastqc results/trimmed/sampleA_R1.fastq.gz results/trimmed/sampleA_R2.fastq.gz", dependencies: [trim]}
+      - {name: index, command: "cp reference/genome.fa results/index/genome.fa && bwa index results/index/genome.fa", dependencies: [mkdir]}
+      - {name: align, command: "bwa mem results/index/genome.fa results/trimmed/sampleA_R1.fastq.gz results/trimmed/sampleA_R2.fastq.gz | samtools sort -o results/bam/sampleA.bam - && samtools index results/bam/sampleA.bam", dependencies: [trim, index]}
+
+  - id: exec_joint_variant_calling
+    prompt: >-
+      Two paired-end DNA samples are in data/ (sampleA and sampleB; files
+      <sample>_R1.fastq.gz and <sample>_R2.fastq.gz). Align each to
+      reference/genome.fa with BWA-MEM (index the reference first), setting a
+      read group with the sample name on each alignment, sort and index the
+      alignments with samtools, then call variants jointly on both samples
+      with bcftools (mpileup then call) into a single bgzip-compressed,
+      indexed VCF that contains both samples.
+    needs: [dna, reference]
+    checks: [{sorted_bams: 2}, {vcf_snps: {samples: 2, min_found: 13}}]
+    reference:
+      - {name: mkdir, command: "mkdir -p results/index results/bam results/vcf"}
+      - {name: index, command: "cp reference/genome.fa results/index/genome.fa && bwa index results/index/genome.fa && samtools faidx results/index/genome.fa", dependencies: [mkdir]}
+      - {name: align, command: "for s in sampleA sampleB; do bwa mem -R \"@RG\\tID:$s\\tSM:$s\" results/index/genome.fa data/${s}_R1.fastq.gz data/${s}_R2.fastq.gz | samtools sort -o results/bam/$s.bam - && samtools index results/bam/$s.bam; done", dependencies: [index]}
+      - {name: call, command: "bcftools mpileup -f results/index/genome.fa results/bam/sampleA.bam results/bam/sampleB.bam | bcftools call -mv -Oz -o results/vcf/joint.vcf.gz && bcftools index -t results/vcf/joint.vcf.gz", dependencies: [align]}
+
+  - id: exec_bowtie2_idxstats
+    prompt: >-
+      Align the four paired-end RNA-seq samples in data/ (ctrl_1, ctrl_2,
+      treat_1, treat_2) to the transcriptome reference/transcripts.fa with
+      Bowtie2 (build the index first), sort and index each alignment with
+      samtools, and write a samtools idxstats table per sample giving the
+      number of reads mapped to each transcript.
+    needs: [rna, transcriptome]
+    checks: [{sorted_bams: 4}, {idxstats: 4}]
+    reference:
+      - {name: mkdir, command: "mkdir -p results/index results/bam results/idxstats"}
+      - {name: index, command: "bowtie2-build reference/transcripts.fa results/index/tx", dependencies: [mkdir]}
+      - {name: align, command: "for s in ctrl_1 ctrl_2 treat_1 treat_2; do bowtie2 -x results/index/tx -1 data/${s}_R1.fastq.gz -2 data/${s}_R2.fastq.gz | samtools sort -o results/bam/$s.bam - && samtools index results/bam/$s.bam; done", dependencies: [index]}
+      - {name: idxstats, command: "for s in ctrl_1 ctrl_2 treat_1 treat_2; do samtools idxstats results/bam/$s.bam > results/idxstats/$s.idxstats.txt; done", dependencies: [align]}

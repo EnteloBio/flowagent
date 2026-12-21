@@ -128,19 +128,21 @@ The following is a **conceptual map** of the main variables. For the exact list 
 
 ## LLM providers
 
-Set `LLM_PROVIDER` to one of: `openai`, `anthropic`, `google`, `ollama`.
+Set `LLM_PROVIDER` to one of: `openai`, `anthropic`, `google`, `ollama`, `bedrock`.
 
 | Provider | Typical `LLM_MODEL` | API key / notes |
 |----------|---------------------|-----------------|
-| **openai** | `gpt-4.1`, `gpt-4.1-mini`, `gpt-4.1-nano`, `o3`, `o4-mini` | `OPENAI_API_KEY`; optional `OPENAI_BASE_URL` for proxies. |
-| **anthropic** | `claude-sonnet-4-6`, `claude-opus-4-8` | `ANTHROPIC_API_KEY`; install `anthropic`. |
-| **google** | `gemini-2.5-flash`, `gemini-2.5-pro` | `GOOGLE_API_KEY`; install `google-genai`. |
+| **openai** | `gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6.1-terra`, `gpt-6-luna` | `OPENAI_API_KEY`; optional `OPENAI_BASE_URL` for proxies. |
+| **anthropic** | `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-haiku-5-5`, `claude-fable-5-2` | `ANTHROPIC_API_KEY`; install `anthropic`. |
+| **google** | `gemini-3.8-flash`, `gemini-4-carbon`, `gemini-4-hydrogen` | `GOOGLE_API_KEY`; install `google-genai`. |
 | **ollama** | `llama4`, `mistral`, `qwen`, `deepseek` | Usually `LLM_BASE_URL=http://localhost:11434/v1`; key can be a placeholder. |
+| **bedrock** | `deepseek.v3.2`, `zai.glm-5`, `qwen.qwen3-32b-v1:0` | AWS credential chain + `AWS_REGION`; `pip install 'flowagent[bedrock]'`. |
 
 Install optional provider packages if needed:
 
 ```bash
 pip install anthropic google-genai
+pip install 'flowagent[bedrock]'   # AWS Bedrock Converse API
 ```
 
 Workflow planning and analysis still expect **JSON-shaped** answers from the model; stronger models (e.g. GPT-4 class, Claude Sonnet, Gemini Pro/Flash) generally give more reliable pipeline JSON than small local models.
@@ -205,7 +207,7 @@ flowagent validate-output results/ --case gse52778_dex_de
 
 # LLM interpretation report on any results directory
 flowagent interpret results/
-flowagent interpret results/ --model gpt-4.1 --no-save
+flowagent interpret results/ --model gpt-6.2-sol --no-save
 ```
 
 ### Freeform prompt (smart routing)
@@ -239,7 +241,7 @@ flowagent prompt "same analysis" --checkpoint-dir workflow_state --resume
 | `--hpc-system {slurm,sge,torque}` | HPC scheduler. |
 | `--preset ID` | Use a preset workflow (e.g. `rnaseq-kallisto`). |
 | `--samplesheet PATH` | nf-core-style CSV; expands preset to per-sample commands. |
-| `--model MODEL` | LLM model override (e.g. `gpt-4.1`, `claude-sonnet-4-6`). |
+| `--model MODEL` | LLM model override (e.g. `gpt-6.2-sol`, `claude-sonnet-4-6`). |
 | `--non-interactive` | Skip interactive questions; use defaults. |
 | `--no-dag` | DAG-blind planner ablation (Benchmark H). |
 | `--validate-output CASE` | After run, score outputs against a fidelity reference. |
@@ -262,7 +264,7 @@ flowagent mcp serve --stdio                   # stdio transport for Cursor / VS 
 ```python
 from flowagent import Session
 
-async with Session(model="gpt-4.1", data_dir=".", executor="local") as fa:
+async with Session(model="gpt-6.2-sol", data_dir=".", executor="local") as fa:
     ctx  = await fa.inspect()                        # discovers files, organism, pairing
     plan = await fa.plan("RNA-seq → DESeq2", context=ctx)  # PlanResult
     plan = await fa.validate(plan)                   # completeness check
@@ -291,7 +293,7 @@ print(run.output_dir)
 
 ```python
 Session(
-    model="gpt-4.1",
+    model="gpt-6.2-sol",
     on_step_start=lambda name: print(f"▶ {name}"),
     on_recovery=lambda name, err: print(f"⚠ recovering {name}: {err}"),
     on_token=lambda tok: print(tok, end="", flush=True),
@@ -365,7 +367,7 @@ The cleanest option for Python projects — import directly, no subprocess or HT
 ```python
 from flowagent import Session
 
-async with Session(model="gpt-4.1") as fa:
+async with Session(model="gpt-6.2-sol") as fa:
     plan = await fa.plan("RNA-seq with kallisto")
     run  = await fa.run(plan)
 ```
@@ -538,7 +540,7 @@ FlowAgent auto-detects the assay type from output files and generates an appropr
 
 ```bash
 flowagent interpret results/                          # dedicated command
-flowagent interpret results/ --model gpt-4.1
+flowagent interpret results/ --model gpt-6.2-sol
 flowagent prompt "analyze" --analysis-dir results/   # via prompt
 ```
 
@@ -554,7 +556,7 @@ flowagent validate-output results/ --case gse52778_dex_de
 
 # Benchmark G: LLM interpretation of outputs
 flowagent interpret results/
-flowagent interpret results/ --model gpt-4.1 --no-save
+flowagent interpret results/ --model gpt-6.2-sol --no-save
 ```
 
 `validate-output` delegates to `benchmarks/bench_fidelity.py` and requires:
@@ -784,7 +786,7 @@ reference.
 | ID | Claim tested | API key? | Extra infra? |
 |---|---|---|---|
 | **A** | FlowAgent generates valid plans from natural-language prompts | required | none |
-| **B** | FlowAgent self-heals realistic pipeline faults (28 faults × 3 tiers) | required | none |
+| **B** | FlowAgent self-heals realistic pipeline faults (31 faults × 3 tiers) | required | none |
 | **C** | Generated Nextflow/Snakemake code is valid and preserves plan intent | no | `nextflow`/`snakemake` improve validation |
 | **D** | All six execution backends (local, cgat, hpc, kubernetes, nextflow, snakemake) function | no | best-effort; uses mocks when infra absent |
 | **E** | FlowAgent is competitive with other agentic bio systems (BioMaster, AutoBA, Biomni) on the same prompt corpus | required | clones of BioMaster + AutoBA (+ Biomni) on disk |
@@ -828,12 +830,12 @@ Every target runs inside `benchmarks/`; results land in
 cd benchmarks
 
 # ── Benchmark A — planning correctness & cost ─────────────
-make plan       MODEL=gpt-4.1 REPLICATES=3      # one model
+make plan       MODEL=gpt-6.2-sol REPLICATES=3      # one model
 make plan-all   REPLICATES=3                     # every model in config/models.yaml
 
-# ── Benchmark B — error recovery (28 faults × N seeds) ────
-make recovery   MODEL=gpt-4.1 SEEDS=5
-python bench_recovery.py --tier unrecoverable --seeds 10 --model gpt-4.1
+# ── Benchmark B — error recovery (31 faults × N seeds) ────
+make recovery   MODEL=gpt-6.2-sol SEEDS=5
+python bench_recovery.py --tier unrecoverable --seeds 10 --model gpt-6.2-sol
 python recovery_taxonomy.py                      # classify recovery outcomes
 
 # ── Benchmark C — generator fidelity (no API key) ────────
@@ -844,7 +846,7 @@ make exec
 
 # ── Benchmark E — head-to-head vs competitors ─────────────
 # Requires BIOMASTER_DIR / AUTOBA_DIR / BIOMNI_DIR in .env as needed; see benchmarks/README.md
-make competitors MODEL=gpt-4.1 REPLICATES=3
+make competitors MODEL=gpt-6.2-sol REPLICATES=3
 
 # ── Benchmark F — output fidelity (no LLM calls; pure scorer) ─────
 # Score the OUTPUTS of a finished FlowAgent run against a published
@@ -853,7 +855,7 @@ make competitors MODEL=gpt-4.1 REPLICATES=3
 python bench_fidelity.py \
     --case gse52778_dex_de \
     --candidate-dir results/realworld_GSE52778 \
-    --model gpt-4.1 --replicate 0
+    --model gpt-6.2-sol --replicate 0
 # Or bulk-score a directory of <case>__<model>__rep<N> subdirs:
 python bench_fidelity.py --bulk-dir results/fidelity_runs
 
@@ -861,8 +863,8 @@ python bench_fidelity.py --bulk-dir results/fidelity_runs
 # 5 MCQs + 3 open-ended per dataset (LLM-as-judge for open-ended).
 # --mock skips all LLM calls (deterministic stub answers, exercises
 # the scoring path; useful for CI smoke tests).
-python bench_interpretation.py --model gpt-4.1 --judge gpt-5.4
-python bench_interpretation.py --model gpt-4.1 --mock        # smoke
+python bench_interpretation.py --model gpt-6.2-sol --judge gpt-5.4
+python bench_interpretation.py --model gpt-6.2-sol --mock        # smoke
 
 # ── Post-processing (no API calls) ────────────────────────
 make rescore    # re-evaluate latest planning run with current scoring logic
@@ -889,10 +891,10 @@ cd benchmarks
 
 # A cheap pilot across one model per family
 python bench_planning.py --replicates=1 \
-  --models=gpt-5.4-mini,gpt-4.1-mini,o3-mini,claude-haiku-4-5,claude-sonnet-4-6,gemini-2.5-flash
+  --models=gpt-6-luna,gpt-6.1-terra,claude-haiku-5-5,claude-sonnet-5-5,gemini-3.5-flash-lite,gemini-3.8-flash
 
 # A specific prompt against a specific model (fast debugging loop)
-python bench_planning.py --prompts=rnaseq_kallisto_basic --model=gpt-4.1 --replicates=1
+python bench_planning.py --prompts=rnaseq_kallisto_basic --model=gpt-6.2-sol --replicates=1
 ```
 
 ### Typical multi-model workflow
@@ -924,7 +926,7 @@ The Makefile auto-detects `python` or `python3`. Pin a specific interpreter
 (e.g. a conda env) with:
 
 ```bash
-make plan PY=$(which python) MODEL=gpt-4.1
+make plan PY=$(which python) MODEL=gpt-6.2-sol
 ```
 
 ### End-to-end real-world case study (Figure 5 of the manuscript)
@@ -956,9 +958,9 @@ a LaTeX figure block and full reproduction instructions.
 
 ### Rough cost and wall-time estimates
 
-At April-2026 provider rates. Cost scales roughly linearly with the number
+Measured at April-2026 provider rates on the model panel of that date; re-estimate before a new sweep. Cost scales roughly linearly with the number
 of models; `plan-all` is dominated by the premium reasoning tier
-(`gpt-5.4-pro`, `o3-pro`, `o1-pro`) — drop those three from `models.yaml`
+(`gpt-5.4-pro`, `gpt-5.5-pro`, `gpt-6.2-astra`, `claude-fable-5-2`) — drop those from `models.yaml`
 for a 10× cheaper sweep.
 
 | Target | Cells | Wall time | API cost |

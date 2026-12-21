@@ -312,8 +312,12 @@ def _envelope(
     wall_seconds: float = 0.0,
     dag_aware: bool = True,
     error: Optional[str] = None,
+    models_served: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     return {
+        # Model ids the CLI reports having used (``modelUsage`` keys). Recorded
+        # because the lane's model is otherwise whatever the CLI defaults to.
+        "models_served":     sorted(models_served or []),
         "plan":              plan,
         "prompt_tokens":     prompt_tokens,
         "completion_tokens": completion_tokens,
@@ -504,6 +508,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         wall_seconds=wall,
         dag_aware=dag_aware,
         error=err_msg,
+        models_served=list((cli_json.get("modelUsage") or {}).keys()) if isinstance(cli_json, dict) else [],
     )))
     return 0
 

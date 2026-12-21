@@ -47,11 +47,15 @@ class _TokenTracker:
 
     def __init__(self, inner):
         self._inner = inner
+        self.models_served = set()   # model ids the API reported answering
         self.prompt_tokens = 0
         self.completion_tokens = 0
         self.call_count = 0
 
     def _tally(self, resp):
+        served = getattr(resp, "model", None)
+        if served:
+            self.models_served.add(str(served))
         u = getattr(resp, "usage", None) or {}
         self.prompt_tokens     += int(u.get("prompt_tokens", 0) or 0)
         self.completion_tokens += int(u.get("completion_tokens", 0) or 0)
@@ -67,23 +71,52 @@ class _TokenTracker:
         return getattr(self._inner, name)
 
 
+def assert_model_identity(provider) -> None:
+    """Refuse to run if the provider is not set to the model being benchmarked.
+
+    ``set_provider`` selects a model by setting LLM_PROVIDER / LLM_MODEL. Until
+    December 2026 FlowAgent read those once, at import, so every model after
+    the first in a multi-model sweep was silently served by the first model
+    and recorded under the wrong name. This check makes that impossible to
+    miss: a mismatch stops the cell with an error instead of producing a row.
+    """
+    want = os.environ.get("LLM_MODEL", "")
+    have = str(getattr(provider, "default_model", "") or "")
+    want_provider = os.environ.get("LLM_PROVIDER", "").lower()
+    have_provider = type(provider).__name__.lower()
+    if want and have and want != have:
+        raise RuntimeError(
+            f"model identity check failed: benchmarking {want!r} but the "
+            f"provider is configured for {have!r}")
+    key = {"google": "google", "anthropic": "anthropic", "openai": "openai",
+           "bedrock": "bedrock", "ollama": "ollama"}.get(want_provider)
+    if key and key not in have_provider:
+        raise RuntimeError(
+            f"model identity check failed: expected a {want_provider} "
+            f"provider, got {type(provider).__name__}")
+
+
 async def _real_plan(prompt_entry: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, int]]:
     from flowagent.core.llm import LLMInterface
     from flowagent.core.schemas import PipelineContext
 
+    from harness.prompt_inputs import context_for
+
+    # Input-file names that match this prompt (corpus/prompt_inputs.yaml),
+    # not one fixed RNA-seq pair for every assay.
     ctx = PipelineContext(
-        input_files=["HBR_Rep1_R1.fastq.gz", "HBR_Rep1_R2.fastq.gz"],
-        paired_end=True,
-        organism="human",
-        genome_build="GRCh38",
+        **context_for(prompt_entry),
         workflow_type=prompt_entry.get("expected_workflow_type", ""),
     )
     llm = LLMInterface()
+    assert_model_identity(llm.provider)
     tracker = _TokenTracker(llm.provider)
     llm.provider = tracker
     try:
         plan = await llm.generate_workflow_plan(prompt_entry["prompt"], context=ctx)
         usage = {
+            "configured_model":  getattr(tracker, "default_model", None),
+            "models_served":     sorted(tracker.models_served),
             "prompt_tokens":     tracker.prompt_tokens,
             "completion_tokens": tracker.completion_tokens,
             "llm_calls":         tracker.call_count,
@@ -132,6 +165,8 @@ async def run_one(model_cfg: Dict[str, Any], entry: Dict[str, Any],
         "prompt_tokens":     usage["prompt_tokens"],
         "completion_tokens": usage["completion_tokens"],
         "llm_calls":         usage["llm_calls"],
+        "configured_model":  usage.get("configured_model"),
+        "models_served":     ";".join(usage.get("models_served") or []),
         "cost_usd":          cost,
         **metrics,
     }
@@ -148,8 +183,12 @@ def _load_models(cfg_path: Path, only: List[str]) -> List[Dict[str, Any]]:
         if not models:
             raise SystemExit(f"No models in {cfg_path} match: {only}")
     else:
-        # Default ``make plan-all`` sweep: skip retired / scheduled models.
-        models = [m for m in models if m.get("tier") != "deprecated"]
+        # Default ``make plan-all`` sweep: skip retired models and Bedrock
+        # entries (Bedrock requires AWS access + region; opt in via --models).
+        models = [
+            m for m in models
+            if m.get("tier") != "deprecated" and m.get("provider") != "bedrock"
+        ]
     return models
 
 

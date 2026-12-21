@@ -83,6 +83,9 @@ _url_cache: Dict[str, bool] = {}
 _geo_cache: Dict[str, Optional[Dict[str, str]]] = {}
 
 
+_status_cache: Dict[str, int] = {}
+
+
 def clear_caches() -> None:
     """Drop the in-memory caches. Test-only helper."""
     _url_cache.clear()
@@ -148,6 +151,39 @@ async def head_ok(url: str, *, timeout: Optional[float] = None) -> bool:
         logger.debug("Live URL check failed for %s: %s", url, e)
         _url_cache[url] = False
         return False
+
+
+async def url_status(url: str, *, timeout: Optional[float] = None) -> Optional[int]:
+    """Return the HTTP status of *url*, or ``None`` if it could not be determined.
+
+    Unlike :func:`head_ok`, a network failure or timeout is reported as
+    ``None`` and not as "dead": callers that act on a missing file need to
+    distinguish "the server says it does not exist" (404, 410) from "we
+    could not reach the server". Returns ``None`` when the live catalog is
+    disabled or aiohttp is unavailable.
+    """
+    if not is_enabled() or not isinstance(url, str) or not url.lower().startswith(("http://", "https://")):
+        return None
+    if url in _status_cache:
+        return _status_cache[url]
+    if timeout is None:
+        timeout = get_timeout_seconds()
+    try:
+        import aiohttp
+    except ImportError:
+        return None
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=timeout)) as session:
+            async with session.head(url, allow_redirects=True) as resp:
+                status = resp.status
+            if status in (403, 405, 501):          # HEAD refused: ask for one byte instead
+                async with session.get(url, headers={"Range": "bytes=0-0"}, allow_redirects=True) as resp:
+                    status = resp.status
+    except Exception as e:
+        logger.debug("URL status check failed for %s: %s", url, e)
+        return None
+    _status_cache[url] = status
+    return status
 
 
 async def all_urls_alive(urls: Dict[str, str]) -> Dict[str, bool]:

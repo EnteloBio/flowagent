@@ -85,6 +85,33 @@ def _score_one(case: Dict[str, Any], candidate_root: Path,
         return {"error": f"{type(exc).__name__}: {exc}"}
 
 
+def _autonomy(candidate_root: Path) -> Dict[str, Any]:
+    """How much of the run's workflow a model wrote, from the run manifest.
+
+    FlowAgent records in ``workflow_manifest.json`` whether each step's
+    command came from a model or from fixed code, and which steps a model
+    rewrote before or during execution. Runs made before that record
+    existed return nothing, and the columns stay empty.
+    """
+    for p in (candidate_root / "workflow_manifest.json", *sorted(candidate_root.glob("*/workflow_manifest.json"))):
+        try:
+            prov = json.loads(p.read_text(encoding="utf-8")).get("step_provenance")
+        except (OSError, ValueError):
+            continue
+        if prov:
+            return {"n_steps": prov.get("n_steps"), "n_steps_model": prov.get("n_model"),
+                    "n_steps_builder": prov.get("n_builder"),
+                    "n_steps_builder_with_model_content": prov.get("n_builder_with_model_content"),
+                    "steps_builder_with_model_content": ";".join(
+                        f"{r['name']} ({r.get('model_contribution')})" for r in prov.get("steps", [])
+                        if r.get("written_by") == "builder" and r.get("model_contribution") not in (None, "none")),
+                    "n_steps_revised_by_model": prov.get("n_revised_by_model"),
+                    "n_steps_recovered_by_model": prov.get("n_recovered_by_model"),
+                    "steps_model": ";".join(r["name"] for r in prov.get("steps", []) if r.get("written_by") == "model"),
+                    "steps_builder": ";".join(r["name"] for r in prov.get("steps", []) if r.get("written_by") == "builder")}
+    return {}
+
+
 # Match ``<case>__<model>__rep<N>``. Case IDs in fidelity_cases.yaml
 # include underscores (``gse52778_dex_de``, ``gse60450_mammary_de``)
 # so the case charset must include ``_``. The ``__`` literal separator
@@ -164,6 +191,7 @@ def main():
             continue
         metrics = _score_one(case, Path(w["candidate_dir"]),
                              Path(args.reference_base))
+        metrics.update(_autonomy(Path(w["candidate_dir"])))
         row = {
             "case_id":       w["case_id"],
             "accession":     case.get("accession", ""),
@@ -200,7 +228,7 @@ def _summarise(m: Dict[str, Any]) -> str:
     if "error" in m:
         return f"ERROR: {m['error']}"
     bits = []
-    for k in ("spearman_lfc", "jaccard_top_n", "jaccard_peak", "f1"):
+    for k in ("spearman_lfc", "jaccard_top_n", "precision", "recall", "jaccard_peak", "f1"):
         v = m.get(k)
         if v is None or (isinstance(v, float) and math.isnan(v)):
             continue

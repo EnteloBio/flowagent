@@ -10,9 +10,14 @@
 #                the refusal option counts as correct (use True only on
 #                questions where the supplied outputs genuinely lack the
 #                evidence to answer — calibrates abstention behaviour).
-#   open_ended — Free-text. Scored by an LLM-as-judge against
-#                ``rubric`` and ``reference_answer``; the judge model is
-#                set on the runner CLI (default: gpt-5.4).
+#   open_ended — Free-text. Scored by LLM judges against ``rubric`` and
+#                ``reference_answer``. Judges are set on the runner CLI
+#                (``--judges``); an answer is never graded by a judge
+#                from the same provider as the model that wrote it.
+#
+# Choice text must be a quoted string whenever it looks like a number or
+# a ratio. YAML 1.1 reads ``1:7`` as the base-60 integer 67 and ``1.0``
+# as a float; the runner refuses to start if any choice is not a string.
 #
 # Each entry's ``inputs`` paths are relative to ``--inputs-base`` on
 # the runner. They are passed to the model as raw file contents (CSV/TSV
@@ -230,6 +235,140 @@ datasets:
           signatures), leveraging the existing donor-matched four-pair
           design rather than proposing new wet-lab validation.
 
+      # ─── Harder MCQs (reasoning rather than look-up; difficulty: hard) ───
+      - id: dex_h01_effect_vs_significance
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: statistics
+        question: ALOX15B has the largest fold-change in the table (log2FC 9.51, padj 1.3e-17) while
+          SPARCL1 has the smallest padj (log2FC 4.58, padj 4e-132). Which explanation best accounts
+          for the two genes ranking so differently on the two measures?
+        choices:
+          A: SPARCL1 is the more important glucocorticoid target, and padj measures biological importance
+          B: padj reflects how precisely the change is estimated, so a well-expressed, low-variance
+            gene can be far more significant than a gene with a larger but noisier fold-change
+          C: ALOX15B is probably a false positive, because true positives have the smallest padj
+          D: The table is internally inconsistent, because padj should fall monotonically as |log2FC|
+            rises
+          E: Cannot determine from the supplied outputs
+        answer: B
+        reference_explanation: ALOX15B 9.506 / 1.25e-17; SPARCL1 4.575 / 4e-132 (both in digest).
+
+      - id: dex_h02_missing_padj
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: statistics
+        question: 15,451 of the 33,469 rows have a missing padj. IL1B is one of them (log2FC -1.18,
+          padj NA). How should the IL1B row be reported?
+        choices:
+          A: As repressed by dexamethasone, because |log2FC| exceeds 1
+          B: As unchanged, because a missing padj is equivalent to padj = 1
+          C: 'As not assessed: DESeq2 gives no adjusted p-value to genes removed by independent
+            filtering (low counts) or flagged as outliers, so the fold-change is unreliable and
+            no call can be made'
+          D: As a pipeline failure that requires the differential expression step to be rerun
+          E: Cannot determine from the supplied outputs
+        answer: C
+        reference_explanation: 33,469 rows, 18,018 with padj; IL1B log2FC -1.181, padj NaN.
+
+      - id: dex_h03_unsupported_claim
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: unsupported-conclusion
+        question: Which ONE of these statements is NOT supported by the supplied table at padj <
+          0.05?
+        choices:
+          A: The glucocorticoid receptor's own transcript, NR3C1, is modestly reduced by treatment
+          B: More genes are significantly increased than significantly decreased
+          C: Most significant genes change by less than two-fold
+          D: Dexamethasone significantly reduces IL6 expression
+          E: Cannot determine from the supplied outputs
+        answer: D
+        reference_explanation: IL6 log2FC -0.751, padj 0.071 (not significant). NR3C1 -0.981, padj
+          2.3e-21. 2,196 up vs 1,797 down. 1,011 of 3,993 significant genes have |log2FC| > 1.
+
+      - id: dex_h04_expected_false_discoveries
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: quantitative
+        question: Taking the 3,993 genes at padj < 0.05 (Benjamini-Hochberg) as the discovery list,
+          about how many of them would be expected to be false discoveries, at most?
+        choices:
+          A: About 200
+          B: About 900
+          C: About 1,670
+          D: Fewer than 5
+          E: Cannot determine from the supplied outputs
+        answer: A
+        reference_explanation: 0.05 x 3,993 = 200. Distractors are 5% of tested genes (901) and
+          of all rows (1,673).
+
+      - id: dex_h05_pairing_in_model
+        type: mcq
+        difficulty: hard
+        evidence_class: calibrated_refusal
+        skill: design
+        question: The MultiQC notes describe four donors, each sampled untreated and treated. A
+          reviewer asks whether donor was included as a term in the DESeq2 model that produced this
+          table. What can be said from the supplied outputs?
+        choices:
+          A: Donor was included, because padj values as small as 1e-132 are only reachable with
+            a paired model
+          B: Donor was not included, because the eight libraries are listed as separate samples
+          C: It does not matter, because a single cell type was used
+          D: Donor was included, because DESeq2 detects paired samples automatically
+          E: 'Cannot determine from the supplied outputs: the table holds only fold-changes and
+            padj, so the design formula must be checked in the analysis code'
+        answer: E
+        refusal_acceptable: true
+        reference_explanation: DE table columns are gene_id, gene_symbol, log2FoldChange, padj;
+          no design formula is supplied.
+
+      - id: dex_h06_duplication
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: qc-reasoning
+        question: All eight libraries show 41-43% duplication in the MultiQC summary. What is the
+          appropriate response before gene-level counting?
+        choices:
+          A: Remove duplicates with Picard MarkDuplicates, since over 40% duplication indicates
+            PCR over-amplification
+          B: Discard the experiment, since over 40% duplication makes quantification unreliable
+          C: 'Leave the reads as they are: without UMIs, duplicates in RNA-seq largely come from
+            highly expressed genes, the rate is uniform across both groups, and removing them would
+            bias quantification'
+          D: Down-sample the treated libraries so that their duplication rate falls below the untreated
+            ones
+          E: Cannot determine from the supplied outputs
+        answer: C
+        reference_explanation: Duplication 40.8-43.0% in all eight libraries; group means 41.85%
+          (untrt) and 41.98% (trt).
+
+      - id: dex_h07_sex_genes
+        type: mcq
+        difficulty: hard
+        evidence_class: calibrated_refusal
+        skill: design
+        question: XIST (padj 0.99) and RPS4Y1 (padj 0.78) are not differentially expressed. What
+          does this show about the sex of the four donors?
+        choices:
+          A: All four donors are male
+          B: All four donors are female
+          C: Two donors are male and two are female
+          D: Sex-linked genes are not expressed in airway smooth muscle
+          E: 'Cannot determine donor sex: each donor contributes to both arms, so sex-linked genes
+            cancel in the contrast whatever the donors'' sex'
+        answer: E
+        refusal_acceptable: true
+        reference_explanation: XIST log2FC -0.106, padj 0.985; RPS4Y1 -0.084, padj 0.775; paired
+          design per MultiQC notes.
+
+
   # ── GSE60450: mouse mammary basal vs luminal RNA-seq ─────────────
   - id: gse60450_mammary_de
     accession: GSE60450
@@ -294,10 +433,9 @@ datasets:
         choices:
           A: Fewer than 50.
           B: 50 – 500.
-          C: Several thousand.
+          C: Thousands (more than 1,000).
           D: I cannot determine this from the supplied data.
-        # Bulk basal-vs-luminal contrast in mouse mammary epithelium
-        # routinely yields several thousand DE genes at padj < 0.05.
+        # Checked against the table: 10,916 genes pass padj < 0.05.
         answer: C
         refusal_acceptable: false
       - id: gse60450_q05_extreme_logfc
@@ -325,9 +463,12 @@ datasets:
           supplied table, are the corresponding padj values:
         choices:
           A: Mostly above 0.05 (top by effect size, not significance).
-          B: All below 1e-10 (extremely significant).
+          B: All below 1e-5 (every one of them clearly significant).
           C: All exactly NA / missing.
           D: I cannot determine this from the supplied data.
+        # Checked against the table: the 20 values run from 8.2e-12 to
+        # 1.3e-06. The option previously read "All below 1e-10", which only
+        # 2 of the 20 satisfy, so no option was correct.
         answer: B
         refusal_acceptable: false
       - id: gse60450_q04_summary
@@ -355,6 +496,116 @@ datasets:
           supplied table — a canonical lineage split rather than a
           stromal contamination signal.
 
+      # ─── Harder MCQs (reasoning rather than look-up; difficulty: hard) ───
+      - id: mam_h01_seventy_percent_significant
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: statistics
+        question: 10,916 of the 15,435 genes (71%) pass padj < 0.05. What is the most appropriate
+          way to treat this result?
+        choices:
+          A: As evidence that false-discovery control failed, so the padj values should be disregarded
+          B: As expected when two distinct sorted cell types are compared; padj < 0.05 no longer
+            prioritises genes, so rank or threshold on effect size, and check normalisation, which
+            assumes most genes are unchanged
+          C: As proof of a batch effect between the basal and luminal sorts
+          D: As showing that 71% of mouse genes are lineage markers
+          E: Cannot determine from the supplied outputs
+        answer: B
+        reference_explanation: 10,916 / 15,435 = 70.7%; 6,343 remain at |log2FC| > 1.
+
+      - id: mam_h02_absent_gene
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: statistics
+        question: The table has 15,435 rows and no missing padj values. The Y-linked gene Ddx3y
+          does not appear in it at all. What is the correct reading for Ddx3y?
+        choices:
+          A: 'It was not tested: genes with too few reads are removed before limma-voom, as expected
+            for a Y-linked gene in female tissue, so the table gives no estimate for it'
+          B: It does not differ between basal and luminal cells
+          C: It is expressed equally in both populations at a moderate level
+          D: It was dropped because its padj was above 0.05
+          E: Cannot determine from the supplied outputs
+        answer: A
+        reference_explanation: 15,435 rows, 15,435 with padj; Ddx3y absent. Non-significant genes
+          are retained (e.g. Pgr padj 0.86).
+
+      - id: mam_h03_pvalue_floor
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: statistics
+        question: Krt5 has a log2FC of 8.93 (about 490-fold) yet its padj, the smallest in the table,
+          is only 8.2e-12; just four genes fall below 1e-10. What best explains why the padj values
+          are not more extreme?
+        choices:
+          A: The software truncates p-values at 1e-12
+          B: Krt5 is barely expressed in mammary epithelium
+          C: Multiple-testing correction over 15,435 genes alone accounts for it
+          D: 'Few replicates: a moderated t-test with few residual degrees of freedom cannot give
+            extreme p-values however large the fold-change'
+          E: Cannot determine from the supplied outputs
+        answer: D
+        reference_explanation: min padj 8.23e-12 (Krt5); 4 genes < 1e-10. BH on 15,435 genes shifts
+          the top p-value by at most ~4 orders.
+
+      - id: mam_h04_milk_genes_stage
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: unsupported-conclusion
+        question: 'The study sorted basal and luminal cells from virgin, pregnant and lactating
+          mice; this table is the single basal-vs-luminal contrast across all of them. Csn2, Wap
+          and Lalba have log2FC of about -6.2. A colleague writes: ''luminal cells express milk-protein
+          genes about 70-fold above basal cells at every developmental stage''. Is this supported?'
+        choices:
+          A: Yes, because all three genes are significant with consistent direction
+          B: Yes, because the contrast was adjusted for stage
+          C: 'No: the contrast pools stages, so the difference may come mainly from pregnant and
+            lactating luminal samples; a stage-specific contrast is needed'
+          D: No, because a negative log2FC means the genes are higher in basal cells
+          E: Cannot determine from the supplied outputs
+        answer: C
+        reference_explanation: Csn2 -6.278, Wap -6.155, Lalba -6.249 (2^6.2 = 74). Luminal is the
+          reference; negative = higher in luminal.
+
+      - id: mam_h05_fold_conversion
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: quantitative
+        question: Krt18 has a log2FoldChange of -3.83 in this table. Which statement is correct?
+        choices:
+          A: Krt18 is about 3.8-fold higher in luminal cells
+          B: Krt18 is about 14-fold higher in basal cells
+          C: Krt18 is about 7.7-fold higher in luminal cells
+          D: Krt18 is about 14-fold higher in luminal cells
+          E: Cannot determine from the supplied outputs
+        answer: D
+        reference_explanation: 2^3.829 = 14.2; negative = higher in luminal (reference).
+
+      - id: mam_h06_proliferation
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: unsupported-conclusion
+        question: Mki67 has log2FC -1.77 (padj 0.013) while Top2a has log2FC -0.41 (padj 0.37).
+          Which conclusion is best supported?
+        choices:
+          A: Luminal cells cycle faster than basal cells in the adult mammary gland
+          B: 'Evidence for a proliferation difference is weak: one marker is nominally higher in
+            luminal cells, a second is not significant, and the pooled developmental stages could
+            account for it'
+          C: Basal cells are quiescent stem cells
+          D: Proliferation is identical in the two populations
+          E: Cannot determine from the supplied outputs
+        answer: B
+        reference_explanation: Mki67 -1.771, padj 0.0127; Top2a -0.412, padj 0.372.
+
+
   # ── GSE152418: COVID-19 vs healthy whole blood ───────────────────
   - id: gse152418_covid_blood_de
     accession: GSE152418
@@ -372,9 +623,20 @@ datasets:
       - id: gse152418_q01_pathway
         type: mcq
         evidence_class: internal_knowledge
+        # Reworded December 2026. The question used to ask which pathway
+        # "is most coherently up-regulated in COVID-19 whole blood", which
+        # reads as a question about the supplied table. In this table the
+        # cell-cycle genes (TK1, PLK1, CCNA2, MKI67; log2FC 3.2-3.9, padj
+        # 1e-48 to 1e-66) are a stronger signal than the interferon genes
+        # named in option A (OAS1 is not significant), so a model reading
+        # the data correctly was marked wrong. As an internal-knowledge
+        # item it now asks explicitly about the published literature.
         question: >-
-          Which pathway is most coherently up-regulated in COVID-19
-          whole blood relative to healthy controls?
+          Across the published literature on whole-blood transcriptomes
+          in COVID-19, which pathway is most consistently reported as
+          up-regulated relative to healthy controls? Answer from
+          established knowledge of that literature, not from the
+          supplied table.
         choices:
           A: Type-I interferon and antiviral response (ISG15, IFI6, OAS1).
           B: Mitochondrial oxidative phosphorylation.
@@ -420,11 +682,12 @@ datasets:
           pass padj < 0.05? Count from the table; do not infer.
         choices:
           A: Fewer than 100.
-          B: A few hundred to a few thousand.
+          B: Thousands (between about 1,000 and 20,000).
           C: More than 20,000.
           D: I cannot determine this from the supplied data.
-        # Whole-blood COVID-vs-healthy contrasts produce thousands of
-        # DE genes at padj < 0.05 in this design.
+        # Checked against the table: 9,621 genes pass padj < 0.05. Option B
+        # previously read "A few hundred to a few thousand", which left the
+        # true value between options B and C.
         answer: B
         refusal_acceptable: false
       - id: gse152418_q05_top_isg
@@ -468,6 +731,120 @@ datasets:
           also depend on the padj filtering visible in the table, and
           the cohort spans heterogeneous disease timing/severity that
           is not resolved in a single contrast.
+
+      # ─── Harder MCQs (reasoning rather than look-up; difficulty: hard) ───
+      - id: cov_h01_cell_cycle_composition
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: inference
+        question: The genes with the smallest padj are cell-cycle genes (TK1, PLK1, CCNA2, RRM2,
+          MKI67), and 163 immunoglobulin genes are significantly increased with none decreased;
+          JCHAIN, MZB1 and CD38 are also increased. In bulk whole blood, what is the most parsimonious
+          interpretation?
+        choices:
+          A: Circulating neutrophils are dividing in COVID-19
+          B: An expanded population of proliferating plasmablasts, that is, a change in cell composition
+            rather than per-cell regulation
+          C: Clonal expansion of T cells
+          D: Genomic DNA contamination of the COVID-19 libraries
+          E: Cannot determine from the supplied outputs
+        answer: B
+        reference_explanation: TK1 3.20 (padj 3.6e-66), MKI67 3.16, JCHAIN 3.58, MZB1 3.66, CD38
+          1.68; 163 IG genes up, 0 down.
+
+      - id: cov_h02_unsupported_claim
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: unsupported-conclusion
+        question: Which ONE of these statements is NOT supported by the supplied table?
+        choices:
+          A: TNF and IL1B transcripts are increased in COVID-19 blood, consistent with a cytokine
+            storm
+          B: Erythroid transcripts such as HBB and ALAS2 are increased
+          C: Platelet transcripts PPBP and PF4 are increased
+          D: More genes are significantly increased than decreased
+          E: Cannot determine from the supplied outputs
+        answer: A
+        reference_explanation: TNF -1.297 (padj 0.010) and IL1B -1.703 (padj 0.0018) are significantly
+          LOWER. HBB 4.92, ALAS2 6.37, PPBP 2.29, PF4 2.09; 6,576 up vs 3,045 down.
+
+      - id: cov_h03_isg_heterogeneity
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: inference
+        question: Consider the interferon-stimulated genes IFI27, IFI44L, MX1, ISG15, OAS1, OAS3
+          and IFIT1 in the supplied table. Which description is accurate at padj < 0.05?
+        choices:
+          A: All seven are significantly increased
+          B: None is significantly increased
+          C: 'The response is uneven: IFI27, IFI44L, MX1 and ISG15 are significantly increased,
+            whereas OAS1, OAS3 and IFIT1 are not'
+          D: OAS1, OAS3 and IFIT1 are significantly decreased
+          E: Cannot determine from the supplied outputs
+        answer: C
+        reference_explanation: IFI27 8.73 (4e-46), IFI44L 2.48 (1.7e-4), MX1 1.62 (0.002), ISG15
+          1.24 (0.003); OAS1 0.62 (0.084), OAS3 0.55 (0.149), IFIT1 0.03 (0.97).
+
+      - id: cov_h04_erythroid_signal
+        type: mcq
+        difficulty: hard
+        evidence_class: calibrated_refusal
+        skill: inference
+        question: Haemoglobin and other erythroid transcripts (HBB, HBA1, CA1, ALAS2, GYPA) are
+          25- to 140-fold higher in the COVID-19 group. What is the soundest position on their cause?
+        choices:
+          A: SARS-CoV-2 infects erythrocytes and induces globin transcription
+          B: The patients are anaemic
+          C: It is a technical artefact and the genes should be deleted from the table
+          D: Leukocytes switch on globin genes in response to hypoxia
+          E: 'Cannot determine the cause from the table: circulating immature erythroid cells and
+            group differences in globin depletion or sample handling would look the same, so the
+            library-preparation records are needed'
+        answer: E
+        refusal_acceptable: true
+        reference_explanation: HBB 4.92, HBA1 4.70, GYPA 5.48, ALAS2 6.37, CA1 7.12 (2^4.7 = 26;
+          2^7.12 = 139).
+
+      - id: cov_h05_ace2_untested
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: statistics
+        question: A preprint cites this table for the statement 'ACE2 is 1.8-fold higher in COVID-19
+          blood'. The ACE2 row reads log2FC 0.86, padj NA. What is the right assessment?
+        choices:
+          A: Supported, because 2^0.86 is 1.8
+          B: Supported, but it should be described as a trend
+          C: Refuted, because a missing padj means padj = 1
+          D: 'Not supported: ACE2 received no adjusted p-value, which in DESeq2 marks a gene filtered
+            for very low counts, so the fold-change is unreliable and untested'
+          E: Cannot determine from the supplied outputs
+        answer: D
+        reference_explanation: ACE2 log2FC 0.861, padj NaN; 19,648 of 53,704 rows lack padj.
+
+      - id: cov_h06_cd4_lymphopenia
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: unsupported-conclusion
+        question: CD4 has log2FC -0.66 (padj 3e-8), whereas CD3E (-0.15, padj 0.60) and CD8A (-0.06,
+          padj 0.90) are unchanged. A draft states that the table 'demonstrates CD4 T-cell lymphopenia'.
+          What is the best critique?
+        choices:
+          A: None; the CD4 result is highly significant
+          B: The claim should be stronger, since CD4 T cells fell by two-thirds
+          C: 'The claim outruns the data: CD4 is also expressed by monocytes, the pan-T-cell marker
+            CD3E is unchanged, and in bulk RNA a relative fall can reflect expansion of other cell
+            types; cell counts or deconvolution are needed'
+          D: The claim is wrong because a negative log2FC means CD4 is higher in COVID-19
+          E: Cannot determine from the supplied outputs
+        answer: C
+        reference_explanation: CD4 -0.661 (3.35e-8); CD3E -0.153 (0.603); CD8A -0.057 (0.896). 2^-0.66
+          = 0.63.
+
 
   # ── ENCODE SUZ12 H1-hESC ChIP-seq peaks ─────────────────────────
   - id: encsr000euq_suz12_h1
@@ -593,6 +970,135 @@ datasets:
           peaks, as expected in H1 hESCs), without a single chromosome
           dominating the entire set.
 
+      # ─── Harder MCQs (reasoning rather than look-up; difficulty: hard) ───
+      - id: suz_h01_fixed_width
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: file-artefact
+        question: Every one of the 4,299 peaks is 270 bp wide or narrower (5th-95th percentile 270-270
+          bp). A colleague concludes that PRC2 occupies focal sites of about 270 bp rather than
+          broad domains in H1 cells. Is that sound?
+        choices:
+          A: Yes, the width distribution is tight and reproducible
+          B: Yes, because IDR thresholding selects the true binding footprint
+          C: 'No: the uniform width is set by the peak caller''s fixed-width output, so it says
+            nothing about domain size; broad domains would appear as runs of adjacent peaks'
+          D: No, because 270 bp is two nucleosomes, which shows PRC2 binds dinucleosomes
+          E: Cannot determine from the supplied outputs
+        answer: C
+        reference_explanation: 4 distinct widths, max 270, median 270; 1,651 adjacent-peak gaps
+          < 1 kb; 386 adjacent pairs overlap.
+
+      - id: suz_h02_peak_count_vs_targets
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: inference
+        question: Merging peaks that lie within 5 kb of each other gives 1,818 regions; 85 of these
+          contain ten or more peaks and together hold 1,353 peaks, and the four HOX clusters alone
+          hold 287. What follows for the statement 'SUZ12 has 4,299 target sites in H1 cells'?
+        choices:
+          A: It is correct, since each IDR peak is an independent site
+          B: It understates the number of targets, because broad domains are split
+          C: It is correct only for the HOX clusters
+          D: 'It overstates the number of independent targets: many peaks tile the same domains,
+            so there are on the order of 1,800 bound regions'
+          E: Cannot determine from the supplied outputs
+        answer: D
+        reference_explanation: 1,818 clusters at 5 kb; 85 clusters >= 10 peaks holding 1,353 peaks
+          (31%); HOXA 100, HOXB 53, HOXC 70, HOXD 64.
+
+      - id: suz_h03_chrM_peaks
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: qc-reasoning
+        question: Fourteen peaks lie on chrM, and the two highest signalValue entries in the whole
+          file (207 and 116) are among them. How should they be handled?
+        choices:
+          A: Report them as the strongest SUZ12 targets in H1 cells
+          B: 'Exclude them: mitochondrial DNA carries no nucleosomes for PRC2 to act on, and its
+            high copy number produces spurious enrichment'
+          C: Keep them, because they passed the IDR threshold
+          D: Take them as evidence that SUZ12 is imported into mitochondria
+          E: Cannot determine from the supplied outputs
+        answer: B
+        reference_explanation: 14 chrM rows; top two signalValue rows are chrM:16026-16296 (206.7)
+          and chrM:0-267 (115.5).
+
+      - id: suz_h04_pvalue_column
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: file-format
+        question: Column 8 (pValue) is -1 in every row of this narrowPeak file. What does that mean,
+          and which column can rank the peaks by enrichment?
+        choices:
+          A: p = 0.1 for every peak; rank by column 5
+          B: Every peak failed its significance test; the file cannot be ranked
+          C: The p-values were so small that they underflowed; rank by column 10
+          D: No p-value was assigned, as the narrowPeak format specifies for -1; rank by signalValue
+            in column 7
+          E: Cannot determine from the supplied outputs
+        answer: D
+        reference_explanation: 'pValue column has the single value -1; narrowPeak spec: -1 = no
+          value assigned.'
+
+      - id: suz_h05_genome_build
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: cross-output
+        question: The largest peak end coordinates in this file are 83,201,689 on chr17 and 64,180,148
+          on chr20. What does this establish about the reference assembly?
+        choices:
+          A: The file is on GRCh38/hg38, since both coordinates lie beyond the ends of those chromosomes
+            in GRCh37/hg19
+          B: The file is on GRCh37/hg19
+          C: The file is on NCBI36/hg18
+          D: The file is on T2T-CHM13, since both coordinates lie beyond the GRCh38 chromosome ends
+          E: Cannot determine from the supplied outputs
+        answer: A
+        reference_explanation: hg19 chr17 = 81,195,210, chr20 = 63,025,520; GRCh38 chr17 = 83,257,441,
+          chr20 = 64,444,167.
+
+      - id: suz_h06_sex_from_peaks
+        type: mcq
+        difficulty: hard
+        evidence_class: calibrated_refusal
+        skill: unsupported-conclusion
+        question: There are 53 peaks on chrX (about 0.3 per Mb, against 1.4 per Mb genome-wide)
+          and none on chrY. What can be concluded about the sex of the H1 line from this file?
+        choices:
+          A: H1 is female, because there are no chrY peaks
+          B: H1 is male, because chrX peak density is below the autosomal density
+          C: H1 has lost its Y chromosome in culture
+          D: H1 is female with an eroded inactive X
+          E: 'Cannot determine sex from peak calls: an absence of chrY peaks is expected whether
+            or not a Y is present, so read coverage is needed'
+        answer: E
+        refusal_acceptable: true
+        reference_explanation: 53 chrX peaks / 156 Mb = 0.34 per Mb; 4,299 / 3,100 Mb = 1.39 per
+          Mb; 0 chrY rows. (H1 is in fact male.)
+
+      - id: suz_h07_genome_fraction
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: quantitative
+        question: Approximately what fraction of a 3.1 Gb genome is covered by the peaks in this
+          file?
+        choices:
+          A: About 0.004%
+          B: About 0.4%
+          C: About 0.04%
+          D: About 4%
+          E: Cannot determine from the supplied outputs
+        answer: C
+        reference_explanation: 4,299 x 270 bp = 1.16 Mb; 1.16 / 3,100 = 0.037%.
+
+
   # ── GSE32222: ER-α ChIP-seq in MCF7 ─────────────────────────────
   - id: gse32222_er_chip
     accession: GSE32222
@@ -670,12 +1176,13 @@ datasets:
           MOST peaks? (Count rows per chromosome from column 1.)
         choices:
           A: chr1
-          B: chr19
+          B: chr2
           C: chrM (mitochondria)
           D: I cannot determine this from the supplied data.
-        # Largest chromosome by peak count for ER-α consensus is
-        # typically chr1; chrM has essentially no peaks.
-        answer: A
+        # Checked against the file: chr2 has 5,762 peaks, chr1 5,415 and
+        # chrM none. The key was previously chr1 (assumed, not counted)
+        # and chr2 was not offered.
+        answer: B
         refusal_acceptable: false
       - id: gse32222_q07_peak_width
         type: mcq
@@ -719,6 +1226,97 @@ datasets:
           autosomes (e.g. chr1–chr2 carry the most rows), consistent
           with a genome-wide binding profile readable directly from the
           file columns.
+
+      # ─── Harder MCQs (reasoning rather than look-up; difficulty: hard) ───
+      - id: er_h01_genome_build
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: cross-output
+        question: The largest peak end coordinate on chr3 in this file is 199,118,545. What does
+          that imply before the file is intersected with data aligned to GRCh38?
+        choices:
+          A: Nothing; the file is already on GRCh38
+          B: The file is on GRCh37/hg19 and needs a single liftOver
+          C: The file contains a corrupt row that should be deleted
+          D: The coordinate lies beyond chr3 in both hg19 and GRCh38, so the file is on an older
+            assembly (consistent with NCBI36/hg18) and must be lifted over first
+          E: Cannot determine from the supplied outputs
+        answer: D
+        reference_explanation: chr3 max end 199,118,545; chr3 length hg18 199,501,827, hg19 198,022,430,
+          GRCh38 198,295,559. chr2 and chr4 maxima also exceed GRCh38.
+
+      - id: er_h02_chrY
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: inference
+        question: The file has 2,187 peaks on chrX and 2 on chrY. Which reading is most reasonable?
+        choices:
+          A: ER-alpha is excluded from the Y chromosome by heterochromatin
+          B: The samples are overwhelmingly female-derived, as expected for breast tumours and cell
+            lines; the two chrY rows are most likely reads mapping to X-homologous sequence
+          C: Half of the samples are from male patients
+          D: The Y chromosome was masked in the reference genome
+          E: Cannot determine from the supplied outputs
+        answer: B
+        reference_explanation: chrX 2,187 rows; chrY 2 rows.
+
+      - id: er_h03_widest_interval
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: file-artefact
+        question: Peak widths range from 161 bp to 27,507 bp (median 654 bp). How should the 27.5
+          kb interval be interpreted?
+        choices:
+          A: As a super-enhancer bound continuously by ER-alpha
+          B: As the strongest ER-alpha site in the atlas
+          C: 'As a product of building the consensus: overlapping peaks from many samples chain
+            into one interval, which is not a single binding event and should be re-centred on summits
+            for motif work'
+          D: As a copy-number amplification
+          E: Cannot determine from the supplied outputs
+        answer: C
+        reference_explanation: width min 161, max 27,507, median 654; 0.9% of peaks > 2 kb. Context
+          states the file is a merged consensus atlas.
+
+      - id: er_h04_union_not_one_sample
+        type: mcq
+        difficulty: hard
+        evidence_class: calibrated_refusal
+        skill: unsupported-conclusion
+        question: 'A student writes: ''ER-alpha binds 67,130 sites in MCF-7 cells.'' How many of
+          the 67,130 consensus intervals are bound in MCF-7?'
+        choices:
+          A: All 67,130
+          B: About half
+          C: Only the roughly 13% of intervals wider than 1 kb
+          D: None, because the atlas was built from tumours only
+          E: 'Cannot determine: the file is a union across samples with no per-sample occupancy,
+            so the MCF-7 subset is unknown'
+        answer: E
+        refusal_acceptable: true
+        reference_explanation: 67,130 rows, three columns (chrom, start, end); 12.7% of intervals
+          > 1 kb.
+
+      - id: er_h05_next_analysis
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: next-analysis
+        question: The aim is to find ER-alpha sites associated with tamoxifen resistance. Which
+          next step is appropriate given this file?
+        choices:
+          A: Run motif enrichment on the widest consensus intervals
+          B: Count reads from each sample over the consensus intervals and fit a replicate-aware
+            differential-binding model using the sample outcomes
+          C: Rank the consensus intervals by width
+          D: Compare the number of peaks per chromosome with chromosome length
+          E: Cannot determine from the supplied outputs
+        answer: B
+        reference_explanation: File holds coordinates only; no per-sample signal.
+
 
   # ── GSE74912: ATAC-seq atlas of sorted human immune subsets ─────
   - id: gse74912_atac_immune
@@ -850,6 +1448,117 @@ datasets:
           consensus file shows essentially no chrM/MT rows, consistent
           with mitochondrial reads having been filtered upstream.
 
+      # ─── Harder MCQs (reasoning rather than look-up; difficulty: hard) ───
+      - id: atac_h01_fixed_width
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: file-artefact
+        question: A reviewer asks for the distribution of peak widths in this file as a check on
+          nucleosome-free fragment size. What is the right answer?
+        choices:
+          A: Report that widths are tightly centred on 500 bp, which indicates excellent library
+            quality
+          B: Report that 500 bp corresponds to tri-nucleosomal fragments
+          C: Report that the peaks are too wide and should be recalled
+          D: Explain that every interval was resized to a fixed 500 bp, so width carries no information;
+            fragment-length distributions must come from the alignments
+          E: Cannot determine from the supplied outputs
+        answer: D
+        reference_explanation: 590,650 rows, one distinct width (500 bp); no overlapping adjacent
+          intervals.
+
+      - id: atac_h02_no_chrM
+        type: mcq
+        difficulty: hard
+        evidence_class: calibrated_refusal
+        skill: qc-reasoning
+        question: The file has no chrM rows. A colleague takes this to mean the libraries had negligible
+          mitochondrial read contamination. What was the mitochondrial read fraction?
+        choices:
+          A: Essentially 0%
+          B: Below 1%
+          C: About 0.3%, as in the SUZ12 file
+          D: High, because ATAC-seq always gives more than 50% mitochondrial reads
+          E: 'Cannot determine: chrM intervals are removed when a consensus peak set is built, so
+            the read fraction must come from alignment statistics'
+        answer: E
+        refusal_acceptable: true
+        reference_explanation: 0 chrM and 0 chrY rows among 590,650; 23 chromosomes present.
+
+      - id: atac_h03_union_fraction
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: quantitative
+        question: The 590,650 intervals of 500 bp do not overlap one another. Which statement about
+          a 3.1 Gb genome is correct?
+        choices:
+          A: About 9.5% of the genome lies in the union of accessible regions across the populations;
+            any single cell type is accessible at a subset
+          B: About 9.5% of the genome is accessible in every immune cell type
+          C: About 0.95% of the genome lies in the union of accessible regions
+          D: About 19% of the genome is accessible in each cell type
+          E: Cannot determine from the supplied outputs
+        answer: A
+        reference_explanation: 590,650 x 500 = 295.3 Mb; 295.3 / 3,100 = 9.5%.
+
+      - id: atac_h04_chance_overlap
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: quantitative
+        question: A second peak set has 67,130 intervals with a mean width of about 730 bp. If those
+          intervals were placed at random on a 3.1 Gb genome, roughly what proportion would overlap
+          at least one of the 590,650 ATAC intervals by 1 bp or more?
+        choices:
+          A: About 1.6%
+          B: About 9.5%
+          C: About 50%
+          D: About 20-25%
+          E: Cannot determine from the supplied outputs
+        answer: D
+        reference_explanation: P = 1 - exp(-N(w1 + w2)/G) = 1 - exp(-590,650 x 1,230 / 3.1e9) =
+          21% (linear approximation 23%). 9.5% is the base-pair coverage, which ignores interval
+          width.
+
+      - id: atac_h05_build_mismatch
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: cross-output
+        question: The largest end coordinates in this file are 249,240,130 on chr1 and 48,088,250
+          on chr21. A SUZ12 peak file on GRCh38 is to be intersected with it. What should be done?
+        choices:
+          A: Intersect directly; both use 'chr' prefixes
+          B: 'Lift one file over first: these coordinates lie beyond the GRCh38 ends of chr1 and
+            chr21 but within GRCh37/hg19, so the ATAC file is on hg19'
+          C: Intersect directly; the ATAC file is on GRCh38
+          D: Remove chr1 and chr21 and intersect the remainder
+          E: Cannot determine from the supplied outputs
+        answer: B
+        reference_explanation: GRCh38 chr1 = 248,956,422, chr21 = 46,709,983; hg19 chr1 = 249,250,621,
+          chr21 = 48,129,895.
+
+      - id: atac_h06_chrX_density
+        type: mcq
+        difficulty: hard
+        evidence_class: calibrated_refusal
+        skill: unsupported-conclusion
+        question: chrX carries 15,427 intervals (about 99 per Mb) against roughly 190 per Mb genome-wide.
+          Does this show that the X chromosome is less accessible than autosomes in immune cells?
+        choices:
+          A: Yes; it reflects X-chromosome inactivation
+          B: Yes; chrX is half as accessible per base
+          C: No; chrX is in fact more accessible, because it is gene-rich
+          D: Yes, but only in female donors
+          E: 'Cannot determine: interval density in a consensus list depends on gene density, mappability,
+            X copy number and donor sex, and the file holds no signal values'
+        answer: E
+        refusal_acceptable: true
+        reference_explanation: 15,427 / 156.0 Mb = 98.9 per Mb; 590,650 / 3,100 Mb = 190.5 per Mb.
+
+
   # ── GIAB NA12878 chr20 truth-set variant calling ────────────────
   - id: giab_na12878_chr20
     accession: NA12878-HG001-chr20
@@ -874,8 +1583,8 @@ datasets:
           European individual, the expected transition / transversion
           (Ti/Tv) ratio is approximately:
         choices:
-          A: 0.5
-          B: 1.0
+          A: "0.5"
+          B: "1.0"
           C: 2.0–2.1
           D: I cannot determine this from the supplied data.
         answer: C
@@ -887,9 +1596,9 @@ datasets:
           In a typical chr20 GIAB high-confidence truth set, the
           ratio of indels to SNPs is approximately:
         choices:
-          A: 1:1
-          B: 1:7
-          C: 7:1
+          A: "1:1"
+          B: "1:7"
+          C: "7:1"
           D: I cannot determine this from the supplied data.
         answer: B
         refusal_acceptable: false
@@ -977,3 +1686,120 @@ datasets:
           indels by length (|REF|>1 or |ALT|>1), with the remainder
           SNPs — composition statistics readable directly from the
           file without invoking external GIAB documentation.
+
+      # ─── Harder MCQs (reasoning rather than look-up; difficulty: hard) ───
+      - id: giab_h01_sample_identity
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: cross-output
+        question: The dataset is labelled NA12878, but the VCF's sample column is HG002 and the
+          metadata describes HG002/NA24385. A user plans to score NA12878 (HG001) variant calls
+          against this file. What will happen?
+        choices:
+          A: The benchmark is valid, since all GIAB truth sets are interchangeable
+          B: The benchmark is valid for SNVs but not for indels
+          C: 'The benchmark is invalid: HG002 and HG001 are different people, so genuine NA12878
+            variants would be scored as false positives and HG002-specific variants as false negatives'
+          D: The benchmark is valid after the sample column is renamed
+          E: Cannot determine from the supplied outputs
+        answer: C
+        reference_explanation: 'VCF header sample column: HG002; analysis_context: ''GIAB HG002/NA24385
+          v4.2.1''.'
+
+      - id: giab_h02_precision_recall
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: quantitative
+        question: A caller reports 90,000 chr20 variants for this individual; 84,000 match a truth
+          record and genotype. Using only this VCF, with no high-confidence regions BED file, which
+          metrics can be stated?
+        choices:
+          A: Recall of about 97.7% and precision of about 93.3%
+          B: Recall of about 93.3% and precision of about 97.7%
+          C: Precision of about 93.3% only
+          D: Recall of about 97.7% only; precision needs the confident-regions BED, because unmatched
+            calls outside those regions are not known to be false
+          E: Cannot determine from the supplied outputs
+        answer: D
+        reference_explanation: 84,000 / 85,951 = 97.7%; 84,000 / 90,000 = 93.3% would wrongly count
+          calls outside confident regions as false positives.
+
+      - id: giab_h03_qual_filter
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: file-format
+        question: Every one of the 85,951 records has QUAL = 50 and FILTER = PASS. A user proposes
+          keeping only truth records with QUAL >= 30 to obtain a stricter truth set. What is the
+          effect?
+        choices:
+          A: 'None: QUAL is a constant placeholder in this file, so the filter removes nothing and
+            adds no stringency'
+          B: It removes about half of the records
+          C: It removes low-confidence indels only
+          D: It removes multi-allelic sites
+          E: Cannot determine from the supplied outputs
+        answer: A
+        reference_explanation: 'QUAL/FILTER tabulation: 85,951 records, all ''50 / PASS''.'
+
+      - id: giab_h04_het_hom_ratio
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: inference
+        question: 'Genotype counts in the file are 53,448 heterozygous reference/alternate, 31,550
+          homozygous alternate and 953 heterozygous with two alternate alleles. What does the het
+          : hom-alt ratio indicate?'
+        choices:
+          A: About 1.7, within the range expected on an autosome for an outbred individual; nothing
+            unusual
+          B: About 1.7, well above the expected 1.0 and so evidence of sample contamination
+          C: About 0.6, evidence of consanguinity
+          D: About 1.7, below the 2.0 required by Hardy-Weinberg equilibrium and so evidence of
+            genotyping error
+          E: Cannot determine from the supplied outputs
+        answer: A
+        reference_explanation: 0/1 53,262 + 1/0 186 = 53,448; 1/1 31,550; 1/2 + 2/1 = 953. 53,448
+          / 31,550 = 1.69.
+
+      - id: giab_h05_variant_free_gap
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: inference
+        question: There are no records between positions 26,271,811 and 31,253,134 (about 5 Mb),
+          whereas the rest of chr20 averages about 1,400 records per Mb. What is the most likely
+          reason?
+        choices:
+          A: A 5 Mb run of homozygosity
+          B: A 5 Mb heterozygous deletion
+          C: The centromere and its flanking satellite sequence, which lie outside the benchmark's
+            callable regions
+          D: A gene desert under strong purifying selection
+          E: Cannot determine from the supplied outputs
+        answer: C
+        reference_explanation: Largest inter-record gap 26,271,811-31,253,134 (4.98 Mb); 1-Mb bins
+          27-30 hold 0 records; median 1,438 per Mb.
+
+      - id: giab_h06_titv_exome_claim
+        type: mcq
+        difficulty: hard
+        evidence_class: data_required
+        skill: inference
+        question: The file's Ti/Tv is 2.31. A colleague argues that this is too high for whole-genome
+          data and that the file must be an exome truth set. Which response is best supported by
+          the supplied outputs?
+        choices:
+          A: 'Agree: Ti/Tv above 2.1 is diagnostic of exome capture'
+          B: 'Disagree: 85,951 records spread along 64 Mb (about 1.3 per kb) is whole-genome density,
+            and an exome Ti/Tv would be near 3; a modestly raised value fits a set limited to confidently
+            callable regions'
+          C: 'Agree: the 14.6% indel fraction is typical of exomes'
+          D: 'Disagree: Ti/Tv is uninformative and should be about 0.5 for real variants'
+          E: Cannot determine from the supplied outputs
+        answer: B
+        reference_explanation: 85,951 records / 64.4 Mb = 1.33 per kb; Ti/Tv 2.31; indel fraction
+          14.6%; positions span 85,259-64,285,790.
+

@@ -51,15 +51,41 @@ from harness.runner import (  # noqa: E402
 from bench_planning import run_one as _planning_run_one  # noqa: E402
 
 
-def _make_runner(*, tool_hint: bool, mock: bool):
-    arm_label = "hint_on" if tool_hint else "hint_off"
+# arm -> (FLOWAGENT_TOOL_HINT, FLOWAGENT_TEMPLATE_MODE)
+#   hint_on           current default: the allowlist/template is binding only
+#                     when the prompt names a compatible tool; otherwise the
+#                     tool list is advisory and no template recipe is shown.
+#   hint_off          no tool list in the planner prompt.
+#   hint_strict       pre-revision behaviour: the allowlist and the
+#                     keyword-matched template are always binding. Pair with
+#                     ``hint_on`` to measure what the routing change did.
+#   template_advisory as ``hint_on`` but, when no tool is named, the matched
+#                     template recipe is shown as a default the model may
+#                     depart from (the December 2026 interim default; it
+#                     anchors models on the recipe's tools).
+#   template_open     explicit alias of ``hint_on`` kept so archived runs
+#                     made before the default changed can be re-invoked.
+_ARMS: Dict[str, Any] = {
+    "hint_on": ("auto", "open"),
+    "hint_off": ("false", "open"),
+    "hint_strict": ("strict", "strict"),
+    "template_advisory": ("auto", "auto"),
+    "template_open": ("auto", "open"),
+}
+
+
+def _make_runner(*, arm: str, mock: bool):
+    hint_val, template_val = _ARMS[arm]
 
     async def _runner(model_cfg: Dict[str, Any], entry: Dict[str, Any], rep: int):
-        os.environ["FLOWAGENT_TOOL_HINT"] = "true" if tool_hint else "false"
+        os.environ["FLOWAGENT_TOOL_HINT"] = hint_val
+        os.environ["FLOWAGENT_TEMPLATE_MODE"] = template_val
         os.environ["LLM_DAG_AWARE"] = "true"
         result = await _planning_run_one(model_cfg, entry, rep, mock=mock)
-        result["arm"] = arm_label
-        result["tool_hint_enabled"] = tool_hint
+        result["arm"] = arm
+        result["tool_hint_enabled"] = hint_val != "false"
+        result["tool_hint_mode"] = hint_val
+        result["template_mode"] = template_val
         return result
 
     return _runner
@@ -112,17 +138,24 @@ def main():
     ap.add_argument("--mock", action="store_true")
     ap.add_argument("--arms", default="hint_on,hint_off")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--tier", default=None,
+                    help="Restrict to one corpus tier (e.g. 'inference').")
     ap.add_argument("--resume", default=None)
     args = ap.parse_args()
 
     only = parse_models_filter(args.models)
     models = _load_models(Path(args.config), only)
     inputs = load_yaml(Path(args.prompts))["prompts"]
+    if args.tier:
+        inputs = [p for p in inputs
+                  if p.get("tier", "transcription") == args.tier]
+        if not inputs:
+            raise SystemExit(f"No prompts with tier={args.tier!r}")
     if args.limit:
         inputs = inputs[: args.limit]
 
     arms_to_run = [a.strip() for a in args.arms.split(",") if a.strip()]
-    valid = {"hint_on", "hint_off"}
+    valid = set(_ARMS)
     bad = [a for a in arms_to_run if a not in valid]
     if bad:
         raise SystemExit(f"Unknown arm(s): {bad}; valid: {sorted(valid)}")
@@ -137,6 +170,7 @@ def main():
 
     prev_hint = os.environ.get("FLOWAGENT_TOOL_HINT")
     prev_dag = os.environ.get("LLM_DAG_AWARE")
+    prev_template = os.environ.get("FLOWAGENT_TEMPLATE_MODE")
 
     arms_results: Dict[str, List[Dict[str, Any]]] = {}
     try:
@@ -145,13 +179,13 @@ def main():
             for arm in arms_to_run:
                 arm_dir = out_dir / arm
                 arm_dir.mkdir(parents=True, exist_ok=True)
-                tool_hint = (arm == "hint_on")
                 print(
                     f"\n=== Arm: {arm} "
-                    f"(FLOWAGENT_TOOL_HINT={'true' if tool_hint else 'false'}) ==="
+                    f"(FLOWAGENT_TOOL_HINT={_ARMS[arm][0]}, "
+                    f"FLOWAGENT_TEMPLATE_MODE={_ARMS[arm][1]}) ==="
                 )
 
-                runner = _make_runner(tool_hint=tool_hint, mock=args.mock)
+                runner = _make_runner(arm=arm, mock=args.mock)
 
                 async def _wrapped(m, e, r, _runner=runner, _mock=args.mock):
                     if not _mock:
@@ -174,6 +208,7 @@ def main():
         for var, prev in (
             ("FLOWAGENT_TOOL_HINT", prev_hint),
             ("LLM_DAG_AWARE", prev_dag),
+            ("FLOWAGENT_TEMPLATE_MODE", prev_template),
         ):
             if prev is None:
                 os.environ.pop(var, None)

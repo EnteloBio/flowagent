@@ -46,7 +46,7 @@ The server reads the same env vars as the CLI:
 
 ```bash
 LLM_PROVIDER=openai
-LLM_MODEL=gpt-4.1
+LLM_MODEL=gpt-6.2-sol
 OPENAI_API_KEY=sk-...
 
 EXECUTOR_TYPE=local              # default executor for runs initiated in the UI

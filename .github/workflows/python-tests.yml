@@ -14,26 +14,25 @@ jobs:
         python-version: ["3.10", "3.11"]
 
     steps:
-    - uses: actions/checkout@v3
-    
+    - uses: actions/checkout@v4
+
+    # GitHub's ubuntu runners no longer ship a bundled Miniconda, which
+    # setup-miniconda@v2 relied on ("No installed conda 'base' environment
+    # found"). v3 with Miniforge installs conda itself and includes mamba.
     - name: Set up Conda
-      uses: conda-incubator/setup-miniconda@v2
+      uses: conda-incubator/setup-miniconda@v3
       with:
-        auto-update-conda: true
+        miniforge-version: latest
         python-version: ${{ matrix.python-version }}
         channels: conda-forge,bioconda
         channel-priority: strict
+        activate-environment: test
         auto-activate-base: false
-        
-    - name: Install Mamba
+
+    - name: Install dependencies
       shell: bash -l {0}
       run: |
-        conda install -n base -c conda-forge mamba
-        
-    - name: Create environment and install dependencies
-      shell: bash -l {0}
-      run: |
-        mamba create -n test python=${{ matrix.python-version }} \
+        mamba install -n test python=${{ matrix.python-version }} \
           networkx \
           matplotlib \
           h5py \
@@ -53,7 +52,7 @@ jobs:
           mkdocstrings-python \
           mkdocs-material \
           kallisto \
-          fastqc \
+          bioconda::fastqc=0.12.1 \
           multiqc \
           samtools \
           trim-galore \

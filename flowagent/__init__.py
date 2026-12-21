@@ -97,12 +97,15 @@ class Session:
     Parameters
     ----------
     model
-        LLM model identifier (e.g. ``"gpt-4.1"``, ``"claude-opus-4-5"``).
-        Provider is inferred from the model prefix.
+        LLM model identifier (e.g. ``"gpt-4.1"``, ``"claude-opus-4-5"``,
+        ``"deepseek.v3.2"`` on Bedrock). Provider is inferred from the model
+        prefix when possible.
     provider
-        Override the provider (``"openai"``, ``"anthropic"``, ``"google"``).
+        Override the provider (``"openai"``, ``"anthropic"``, ``"google"``,
+        ``"ollama"``, ``"bedrock"``).
     api_key
         API key; if omitted reads from environment / ``.env``.
+        Ignored for ``bedrock`` (uses the AWS credential chain + ``AWS_REGION``).
     executor
         Execution backend: ``"local"`` (default), ``"hpc"``, ``"kubernetes"``.
     data_dir

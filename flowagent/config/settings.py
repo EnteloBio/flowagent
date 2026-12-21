@@ -31,10 +31,22 @@ class Settings(BaseSettings):
     )
 
     # ── LLM Provider ─────────────────────────────────────────
-    LLM_PROVIDER: str = Field("openai", description="LLM provider: openai | anthropic | google | ollama")
-    LLM_MODEL: str = Field("gpt-5.4-mini", description="Primary model")
-    LLM_FALLBACK_MODEL: str = Field("gpt-4.1-mini", description="Fallback model if primary unavailable")
+    LLM_PROVIDER: str = Field(
+        "openai",
+        description="LLM provider: openai | anthropic | google | ollama | bedrock",
+    )
+    LLM_MODEL: str = Field("gpt-6.1-terra", description="Primary model")
+    LLM_FALLBACK_MODEL: str = Field("gpt-6-luna", description="Fallback model if primary unavailable")
     LLM_BASE_URL: Optional[str] = Field(None, description="Custom endpoint URL (for Ollama/vLLM)")
+    # AWS Bedrock (optional; standard boto3 credential chain is preferred)
+    AWS_REGION: Optional[str] = Field(
+        None,
+        description="AWS region for Bedrock (also reads AWS_DEFAULT_REGION)",
+    )
+    AWS_PROFILE: Optional[str] = Field(
+        None,
+        description="Optional named AWS profile for Bedrock",
+    )
     LLM_DAG_AWARE: bool = Field(
         True,
         description=(
@@ -90,13 +102,26 @@ class Settings(BaseSettings):
             "for another plan attempt. Default off (Benchmark K)."
         ),
     )
-    FLOWAGENT_TOOL_HINT: bool = Field(
-        True,
+    FLOWAGENT_TOOL_HINT: str = Field(
+        "auto",
         description=(
-            "When True (default), the planner prompt includes a "
-            "workflow-type-restricted tool allowlist "
-            "(todo T3). Set False for the tool-hint ablation "
-            "(benchmarks/bench_tool_hint_ablation.py)."
+            "Planner tool hint: 'auto' (default; a binding allowlist only "
+            "when the prompt names a compatible tool, otherwise an "
+            "advisory non-exhaustive list), 'strict' (always a binding "
+            "allowlist; pre-revision behaviour) or 'false'/'off' (no hint; "
+            "benchmarks/bench_tool_hint_ablation.py). 'true' means 'auto'. "
+            "Read via flowagent.core.tool_hint_flags.tool_hint_mode."
+        ),
+    )
+    FLOWAGENT_TEMPLATE_MODE: str = Field(
+        "open",
+        description=(
+            "How a keyword-matched workflow template is used: 'open' "
+            "(default; mandatory when the prompt names a compatible "
+            "primary tool, otherwise not shown and the request is planned "
+            "as a custom workflow), 'auto' (as 'open', but when no tool is "
+            "named the recipe is shown as a default the model may depart "
+            "from) or 'strict' (always mandatory; pre-revision behaviour)."
         ),
     )
 
@@ -106,8 +131,8 @@ class Settings(BaseSettings):
 
     # Legacy OpenAI settings (backwards compatibility)
     OPENAI_BASE_URL: str = "https://api.openai.com/v1"
-    OPENAI_MODEL: str = Field("gpt-5.4-mini", description="Legacy: prefer LLM_MODEL")
-    OPENAI_FALLBACK_MODEL: str = Field("gpt-4.1-mini", description="Legacy: prefer LLM_FALLBACK_MODEL")
+    OPENAI_MODEL: str = Field("gpt-6.1-terra", description="Legacy: prefer LLM_MODEL")
+    OPENAI_FALLBACK_MODEL: str = Field("gpt-6-luna", description="Legacy: prefer LLM_FALLBACK_MODEL")
 
     @field_validator("OPENAI_API_KEY")
     def validate_openai_key(cls, v):
@@ -184,12 +209,18 @@ class Settings(BaseSettings):
 
     @property
     def active_api_key(self) -> Optional[str]:
-        """Get the API key for the currently-configured LLM provider."""
+        """Get the API key for the currently-configured LLM provider.
+
+        Bedrock and Ollama do not use a conventional API key: Bedrock uses
+        the AWS credential chain; Ollama returns a sentinel so callers that
+        only check for a non-empty key continue to work.
+        """
         key_map = {
             "openai": self.OPENAI_API_KEY,
             "anthropic": self.ANTHROPIC_API_KEY,
             "google": self.GOOGLE_API_KEY,
             "ollama": "ollama",
+            "bedrock": "bedrock",
         }
         return key_map.get(self.LLM_PROVIDER.lower())
 

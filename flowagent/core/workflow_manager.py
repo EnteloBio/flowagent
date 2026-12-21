@@ -96,8 +96,27 @@ class WorkflowManager:
                     if os.path.isfile(f):
                         input_checksums[os.path.relpath(f, output_dir)] = self._file_checksum(f)
 
+        # Who wrote each step, and which steps were rewritten after failing.
+        provenance = None
+        try:
+            import copy as _copy
+            provenance = _copy.deepcopy(workflow_plan.get("_provenance"))
+            if provenance is None:      # plan not made in this process (resumed or supplied)
+                raise LookupError("plan carries no provenance record")
+            revised = getattr(self.llm, "_model_revised", set())
+            for row in provenance["steps"]:
+                row["revised_by_model"] = bool(row.get("revised_by_model")) or row["name"] in revised
+            provenance["n_revised_by_model"] = sum(r["revised_by_model"] for r in provenance["steps"])
+            recovered = {r.get("step_name") for r in results if r.get("fixed_command") or r.get("recovery_diagnosis")}
+            for row in provenance["steps"]:
+                row["recovered_by_model"] = row["name"] in recovered
+            provenance["n_recovered_by_model"] = sum(r["recovered_by_model"] for r in provenance["steps"])
+        except Exception as prov_err:
+            self.logger.debug("Step provenance not recorded: %s", prov_err)
+
         manifest = {
             "flowagent_version": "0.2.0",
+            "step_provenance": provenance,
             "prompt": prompt,
             "llm_provider": settings.LLM_PROVIDER,
             "llm_model": settings.LLM_MODEL,
@@ -372,14 +391,63 @@ class WorkflowManager:
     ) -> Optional[Dict[str, Any]]:
         """Feed a step failure to the LLM to get a fixed command, then retry.
 
-        Returns the successful step result, or None if recovery is not possible.
+        Returns the successful step result on recovery. Every other outcome
+        is also returned as a dict, never ``None``, so callers can tell the
+        cases apart:
+
+        * ``status == "rejected"``      the LLM declined to fix the step;
+        * ``status == "patch_pending"`` a pipeline-level patch is proposed;
+        * ``status == "failed"`` with ``recovery_exhausted``: fixes were
+          proposed and tried but none worked within ``max_attempts``;
+        * ``status == "failed"`` with ``recovery_error``: the LLM call
+          timed out, raised, or returned an unparseable response.
+
+        ``recovery_history`` lists every fix that was proposed and why it
+        was not accepted. Callers must test for success positively
+        (``step_status_succeeded``); a non-empty result is not a recovery.
         """
+        history: List[Dict[str, Any]] = list(step_result.get("recovery_history") or [])
         if attempt > max_attempts:
             self.logger.error(
                 "Max recovery attempts (%d) reached for step '%s'",
                 max_attempts, step.get("name"),
             )
-            return None
+            return {
+                "status": "failed",
+                "recovery_exhausted": True,
+                "recovery_attempt": max_attempts,
+                "recovery_diagnosis": step_result.get("recovery_diagnosis"),
+                "failure_class": step_result.get("failure_class"),
+                "fixed_command": step_result.get("fixed_command"),
+                "recovery_history": history,
+                "returncode": step_result.get("returncode", step_result.get("exit_code")),
+                "stderr": step_result.get("stderr", ""),
+                "original_command": step_result.get("original_command") or step.get("command"),
+                "step_name": step.get("name", "unknown"),
+            }
+
+        def _failed_without_fix(kind: str) -> Dict[str, Any]:
+            """Result for an LLM call that produced nothing usable."""
+            return {
+                "status": "failed",
+                "recovery_error": kind,
+                "recovery_attempt": attempt,
+                "recovery_diagnosis": step_result.get("recovery_diagnosis"),
+                "fixed_command": step_result.get("fixed_command"),
+                "recovery_history": history,
+                "original_command": step_result.get("original_command") or step.get("command"),
+                "step_name": step.get("name", "unknown"),
+            }
+
+        def _with_attempt(result: str, fixed_command: Optional[str],
+                          diagnosis: str, failure_class: str = "") -> List[Dict[str, Any]]:
+            return history + [{
+                "attempt": attempt,
+                "fixed_command": fixed_command,
+                "diagnosis": diagnosis,
+                "failure_class": failure_class,
+                "result": result,
+            }]
 
         # Short-circuit: if the failure is a Python SyntaxError inside
         # imported code, no shell-level edit can fix it. Skip the LLM
@@ -578,6 +646,7 @@ class WorkflowManager:
                     "response_action": response_action,
                     "plan_patch": plan_patch,
                     "fixed_command": None,
+                    "recovery_history": history,
                     "explanation": explanation,
                     "original_command": step.get("command"),
                     "step_name": step.get("name", "unknown"),
@@ -603,6 +672,7 @@ class WorkflowManager:
                         "LLM determined the step is unrecoverable"
                     ),
                     "fixed_command": None,
+                    "recovery_history": history,
                     "raw_response": response,
                     "original_command": step.get("command"),
                     "step_name": step.get("name", "unknown"),
@@ -642,8 +712,11 @@ class WorkflowManager:
                     "step_name": step.get("name", "unknown"),
                     "recovery_attempt": attempt,
                     "recovery_diagnosis": diagnosis,
+                    "failure_class": failure_class,
                     "fixed_command": fixed_command,
                     "original_command": step.get("command"),
+                    "recovery_history": _with_attempt(
+                        "rejected_antipattern", fixed_command, diagnosis, failure_class),
                 }
                 return await self._attempt_error_recovery(
                     {**step, "command": fixed_command}, synth, output_dir,
@@ -662,6 +735,8 @@ class WorkflowManager:
             new_result["response_action"] = response_action or "patch_command"
 
             if step_status_failed(new_result.get("status")):
+                new_result["recovery_history"] = _with_attempt(
+                    "fix_failed", fixed_command, diagnosis, failure_class)
                 # Recurse with the fixed step so subsequent attempts build on each fix
                 return await self._attempt_error_recovery(
                     fixed_step, new_result, output_dir,
@@ -701,8 +776,11 @@ class WorkflowManager:
                     "step_name": step.get("name", "unknown"),
                     "recovery_attempt": attempt,
                     "recovery_diagnosis": diagnosis,
+                    "failure_class": failure_class,
                     "fixed_command": fixed_command,
                     "original_command": step.get("command"),
+                    "recovery_history": _with_attempt(
+                        "outputs_not_produced", fixed_command, diagnosis, failure_class),
                 }
                 return await self._attempt_error_recovery(
                     fixed_step, synth, output_dir,
@@ -715,6 +793,8 @@ class WorkflowManager:
                 step.get("name"), attempt,
             )
             new_result["status"] = normalize_step_status(new_result.get("status"))
+            new_result["recovery_history"] = _with_attempt(
+                "recovered", fixed_command, diagnosis, failure_class)
             return new_result
 
         except asyncio.TimeoutError:
@@ -722,19 +802,58 @@ class WorkflowManager:
                 "LLM recovery call timed out for step '%s' (attempt %d)",
                 step.get("name"), attempt,
             )
-            return None
+            return _failed_without_fix("llm_timeout")
         except (json.JSONDecodeError, KeyError) as parse_err:
             self.logger.warning(
                 "Failed to parse LLM recovery response (attempt %d): %s",
                 attempt, parse_err,
             )
-            return None
+            return _failed_without_fix(f"unparseable_response: {parse_err}")
         except Exception as exc:
             self.logger.warning(
                 "Error during recovery attempt %d for '%s': %s",
                 attempt, step.get("name"), exc,
             )
+            return _failed_without_fix(f"exception: {type(exc).__name__}: {exc}")
+
+    async def _check_request_fulfilment(self, prompt, steps, results, output_dir) -> Optional[Dict[str, Any]]:
+        """Check a finished run against the request; see ``core/fulfilment.py``.
+
+        Every step exiting cleanly shows that the workflow ran, not that it
+        did what was asked. Returns the fulfilment record, or ``None`` when
+        the check is off, there is no request text, or the check failed to
+        run (which must never lose a finished run).
+        """
+        if not prompt:
             return None
+        try:
+            from . import fulfilment as _ful
+            if not _ful.is_enabled():
+                return None
+            step_dicts = [s if isinstance(s, dict) else {
+                "name": s.name, "command": s.command,
+                "outputs": getattr(s, "outputs", None) or []} for s in steps or []]
+            record = await _ful.check_fulfilment(self.llm, prompt, step_dicts, results or [], Path.cwd())
+            _ful.write_report(record, output_dir)
+            log = self.logger.error if record["verdict"] == "unmet" else (
+                self.logger.info if record["verdict"] == "met" else self.logger.warning)
+            for line in _ful.report_lines(record):
+                log(line)
+            return record
+        except Exception as ful_err:
+            self.logger.warning("Request-fulfilment check skipped: %s", ful_err)
+            return None
+
+    @staticmethod
+    def _apply_fulfilment(result: Dict[str, Any], record: Optional[Dict[str, Any]]) -> None:
+        """Attach the record; a run that did not meet the request is not a success."""
+        if record is None:
+            return
+        result["fulfilment"] = record
+        if record.get("verdict") == "unmet":
+            from .fulfilment import report_lines
+            result["status"] = "unfulfilled"
+            result["error"] = " ".join(line.strip() for line in report_lines(record))
 
     async def execute_workflow(self, prompt_or_workflow: Union[str, Workflow]) -> Dict[str, Any]:
         """Execute workflow from prompt or workflow object."""
@@ -844,6 +963,21 @@ class WorkflowManager:
             else:
                 self.logger.info("All dependencies are available")
             
+            # Check literal download URLs before anything runs. A model can
+            # write a plausible file name on a real host that does not exist;
+            # finding that out here costs seconds, whereas a 404 during the
+            # run surfaces after the preceding steps and cannot be fixed by
+            # the recovery loop, which has no way to know the right address.
+            try:
+                workflow_steps = await self.llm.repair_dead_urls(workflow_steps)
+                still_dead = workflow_steps[0].get("dead_urls") if workflow_steps else None
+                if still_dead:
+                    self.logger.error(
+                        "These download URLs do not exist and could not be repaired; the steps "
+                        "that use them are expected to fail: %s", "; ".join(still_dead))
+            except Exception as url_err:  # never block a run on the pre-check itself
+                self.logger.warning("Download URL pre-check skipped: %s", url_err)
+
             # Execute workflow steps
             self.logger.info(f"Executing workflow: {workflow_name}")
 
@@ -1090,6 +1224,9 @@ class WorkflowManager:
                 "report": report,
                 "output_dir": output_dir
             }
+            if workflow_status == "success":
+                self._apply_fulfilment(result_dict, await self._check_request_fulfilment(
+                    prompt, workflow_steps, results, output_dir))
             
             # Only add dag_visualization if it was successfully created
             if dag_image_path:
@@ -1369,6 +1506,16 @@ class WorkflowManager:
             
             # Execute the workflow
             result = await self.execute_workflow(workflow)
+
+            # execute_workflow was given a Workflow object and so had no
+            # request text to check the run against; do it here.
+            if result.get("status") == "success" and "fulfilment" not in result:
+                try:
+                    _steps, _out = (workflow_plan or {}).get("steps", []), output_dir
+                except Exception:
+                    _steps, _out = [], None
+                self._apply_fulfilment(result, await self._check_request_fulfilment(
+                    prompt, _steps, result.get("results", []), _out))
             
             # Generate analysis report if workflow was successful
             if result.get("status") == "success":
@@ -1913,6 +2060,16 @@ class WorkflowManager:
             
             # Execute the workflow
             result = await self.execute_workflow(workflow)
+
+            # execute_workflow was given a Workflow object and so had no
+            # request text to check the run against; do it here.
+            if result.get("status") == "success" and "fulfilment" not in result:
+                try:
+                    _steps, _out = (workflow_plan or {}).get("steps", []), output_dir
+                except Exception:
+                    _steps, _out = [], None
+                self._apply_fulfilment(result, await self._check_request_fulfilment(
+                    prompt, _steps, result.get("results", []), _out))
             
             # Generate analysis report if workflow was successful
             if result.get("status") == "success":

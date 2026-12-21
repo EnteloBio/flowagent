@@ -174,7 +174,7 @@ def build_rows(models_yaml: Path,
             "output_per_1k": pricing.get("output_per_1k", ""),
             "pricing_as_of": meta.get("pricing_as_of") or default_snapshot or "—",
         })
-    order = {"openai": 0, "anthropic": 1, "google": 2}
+    order = {"openai": 0, "anthropic": 1, "google": 2, "bedrock": 3}
     rows.sort(key=lambda r: (order.get(r["provider"], 9), r["model"]))
     return rows, default_snapshot
 
