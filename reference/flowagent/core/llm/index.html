@@ -7182,7 +7182,87 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
 <span class="normal">4738</span>
 <span class="normal">4739</span>
 <span class="normal">4740</span>
-<span class="normal">4741</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">LLMInterface</span><span class="p">:</span>
+<span class="normal">4741</span>
+<span class="normal">4742</span>
+<span class="normal">4743</span>
+<span class="normal">4744</span>
+<span class="normal">4745</span>
+<span class="normal">4746</span>
+<span class="normal">4747</span>
+<span class="normal">4748</span>
+<span class="normal">4749</span>
+<span class="normal">4750</span>
+<span class="normal">4751</span>
+<span class="normal">4752</span>
+<span class="normal">4753</span>
+<span class="normal">4754</span>
+<span class="normal">4755</span>
+<span class="normal">4756</span>
+<span class="normal">4757</span>
+<span class="normal">4758</span>
+<span class="normal">4759</span>
+<span class="normal">4760</span>
+<span class="normal">4761</span>
+<span class="normal">4762</span>
+<span class="normal">4763</span>
+<span class="normal">4764</span>
+<span class="normal">4765</span>
+<span class="normal">4766</span>
+<span class="normal">4767</span>
+<span class="normal">4768</span>
+<span class="normal">4769</span>
+<span class="normal">4770</span>
+<span class="normal">4771</span>
+<span class="normal">4772</span>
+<span class="normal">4773</span>
+<span class="normal">4774</span>
+<span class="normal">4775</span>
+<span class="normal">4776</span>
+<span class="normal">4777</span>
+<span class="normal">4778</span>
+<span class="normal">4779</span>
+<span class="normal">4780</span>
+<span class="normal">4781</span>
+<span class="normal">4782</span>
+<span class="normal">4783</span>
+<span class="normal">4784</span>
+<span class="normal">4785</span>
+<span class="normal">4786</span>
+<span class="normal">4787</span>
+<span class="normal">4788</span>
+<span class="normal">4789</span>
+<span class="normal">4790</span>
+<span class="normal">4791</span>
+<span class="normal">4792</span>
+<span class="normal">4793</span>
+<span class="normal">4794</span>
+<span class="normal">4795</span>
+<span class="normal">4796</span>
+<span class="normal">4797</span>
+<span class="normal">4798</span>
+<span class="normal">4799</span>
+<span class="normal">4800</span>
+<span class="normal">4801</span>
+<span class="normal">4802</span>
+<span class="normal">4803</span>
+<span class="normal">4804</span>
+<span class="normal">4805</span>
+<span class="normal">4806</span>
+<span class="normal">4807</span>
+<span class="normal">4808</span>
+<span class="normal">4809</span>
+<span class="normal">4810</span>
+<span class="normal">4811</span>
+<span class="normal">4812</span>
+<span class="normal">4813</span>
+<span class="normal">4814</span>
+<span class="normal">4815</span>
+<span class="normal">4816</span>
+<span class="normal">4817</span>
+<span class="normal">4818</span>
+<span class="normal">4819</span>
+<span class="normal">4820</span>
+<span class="normal">4821</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">LLMInterface</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Interface for LLM-based workflow generation.</span>
 
 <span class="sd">    Now delegates API calls to the provider abstraction layer so that</span>
@@ -7981,6 +8061,7 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
             <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fixed</span><span class="p">:</span>
                 <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span> <span class="ow">in</span> <span class="n">by_name</span> <span class="ow">and</span> <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"command"</span><span class="p">):</span>
                     <span class="n">by_name</span><span class="p">[</span><span class="n">f</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]]</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">f</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"command"</span><span class="p">,</span> <span class="s2">"outputs"</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">,</span> <span class="s2">"dependencies"</span><span class="p">)})</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_note_model_steps</span><span class="p">([</span><span class="n">f</span><span class="p">],</span> <span class="n">revised</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
                     <span class="n">changed</span> <span class="o">+=</span> <span class="mi">1</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"URL repair round </span><span class="si">%d</span><span class="s2"> rewrote </span><span class="si">%d</span><span class="s2"> step(s)"</span><span class="p">,</span> <span class="n">round_no</span><span class="p">,</span> <span class="n">changed</span><span class="p">)</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">changed</span><span class="p">:</span>
@@ -8541,7 +8622,76 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
 
         <span class="k">return</span> <span class="n">workflow_plan</span>
 
+    <span class="c1"># ── Who wrote each step ─────────────────────────────────────</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_note_model_steps</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">steps</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">revised</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Remember the names of steps whose commands a model wrote."""</span>
+        <span class="n">written</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"_model_written"</span><span class="p">,</span> <span class="nb">set</span><span class="p">())</span>
+        <span class="n">rev</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"_model_revised"</span><span class="p">,</span> <span class="nb">set</span><span class="p">())</span>
+        <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">steps</span> <span class="ow">or</span> <span class="p">[]:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">):</span>
+                <span class="p">(</span><span class="n">rev</span> <span class="k">if</span> <span class="n">revised</span> <span class="k">else</span> <span class="n">written</span><span class="p">)</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">"name"</span><span class="p">])</span>
+
+    <span class="c1"># Helper commands that ask a model to write a script when the step runs.</span>
+    <span class="n">_RUNTIME_MODEL_HELPERS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"flowagent.utils.generate_deseq2_script"</span><span class="p">,)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">step_provenance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">steps</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Say, for each step of a plan, what a model contributed to it.</span>
+
+<span class="sd">        ``written_by`` is ``model`` when the command text came from a</span>
+<span class="sd">        language model and ``builder`` when fixed code in this package</span>
+<span class="sd">        assembled it (the GEO download and quantification builders,</span>
+<span class="sd">        injected reference downloads). A builder step can still depend on</span>
+<span class="sd">        a model, and ``model_contribution`` says how: ``command`` (the</span>
+<span class="sd">        model wrote it), ``values`` (the fixed command carries values a</span>
+<span class="sd">        model extracted from the request, such as the two condition</span>
+<span class="sd">        labels), ``script at run time`` (the fixed command asks a model to</span>
+<span class="sd">        write a script, which a later step runs) or ``none``.</span>
+<span class="sd">        ``revised_by_model`` marks a step of either kind that a model</span>
+<span class="sd">        rewrote before execution (the download-address check).</span>
+
+<span class="sd">        The record is kept beside the plan rather than on the steps, so</span>
+<span class="sd">        that nothing shown to a model during planning changes.</span>
+<span class="sd">        """</span>
+        <span class="n">written</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_model_written"</span><span class="p">,</span> <span class="nb">set</span><span class="p">())</span>
+        <span class="n">revised</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_model_revised"</span><span class="p">,</span> <span class="nb">set</span><span class="p">())</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_model_values"</span><span class="p">,</span> <span class="nb">set</span><span class="p">())</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">steps</span> <span class="ow">or</span> <span class="p">[]:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+                <span class="k">continue</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"?"</span><span class="p">)</span>
+            <span class="n">command</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"command"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">written</span><span class="p">:</span>
+                <span class="n">by</span><span class="p">,</span> <span class="n">contribution</span> <span class="o">=</span> <span class="s2">"model"</span><span class="p">,</span> <span class="s2">"command"</span>
+            <span class="k">elif</span> <span class="nb">any</span><span class="p">(</span><span class="n">h</span> <span class="ow">in</span> <span class="n">command</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_RUNTIME_MODEL_HELPERS</span><span class="p">):</span>
+                <span class="n">by</span><span class="p">,</span> <span class="n">contribution</span> <span class="o">=</span> <span class="s2">"builder"</span><span class="p">,</span> <span class="s2">"script at run time"</span>
+            <span class="k">elif</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+                <span class="n">by</span><span class="p">,</span> <span class="n">contribution</span> <span class="o">=</span> <span class="s2">"builder"</span><span class="p">,</span> <span class="s2">"values"</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">by</span><span class="p">,</span> <span class="n">contribution</span> <span class="o">=</span> <span class="s2">"builder"</span><span class="p">,</span> <span class="s2">"none"</span>
+            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"written_by"</span><span class="p">:</span> <span class="n">by</span><span class="p">,</span> <span class="s2">"model_contribution"</span><span class="p">:</span> <span class="n">contribution</span><span class="p">,</span>
+                         <span class="s2">"revised_by_model"</span><span class="p">:</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">revised</span><span class="p">})</span>
+        <span class="n">n_model</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"written_by"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"model"</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"steps"</span><span class="p">:</span> <span class="n">rows</span><span class="p">,</span> <span class="s2">"n_steps"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="s2">"n_model"</span><span class="p">:</span> <span class="n">n_model</span><span class="p">,</span> <span class="s2">"n_builder"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">-</span> <span class="n">n_model</span><span class="p">,</span>
+                <span class="s2">"n_builder_with_model_content"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"written_by"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"builder"</span> <span class="ow">and</span> <span class="n">r</span><span class="p">[</span><span class="s2">"model_contribution"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"none"</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">),</span>
+                <span class="s2">"n_revised_by_model"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"revised_by_model"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)}</span>
+
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">generate_workflow_plan</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">context</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">PipelineContext</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Generate a workflow plan and record who wrote each step.</span>
+
+<span class="sd">        The plan carries ``_provenance`` (see :meth:`step_provenance`).</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_model_written</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_model_revised</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_model_values</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="n">plan</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plan_workflow</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="n">context</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">plan</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">plan</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"steps"</span><span class="p">),</span> <span class="nb">list</span><span class="p">):</span>
+            <span class="n">plan</span><span class="p">[</span><span class="s2">"_provenance"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">step_provenance</span><span class="p">(</span><span class="n">plan</span><span class="p">[</span><span class="s2">"steps"</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">plan</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_plan_workflow</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">context</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">PipelineContext</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Generate a workflow plan from a prompt.</span>
@@ -8622,6 +8772,8 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
 
                     <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_call_openai</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span>
                     <span class="n">workflow_plan</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_clean_llm_response</span><span class="p">(</span><span class="n">response</span><span class="p">))</span>
+                    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">workflow_plan</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_note_model_steps</span><span class="p">(</span><span class="n">workflow_plan</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"steps"</span><span class="p">))</span>
                     <span class="k">return</span> <span class="n">workflow_plan</span>
 
                 <span class="c1"># Last resort: no GEO accession in the prompt and no</span>
@@ -8976,6 +9128,8 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
                 <span class="c1"># AttributeError and discards the entire plan. Salvaging</span>
                 <span class="c1"># the dict subset preserves 19/20 valid steps instead.</span>
                 <span class="n">normalize_plan_steps</span><span class="p">(</span><span class="n">workflow_plan</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_model_written</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_note_model_steps</span><span class="p">(</span><span class="n">workflow_plan</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"steps"</span><span class="p">))</span>
 
                 <span class="c1"># ── DAG-blind ablation: inject empty dependency lists</span>
                 <span class="c1"># so downstream code (DAG construction, benchmark</span>
@@ -10009,6 +10163,7 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
             <span class="s2">"Inferred-download workflow: </span><span class="si">%d</span><span class="s2"> steps from source '</span><span class="si">%s</span><span class="s2">'"</span><span class="p">,</span>
             <span class="nb">len</span><span class="p">(</span><span class="n">valid_steps</span><span class="p">),</span> <span class="n">obj</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data_source"</span><span class="p">,</span> <span class="s2">"?"</span><span class="p">),</span>
         <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_note_model_steps</span><span class="p">(</span><span class="n">valid_steps</span><span class="p">)</span>
         <span class="k">return</span> <span class="p">{</span>
             <span class="s2">"workflow_type"</span><span class="p">:</span> <span class="n">obj</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"workflow_type"</span><span class="p">,</span> <span class="s2">"inferred_download"</span><span class="p">),</span>
             <span class="s2">"steps"</span><span class="p">:</span> <span class="n">valid_steps</span><span class="p">,</span>
@@ -10091,7 +10246,10 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
 <span class="sd">        from the prompt (``between A and B``), the output is a two-column</span>
 <span class="sd">        DESeq2-ready TSV; otherwise a template is written for manual fill-in.</span>
 <span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_labels_from_model</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="n">labels</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_extract_condition_labels</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">labels</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_labels_from_model</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"_model_values"</span><span class="p">,</span> <span class="nb">set</span><span class="p">())</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"build_sample_sheet"</span><span class="p">)</span>
         <span class="n">labels_arg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"--labels '</span><span class="si">{</span><span class="s1">','</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span><span class="si">}</span><span class="s2">' "</span> <span class="k">if</span> <span class="n">labels</span> <span class="k">else</span> <span class="s2">""</span>
         <span class="n">soft_url</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_geo_soft_url</span><span class="p">(</span><span class="n">geo_accession</span><span class="p">)</span>
         <span class="k">return</span> <span class="p">{</span>
@@ -10217,6 +10375,7 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
             <span class="s2">"LLM extracted condition labels: </span><span class="si">%r</span><span class="s2"> vs </span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span>
         <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_labels_from_model</span> <span class="o">=</span> <span class="kc">True</span>
         <span class="k">return</span> <span class="p">[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_geo_download_page_url</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">geo_accession</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -11146,6 +11305,7 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
             <span class="n">s</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
             <span class="n">s</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"profile_name"</span><span class="p">,</span> <span class="s2">"default"</span><span class="p">)</span>
             <span class="n">valid</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_note_model_steps</span><span class="p">(</span><span class="n">valid</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">valid</span>
 
     <span class="nd">@staticmethod</span>
@@ -12112,49 +12272,49 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>flowagent/core/llm.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">4668</span>
-<span class="normal">4669</span>
-<span class="normal">4670</span>
-<span class="normal">4671</span>
-<span class="normal">4672</span>
-<span class="normal">4673</span>
-<span class="normal">4674</span>
-<span class="normal">4675</span>
-<span class="normal">4676</span>
-<span class="normal">4677</span>
-<span class="normal">4678</span>
-<span class="normal">4679</span>
-<span class="normal">4680</span>
-<span class="normal">4681</span>
-<span class="normal">4682</span>
-<span class="normal">4683</span>
-<span class="normal">4684</span>
-<span class="normal">4685</span>
-<span class="normal">4686</span>
-<span class="normal">4687</span>
-<span class="normal">4688</span>
-<span class="normal">4689</span>
-<span class="normal">4690</span>
-<span class="normal">4691</span>
-<span class="normal">4692</span>
-<span class="normal">4693</span>
-<span class="normal">4694</span>
-<span class="normal">4695</span>
-<span class="normal">4696</span>
-<span class="normal">4697</span>
-<span class="normal">4698</span>
-<span class="normal">4699</span>
-<span class="normal">4700</span>
-<span class="normal">4701</span>
-<span class="normal">4702</span>
-<span class="normal">4703</span>
-<span class="normal">4704</span>
-<span class="normal">4705</span>
-<span class="normal">4706</span>
-<span class="normal">4707</span>
-<span class="normal">4708</span>
-<span class="normal">4709</span>
-<span class="normal">4710</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">analyze_analyze_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">4748</span>
+<span class="normal">4749</span>
+<span class="normal">4750</span>
+<span class="normal">4751</span>
+<span class="normal">4752</span>
+<span class="normal">4753</span>
+<span class="normal">4754</span>
+<span class="normal">4755</span>
+<span class="normal">4756</span>
+<span class="normal">4757</span>
+<span class="normal">4758</span>
+<span class="normal">4759</span>
+<span class="normal">4760</span>
+<span class="normal">4761</span>
+<span class="normal">4762</span>
+<span class="normal">4763</span>
+<span class="normal">4764</span>
+<span class="normal">4765</span>
+<span class="normal">4766</span>
+<span class="normal">4767</span>
+<span class="normal">4768</span>
+<span class="normal">4769</span>
+<span class="normal">4770</span>
+<span class="normal">4771</span>
+<span class="normal">4772</span>
+<span class="normal">4773</span>
+<span class="normal">4774</span>
+<span class="normal">4775</span>
+<span class="normal">4776</span>
+<span class="normal">4777</span>
+<span class="normal">4778</span>
+<span class="normal">4779</span>
+<span class="normal">4780</span>
+<span class="normal">4781</span>
+<span class="normal">4782</span>
+<span class="normal">4783</span>
+<span class="normal">4784</span>
+<span class="normal">4785</span>
+<span class="normal">4786</span>
+<span class="normal">4787</span>
+<span class="normal">4788</span>
+<span class="normal">4789</span>
+<span class="normal">4790</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">analyze_analyze_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Analyze the prompt to extract options for analyzing a workflow."""</span>
     <span class="n">analysis_prompt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"""</span>
 <span class="s2">    Analyze the following prompt to extract options for analyzing a workflow.</span>
@@ -12223,81 +12383,7 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>flowagent/core/llm.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">2213</span>
-<span class="normal">2214</span>
-<span class="normal">2215</span>
-<span class="normal">2216</span>
-<span class="normal">2217</span>
-<span class="normal">2218</span>
-<span class="normal">2219</span>
-<span class="normal">2220</span>
-<span class="normal">2221</span>
-<span class="normal">2222</span>
-<span class="normal">2223</span>
-<span class="normal">2224</span>
-<span class="normal">2225</span>
-<span class="normal">2226</span>
-<span class="normal">2227</span>
-<span class="normal">2228</span>
-<span class="normal">2229</span>
-<span class="normal">2230</span>
-<span class="normal">2231</span>
-<span class="normal">2232</span>
-<span class="normal">2233</span>
-<span class="normal">2234</span>
-<span class="normal">2235</span>
-<span class="normal">2236</span>
-<span class="normal">2237</span>
-<span class="normal">2238</span>
-<span class="normal">2239</span>
-<span class="normal">2240</span>
-<span class="normal">2241</span>
-<span class="normal">2242</span>
-<span class="normal">2243</span>
-<span class="normal">2244</span>
-<span class="normal">2245</span>
-<span class="normal">2246</span>
-<span class="normal">2247</span>
-<span class="normal">2248</span>
-<span class="normal">2249</span>
-<span class="normal">2250</span>
-<span class="normal">2251</span>
-<span class="normal">2252</span>
-<span class="normal">2253</span>
-<span class="normal">2254</span>
-<span class="normal">2255</span>
-<span class="normal">2256</span>
-<span class="normal">2257</span>
-<span class="normal">2258</span>
-<span class="normal">2259</span>
-<span class="normal">2260</span>
-<span class="normal">2261</span>
-<span class="normal">2262</span>
-<span class="normal">2263</span>
-<span class="normal">2264</span>
-<span class="normal">2265</span>
-<span class="normal">2266</span>
-<span class="normal">2267</span>
-<span class="normal">2268</span>
-<span class="normal">2269</span>
-<span class="normal">2270</span>
-<span class="normal">2271</span>
-<span class="normal">2272</span>
-<span class="normal">2273</span>
-<span class="normal">2274</span>
-<span class="normal">2275</span>
-<span class="normal">2276</span>
-<span class="normal">2277</span>
-<span class="normal">2278</span>
-<span class="normal">2279</span>
-<span class="normal">2280</span>
-<span class="normal">2281</span>
-<span class="normal">2282</span>
-<span class="normal">2283</span>
-<span class="normal">2284</span>
-<span class="normal">2285</span>
-<span class="normal">2286</span>
-<span class="normal">2287</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">2287</span>
 <span class="normal">2288</span>
 <span class="normal">2289</span>
 <span class="normal">2290</span>
@@ -12355,7 +12441,81 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
 <span class="normal">2342</span>
 <span class="normal">2343</span>
 <span class="normal">2344</span>
-<span class="normal">2345</span></pre></div></td><td class="code"><div><pre><span></span><code>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">analyze_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="normal">2345</span>
+<span class="normal">2346</span>
+<span class="normal">2347</span>
+<span class="normal">2348</span>
+<span class="normal">2349</span>
+<span class="normal">2350</span>
+<span class="normal">2351</span>
+<span class="normal">2352</span>
+<span class="normal">2353</span>
+<span class="normal">2354</span>
+<span class="normal">2355</span>
+<span class="normal">2356</span>
+<span class="normal">2357</span>
+<span class="normal">2358</span>
+<span class="normal">2359</span>
+<span class="normal">2360</span>
+<span class="normal">2361</span>
+<span class="normal">2362</span>
+<span class="normal">2363</span>
+<span class="normal">2364</span>
+<span class="normal">2365</span>
+<span class="normal">2366</span>
+<span class="normal">2367</span>
+<span class="normal">2368</span>
+<span class="normal">2369</span>
+<span class="normal">2370</span>
+<span class="normal">2371</span>
+<span class="normal">2372</span>
+<span class="normal">2373</span>
+<span class="normal">2374</span>
+<span class="normal">2375</span>
+<span class="normal">2376</span>
+<span class="normal">2377</span>
+<span class="normal">2378</span>
+<span class="normal">2379</span>
+<span class="normal">2380</span>
+<span class="normal">2381</span>
+<span class="normal">2382</span>
+<span class="normal">2383</span>
+<span class="normal">2384</span>
+<span class="normal">2385</span>
+<span class="normal">2386</span>
+<span class="normal">2387</span>
+<span class="normal">2388</span>
+<span class="normal">2389</span>
+<span class="normal">2390</span>
+<span class="normal">2391</span>
+<span class="normal">2392</span>
+<span class="normal">2393</span>
+<span class="normal">2394</span>
+<span class="normal">2395</span>
+<span class="normal">2396</span>
+<span class="normal">2397</span>
+<span class="normal">2398</span>
+<span class="normal">2399</span>
+<span class="normal">2400</span>
+<span class="normal">2401</span>
+<span class="normal">2402</span>
+<span class="normal">2403</span>
+<span class="normal">2404</span>
+<span class="normal">2405</span>
+<span class="normal">2406</span>
+<span class="normal">2407</span>
+<span class="normal">2408</span>
+<span class="normal">2409</span>
+<span class="normal">2410</span>
+<span class="normal">2411</span>
+<span class="normal">2412</span>
+<span class="normal">2413</span>
+<span class="normal">2414</span>
+<span class="normal">2415</span>
+<span class="normal">2416</span>
+<span class="normal">2417</span>
+<span class="normal">2418</span>
+<span class="normal">2419</span></pre></div></td><td class="code"><div><pre><span></span><code>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">analyze_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Analyze the prompt to determine the action and extract options."""</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="c1"># Extract file patterns and relationships using LLM</span>
@@ -12514,58 +12674,58 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>flowagent/core/llm.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">4615</span>
-<span class="normal">4616</span>
-<span class="normal">4617</span>
-<span class="normal">4618</span>
-<span class="normal">4619</span>
-<span class="normal">4620</span>
-<span class="normal">4621</span>
-<span class="normal">4622</span>
-<span class="normal">4623</span>
-<span class="normal">4624</span>
-<span class="normal">4625</span>
-<span class="normal">4626</span>
-<span class="normal">4627</span>
-<span class="normal">4628</span>
-<span class="normal">4629</span>
-<span class="normal">4630</span>
-<span class="normal">4631</span>
-<span class="normal">4632</span>
-<span class="normal">4633</span>
-<span class="normal">4634</span>
-<span class="normal">4635</span>
-<span class="normal">4636</span>
-<span class="normal">4637</span>
-<span class="normal">4638</span>
-<span class="normal">4639</span>
-<span class="normal">4640</span>
-<span class="normal">4641</span>
-<span class="normal">4642</span>
-<span class="normal">4643</span>
-<span class="normal">4644</span>
-<span class="normal">4645</span>
-<span class="normal">4646</span>
-<span class="normal">4647</span>
-<span class="normal">4648</span>
-<span class="normal">4649</span>
-<span class="normal">4650</span>
-<span class="normal">4651</span>
-<span class="normal">4652</span>
-<span class="normal">4653</span>
-<span class="normal">4654</span>
-<span class="normal">4655</span>
-<span class="normal">4656</span>
-<span class="normal">4657</span>
-<span class="normal">4658</span>
-<span class="normal">4659</span>
-<span class="normal">4660</span>
-<span class="normal">4661</span>
-<span class="normal">4662</span>
-<span class="normal">4663</span>
-<span class="normal">4664</span>
-<span class="normal">4665</span>
-<span class="normal">4666</span></pre></div></td><td class="code"><div><pre><span></span><code>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">analyze_run_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">4695</span>
+<span class="normal">4696</span>
+<span class="normal">4697</span>
+<span class="normal">4698</span>
+<span class="normal">4699</span>
+<span class="normal">4700</span>
+<span class="normal">4701</span>
+<span class="normal">4702</span>
+<span class="normal">4703</span>
+<span class="normal">4704</span>
+<span class="normal">4705</span>
+<span class="normal">4706</span>
+<span class="normal">4707</span>
+<span class="normal">4708</span>
+<span class="normal">4709</span>
+<span class="normal">4710</span>
+<span class="normal">4711</span>
+<span class="normal">4712</span>
+<span class="normal">4713</span>
+<span class="normal">4714</span>
+<span class="normal">4715</span>
+<span class="normal">4716</span>
+<span class="normal">4717</span>
+<span class="normal">4718</span>
+<span class="normal">4719</span>
+<span class="normal">4720</span>
+<span class="normal">4721</span>
+<span class="normal">4722</span>
+<span class="normal">4723</span>
+<span class="normal">4724</span>
+<span class="normal">4725</span>
+<span class="normal">4726</span>
+<span class="normal">4727</span>
+<span class="normal">4728</span>
+<span class="normal">4729</span>
+<span class="normal">4730</span>
+<span class="normal">4731</span>
+<span class="normal">4732</span>
+<span class="normal">4733</span>
+<span class="normal">4734</span>
+<span class="normal">4735</span>
+<span class="normal">4736</span>
+<span class="normal">4737</span>
+<span class="normal">4738</span>
+<span class="normal">4739</span>
+<span class="normal">4740</span>
+<span class="normal">4741</span>
+<span class="normal">4742</span>
+<span class="normal">4743</span>
+<span class="normal">4744</span>
+<span class="normal">4745</span>
+<span class="normal">4746</span></pre></div></td><td class="code"><div><pre><span></span><code>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">analyze_run_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Analyze the prompt to extract options for running a workflow."""</span>
         <span class="n">analysis_prompt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"""</span>
 <span class="s2">        Analyze the following prompt to extract options for running a workflow.</span>
@@ -12643,38 +12803,38 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>flowagent/core/llm.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">2064</span>
-<span class="normal">2065</span>
-<span class="normal">2066</span>
-<span class="normal">2067</span>
-<span class="normal">2068</span>
-<span class="normal">2069</span>
-<span class="normal">2070</span>
-<span class="normal">2071</span>
-<span class="normal">2072</span>
-<span class="normal">2073</span>
-<span class="normal">2074</span>
-<span class="normal">2075</span>
-<span class="normal">2076</span>
-<span class="normal">2077</span>
-<span class="normal">2078</span>
-<span class="normal">2079</span>
-<span class="normal">2080</span>
-<span class="normal">2081</span>
-<span class="normal">2082</span>
-<span class="normal">2083</span>
-<span class="normal">2084</span>
-<span class="normal">2085</span>
-<span class="normal">2086</span>
-<span class="normal">2087</span>
-<span class="normal">2088</span>
-<span class="normal">2089</span>
-<span class="normal">2090</span>
-<span class="normal">2091</span>
-<span class="normal">2092</span>
-<span class="normal">2093</span>
-<span class="normal">2094</span>
-<span class="normal">2095</span></pre></div></td><td class="code"><div><pre><span></span><code>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">generate_analysis</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">outputs</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">2138</span>
+<span class="normal">2139</span>
+<span class="normal">2140</span>
+<span class="normal">2141</span>
+<span class="normal">2142</span>
+<span class="normal">2143</span>
+<span class="normal">2144</span>
+<span class="normal">2145</span>
+<span class="normal">2146</span>
+<span class="normal">2147</span>
+<span class="normal">2148</span>
+<span class="normal">2149</span>
+<span class="normal">2150</span>
+<span class="normal">2151</span>
+<span class="normal">2152</span>
+<span class="normal">2153</span>
+<span class="normal">2154</span>
+<span class="normal">2155</span>
+<span class="normal">2156</span>
+<span class="normal">2157</span>
+<span class="normal">2158</span>
+<span class="normal">2159</span>
+<span class="normal">2160</span>
+<span class="normal">2161</span>
+<span class="normal">2162</span>
+<span class="normal">2163</span>
+<span class="normal">2164</span>
+<span class="normal">2165</span>
+<span class="normal">2166</span>
+<span class="normal">2167</span>
+<span class="normal">2168</span>
+<span class="normal">2169</span></pre></div></td><td class="code"><div><pre><span></span><code>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">generate_analysis</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">outputs</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Generate analysis of workflow outputs."""</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="c1"># Prepare the prompt for analysis</span>
@@ -12732,30 +12892,30 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>flowagent/core/llm.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">2039</span>
-<span class="normal">2040</span>
-<span class="normal">2041</span>
-<span class="normal">2042</span>
-<span class="normal">2043</span>
-<span class="normal">2044</span>
-<span class="normal">2045</span>
-<span class="normal">2046</span>
-<span class="normal">2047</span>
-<span class="normal">2048</span>
-<span class="normal">2049</span>
-<span class="normal">2050</span>
-<span class="normal">2051</span>
-<span class="normal">2052</span>
-<span class="normal">2053</span>
-<span class="normal">2054</span>
-<span class="normal">2055</span>
-<span class="normal">2056</span>
-<span class="normal">2057</span>
-<span class="normal">2058</span>
-<span class="normal">2059</span>
-<span class="normal">2060</span>
-<span class="normal">2061</span>
-<span class="normal">2062</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">generate_command</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">step</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">2113</span>
+<span class="normal">2114</span>
+<span class="normal">2115</span>
+<span class="normal">2116</span>
+<span class="normal">2117</span>
+<span class="normal">2118</span>
+<span class="normal">2119</span>
+<span class="normal">2120</span>
+<span class="normal">2121</span>
+<span class="normal">2122</span>
+<span class="normal">2123</span>
+<span class="normal">2124</span>
+<span class="normal">2125</span>
+<span class="normal">2126</span>
+<span class="normal">2127</span>
+<span class="normal">2128</span>
+<span class="normal">2129</span>
+<span class="normal">2130</span>
+<span class="normal">2131</span>
+<span class="normal">2132</span>
+<span class="normal">2133</span>
+<span class="normal">2134</span>
+<span class="normal">2135</span>
+<span class="normal">2136</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">generate_command</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">step</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Generate a command for a workflow step."""</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="c1"># If command is already provided, use it</span>
@@ -12800,72 +12960,13 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Generate a workflow plan from a prompt.</p>
-<h6 id="flowagent.core.llm.LLMInterface.generate_workflow_plan--parameters">Parameters<a class="headerlink" href="#flowagent.core.llm.LLMInterface.generate_workflow_plan--parameters" title="Permanent link">&para;</a></h6>
-<p>context : PipelineContext, optional
-    Pre-gathered planning context (organism, references, input files).
-    When supplied the method skips its own file-scanning and injects
-    reference information (including download steps) into the plan.</p>
+        <p>Generate a workflow plan and record who wrote each step.</p>
+<p>The plan carries <code>_provenance</code> (see :meth:<code>step_provenance</code>).</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>flowagent/core/llm.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1393</span>
-<span class="normal">1394</span>
-<span class="normal">1395</span>
-<span class="normal">1396</span>
-<span class="normal">1397</span>
-<span class="normal">1398</span>
-<span class="normal">1399</span>
-<span class="normal">1400</span>
-<span class="normal">1401</span>
-<span class="normal">1402</span>
-<span class="normal">1403</span>
-<span class="normal">1404</span>
-<span class="normal">1405</span>
-<span class="normal">1406</span>
-<span class="normal">1407</span>
-<span class="normal">1408</span>
-<span class="normal">1409</span>
-<span class="normal">1410</span>
-<span class="normal">1411</span>
-<span class="normal">1412</span>
-<span class="normal">1413</span>
-<span class="normal">1414</span>
-<span class="normal">1415</span>
-<span class="normal">1416</span>
-<span class="normal">1417</span>
-<span class="normal">1418</span>
-<span class="normal">1419</span>
-<span class="normal">1420</span>
-<span class="normal">1421</span>
-<span class="normal">1422</span>
-<span class="normal">1423</span>
-<span class="normal">1424</span>
-<span class="normal">1425</span>
-<span class="normal">1426</span>
-<span class="normal">1427</span>
-<span class="normal">1428</span>
-<span class="normal">1429</span>
-<span class="normal">1430</span>
-<span class="normal">1431</span>
-<span class="normal">1432</span>
-<span class="normal">1433</span>
-<span class="normal">1434</span>
-<span class="normal">1435</span>
-<span class="normal">1436</span>
-<span class="normal">1437</span>
-<span class="normal">1438</span>
-<span class="normal">1439</span>
-<span class="normal">1440</span>
-<span class="normal">1441</span>
-<span class="normal">1442</span>
-<span class="normal">1443</span>
-<span class="normal">1444</span>
-<span class="normal">1445</span>
-<span class="normal">1446</span>
-<span class="normal">1447</span>
-<span class="normal">1448</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1448</span>
 <span class="normal">1449</span>
 <span class="normal">1450</span>
 <span class="normal">1451</span>
@@ -12878,1227 +12979,20 @@ OpenAI, Anthropic, Google Gemini, and Ollama all work identically.</p>
 <span class="normal">1458</span>
 <span class="normal">1459</span>
 <span class="normal">1460</span>
-<span class="normal">1461</span>
-<span class="normal">1462</span>
-<span class="normal">1463</span>
-<span class="normal">1464</span>
-<span class="normal">1465</span>
-<span class="normal">1466</span>
-<span class="normal">1467</span>
-<span class="normal">1468</span>
-<span class="normal">1469</span>
-<span class="normal">1470</span>
-<span class="normal">1471</span>
-<span class="normal">1472</span>
-<span class="normal">1473</span>
-<span class="normal">1474</span>
-<span class="normal">1475</span>
-<span class="normal">1476</span>
-<span class="normal">1477</span>
-<span class="normal">1478</span>
-<span class="normal">1479</span>
-<span class="normal">1480</span>
-<span class="normal">1481</span>
-<span class="normal">1482</span>
-<span class="normal">1483</span>
-<span class="normal">1484</span>
-<span class="normal">1485</span>
-<span class="normal">1486</span>
-<span class="normal">1487</span>
-<span class="normal">1488</span>
-<span class="normal">1489</span>
-<span class="normal">1490</span>
-<span class="normal">1491</span>
-<span class="normal">1492</span>
-<span class="normal">1493</span>
-<span class="normal">1494</span>
-<span class="normal">1495</span>
-<span class="normal">1496</span>
-<span class="normal">1497</span>
-<span class="normal">1498</span>
-<span class="normal">1499</span>
-<span class="normal">1500</span>
-<span class="normal">1501</span>
-<span class="normal">1502</span>
-<span class="normal">1503</span>
-<span class="normal">1504</span>
-<span class="normal">1505</span>
-<span class="normal">1506</span>
-<span class="normal">1507</span>
-<span class="normal">1508</span>
-<span class="normal">1509</span>
-<span class="normal">1510</span>
-<span class="normal">1511</span>
-<span class="normal">1512</span>
-<span class="normal">1513</span>
-<span class="normal">1514</span>
-<span class="normal">1515</span>
-<span class="normal">1516</span>
-<span class="normal">1517</span>
-<span class="normal">1518</span>
-<span class="normal">1519</span>
-<span class="normal">1520</span>
-<span class="normal">1521</span>
-<span class="normal">1522</span>
-<span class="normal">1523</span>
-<span class="normal">1524</span>
-<span class="normal">1525</span>
-<span class="normal">1526</span>
-<span class="normal">1527</span>
-<span class="normal">1528</span>
-<span class="normal">1529</span>
-<span class="normal">1530</span>
-<span class="normal">1531</span>
-<span class="normal">1532</span>
-<span class="normal">1533</span>
-<span class="normal">1534</span>
-<span class="normal">1535</span>
-<span class="normal">1536</span>
-<span class="normal">1537</span>
-<span class="normal">1538</span>
-<span class="normal">1539</span>
-<span class="normal">1540</span>
-<span class="normal">1541</span>
-<span class="normal">1542</span>
-<span class="normal">1543</span>
-<span class="normal">1544</span>
-<span class="normal">1545</span>
-<span class="normal">1546</span>
-<span class="normal">1547</span>
-<span class="normal">1548</span>
-<span class="normal">1549</span>
-<span class="normal">1550</span>
-<span class="normal">1551</span>
-<span class="normal">1552</span>
-<span class="normal">1553</span>
-<span class="normal">1554</span>
-<span class="normal">1555</span>
-<span class="normal">1556</span>
-<span class="normal">1557</span>
-<span class="normal">1558</span>
-<span class="normal">1559</span>
-<span class="normal">1560</span>
-<span class="normal">1561</span>
-<span class="normal">1562</span>
-<span class="normal">1563</span>
-<span class="normal">1564</span>
-<span class="normal">1565</span>
-<span class="normal">1566</span>
-<span class="normal">1567</span>
-<span class="normal">1568</span>
-<span class="normal">1569</span>
-<span class="normal">1570</span>
-<span class="normal">1571</span>
-<span class="normal">1572</span>
-<span class="normal">1573</span>
-<span class="normal">1574</span>
-<span class="normal">1575</span>
-<span class="normal">1576</span>
-<span class="normal">1577</span>
-<span class="normal">1578</span>
-<span class="normal">1579</span>
-<span class="normal">1580</span>
-<span class="normal">1581</span>
-<span class="normal">1582</span>
-<span class="normal">1583</span>
-<span class="normal">1584</span>
-<span class="normal">1585</span>
-<span class="normal">1586</span>
-<span class="normal">1587</span>
-<span class="normal">1588</span>
-<span class="normal">1589</span>
-<span class="normal">1590</span>
-<span class="normal">1591</span>
-<span class="normal">1592</span>
-<span class="normal">1593</span>
-<span class="normal">1594</span>
-<span class="normal">1595</span>
-<span class="normal">1596</span>
-<span class="normal">1597</span>
-<span class="normal">1598</span>
-<span class="normal">1599</span>
-<span class="normal">1600</span>
-<span class="normal">1601</span>
-<span class="normal">1602</span>
-<span class="normal">1603</span>
-<span class="normal">1604</span>
-<span class="normal">1605</span>
-<span class="normal">1606</span>
-<span class="normal">1607</span>
-<span class="normal">1608</span>
-<span class="normal">1609</span>
-<span class="normal">1610</span>
-<span class="normal">1611</span>
-<span class="normal">1612</span>
-<span class="normal">1613</span>
-<span class="normal">1614</span>
-<span class="normal">1615</span>
-<span class="normal">1616</span>
-<span class="normal">1617</span>
-<span class="normal">1618</span>
-<span class="normal">1619</span>
-<span class="normal">1620</span>
-<span class="normal">1621</span>
-<span class="normal">1622</span>
-<span class="normal">1623</span>
-<span class="normal">1624</span>
-<span class="normal">1625</span>
-<span class="normal">1626</span>
-<span class="normal">1627</span>
-<span class="normal">1628</span>
-<span class="normal">1629</span>
-<span class="normal">1630</span>
-<span class="normal">1631</span>
-<span class="normal">1632</span>
-<span class="normal">1633</span>
-<span class="normal">1634</span>
-<span class="normal">1635</span>
-<span class="normal">1636</span>
-<span class="normal">1637</span>
-<span class="normal">1638</span>
-<span class="normal">1639</span>
-<span class="normal">1640</span>
-<span class="normal">1641</span>
-<span class="normal">1642</span>
-<span class="normal">1643</span>
-<span class="normal">1644</span>
-<span class="normal">1645</span>
-<span class="normal">1646</span>
-<span class="normal">1647</span>
-<span class="normal">1648</span>
-<span class="normal">1649</span>
-<span class="normal">1650</span>
-<span class="normal">1651</span>
-<span class="normal">1652</span>
-<span class="normal">1653</span>
-<span class="normal">1654</span>
-<span class="normal">1655</span>
-<span class="normal">1656</span>
-<span class="normal">1657</span>
-<span class="normal">1658</span>
-<span class="normal">1659</span>
-<span class="normal">1660</span>
-<span class="normal">1661</span>
-<span class="normal">1662</span>
-<span class="normal">1663</span>
-<span class="normal">1664</span>
-<span class="normal">1665</span>
-<span class="normal">1666</span>
-<span class="normal">1667</span>
-<span class="normal">1668</span>
-<span class="normal">1669</span>
-<span class="normal">1670</span>
-<span class="normal">1671</span>
-<span class="normal">1672</span>
-<span class="normal">1673</span>
-<span class="normal">1674</span>
-<span class="normal">1675</span>
-<span class="normal">1676</span>
-<span class="normal">1677</span>
-<span class="normal">1678</span>
-<span class="normal">1679</span>
-<span class="normal">1680</span>
-<span class="normal">1681</span>
-<span class="normal">1682</span>
-<span class="normal">1683</span>
-<span class="normal">1684</span>
-<span class="normal">1685</span>
-<span class="normal">1686</span>
-<span class="normal">1687</span>
-<span class="normal">1688</span>
-<span class="normal">1689</span>
-<span class="normal">1690</span>
-<span class="normal">1691</span>
-<span class="normal">1692</span>
-<span class="normal">1693</span>
-<span class="normal">1694</span>
-<span class="normal">1695</span>
-<span class="normal">1696</span>
-<span class="normal">1697</span>
-<span class="normal">1698</span>
-<span class="normal">1699</span>
-<span class="normal">1700</span>
-<span class="normal">1701</span>
-<span class="normal">1702</span>
-<span class="normal">1703</span>
-<span class="normal">1704</span>
-<span class="normal">1705</span>
-<span class="normal">1706</span>
-<span class="normal">1707</span>
-<span class="normal">1708</span>
-<span class="normal">1709</span>
-<span class="normal">1710</span>
-<span class="normal">1711</span>
-<span class="normal">1712</span>
-<span class="normal">1713</span>
-<span class="normal">1714</span>
-<span class="normal">1715</span>
-<span class="normal">1716</span>
-<span class="normal">1717</span>
-<span class="normal">1718</span>
-<span class="normal">1719</span>
-<span class="normal">1720</span>
-<span class="normal">1721</span>
-<span class="normal">1722</span>
-<span class="normal">1723</span>
-<span class="normal">1724</span>
-<span class="normal">1725</span>
-<span class="normal">1726</span>
-<span class="normal">1727</span>
-<span class="normal">1728</span>
-<span class="normal">1729</span>
-<span class="normal">1730</span>
-<span class="normal">1731</span>
-<span class="normal">1732</span>
-<span class="normal">1733</span>
-<span class="normal">1734</span>
-<span class="normal">1735</span>
-<span class="normal">1736</span>
-<span class="normal">1737</span>
-<span class="normal">1738</span>
-<span class="normal">1739</span>
-<span class="normal">1740</span>
-<span class="normal">1741</span>
-<span class="normal">1742</span>
-<span class="normal">1743</span>
-<span class="normal">1744</span>
-<span class="normal">1745</span>
-<span class="normal">1746</span>
-<span class="normal">1747</span>
-<span class="normal">1748</span>
-<span class="normal">1749</span>
-<span class="normal">1750</span>
-<span class="normal">1751</span>
-<span class="normal">1752</span>
-<span class="normal">1753</span>
-<span class="normal">1754</span>
-<span class="normal">1755</span>
-<span class="normal">1756</span>
-<span class="normal">1757</span>
-<span class="normal">1758</span>
-<span class="normal">1759</span>
-<span class="normal">1760</span>
-<span class="normal">1761</span>
-<span class="normal">1762</span>
-<span class="normal">1763</span>
-<span class="normal">1764</span>
-<span class="normal">1765</span>
-<span class="normal">1766</span>
-<span class="normal">1767</span>
-<span class="normal">1768</span>
-<span class="normal">1769</span>
-<span class="normal">1770</span>
-<span class="normal">1771</span>
-<span class="normal">1772</span>
-<span class="normal">1773</span>
-<span class="normal">1774</span>
-<span class="normal">1775</span>
-<span class="normal">1776</span>
-<span class="normal">1777</span>
-<span class="normal">1778</span>
-<span class="normal">1779</span>
-<span class="normal">1780</span>
-<span class="normal">1781</span>
-<span class="normal">1782</span>
-<span class="normal">1783</span>
-<span class="normal">1784</span>
-<span class="normal">1785</span>
-<span class="normal">1786</span>
-<span class="normal">1787</span>
-<span class="normal">1788</span>
-<span class="normal">1789</span>
-<span class="normal">1790</span>
-<span class="normal">1791</span>
-<span class="normal">1792</span>
-<span class="normal">1793</span>
-<span class="normal">1794</span>
-<span class="normal">1795</span>
-<span class="normal">1796</span>
-<span class="normal">1797</span>
-<span class="normal">1798</span>
-<span class="normal">1799</span>
-<span class="normal">1800</span>
-<span class="normal">1801</span>
-<span class="normal">1802</span>
-<span class="normal">1803</span>
-<span class="normal">1804</span>
-<span class="normal">1805</span>
-<span class="normal">1806</span>
-<span class="normal">1807</span>
-<span class="normal">1808</span>
-<span class="normal">1809</span>
-<span class="normal">1810</span>
-<span class="normal">1811</span>
-<span class="normal">1812</span>
-<span class="normal">1813</span>
-<span class="normal">1814</span>
-<span class="normal">1815</span>
-<span class="normal">1816</span>
-<span class="normal">1817</span>
-<span class="normal">1818</span>
-<span class="normal">1819</span>
-<span class="normal">1820</span>
-<span class="normal">1821</span>
-<span class="normal">1822</span>
-<span class="normal">1823</span>
-<span class="normal">1824</span>
-<span class="normal">1825</span>
-<span class="normal">1826</span>
-<span class="normal">1827</span>
-<span class="normal">1828</span>
-<span class="normal">1829</span>
-<span class="normal">1830</span>
-<span class="normal">1831</span>
-<span class="normal">1832</span>
-<span class="normal">1833</span>
-<span class="normal">1834</span>
-<span class="normal">1835</span>
-<span class="normal">1836</span>
-<span class="normal">1837</span>
-<span class="normal">1838</span>
-<span class="normal">1839</span>
-<span class="normal">1840</span>
-<span class="normal">1841</span>
-<span class="normal">1842</span>
-<span class="normal">1843</span>
-<span class="normal">1844</span>
-<span class="normal">1845</span>
-<span class="normal">1846</span>
-<span class="normal">1847</span>
-<span class="normal">1848</span>
-<span class="normal">1849</span>
-<span class="normal">1850</span>
-<span class="normal">1851</span>
-<span class="normal">1852</span>
-<span class="normal">1853</span>
-<span class="normal">1854</span>
-<span class="normal">1855</span>
-<span class="normal">1856</span>
-<span class="normal">1857</span>
-<span class="normal">1858</span>
-<span class="normal">1859</span>
-<span class="normal">1860</span>
-<span class="normal">1861</span>
-<span class="normal">1862</span>
-<span class="normal">1863</span>
-<span class="normal">1864</span>
-<span class="normal">1865</span>
-<span class="normal">1866</span>
-<span class="normal">1867</span>
-<span class="normal">1868</span>
-<span class="normal">1869</span>
-<span class="normal">1870</span>
-<span class="normal">1871</span>
-<span class="normal">1872</span>
-<span class="normal">1873</span>
-<span class="normal">1874</span>
-<span class="normal">1875</span>
-<span class="normal">1876</span>
-<span class="normal">1877</span>
-<span class="normal">1878</span>
-<span class="normal">1879</span>
-<span class="normal">1880</span>
-<span class="normal">1881</span>
-<span class="normal">1882</span>
-<span class="normal">1883</span>
-<span class="normal">1884</span>
-<span class="normal">1885</span>
-<span class="normal">1886</span>
-<span class="normal">1887</span>
-<span class="normal">1888</span>
-<span class="normal">1889</span>
-<span class="normal">1890</span>
-<span class="normal">1891</span>
-<span class="normal">1892</span>
-<span class="normal">1893</span>
-<span class="normal">1894</span>
-<span class="normal">1895</span>
-<span class="normal">1896</span>
-<span class="normal">1897</span>
-<span class="normal">1898</span>
-<span class="normal">1899</span>
-<span class="normal">1900</span>
-<span class="normal">1901</span>
-<span class="normal">1902</span>
-<span class="normal">1903</span>
-<span class="normal">1904</span>
-<span class="normal">1905</span>
-<span class="normal">1906</span>
-<span class="normal">1907</span>
-<span class="normal">1908</span>
-<span class="normal">1909</span>
-<span class="normal">1910</span>
-<span class="normal">1911</span>
-<span class="normal">1912</span>
-<span class="normal">1913</span>
-<span class="normal">1914</span>
-<span class="normal">1915</span>
-<span class="normal">1916</span>
-<span class="normal">1917</span>
-<span class="normal">1918</span>
-<span class="normal">1919</span>
-<span class="normal">1920</span>
-<span class="normal">1921</span>
-<span class="normal">1922</span>
-<span class="normal">1923</span>
-<span class="normal">1924</span>
-<span class="normal">1925</span>
-<span class="normal">1926</span>
-<span class="normal">1927</span>
-<span class="normal">1928</span>
-<span class="normal">1929</span>
-<span class="normal">1930</span>
-<span class="normal">1931</span>
-<span class="normal">1932</span>
-<span class="normal">1933</span>
-<span class="normal">1934</span>
-<span class="normal">1935</span>
-<span class="normal">1936</span>
-<span class="normal">1937</span>
-<span class="normal">1938</span>
-<span class="normal">1939</span>
-<span class="normal">1940</span>
-<span class="normal">1941</span>
-<span class="normal">1942</span>
-<span class="normal">1943</span>
-<span class="normal">1944</span>
-<span class="normal">1945</span>
-<span class="normal">1946</span>
-<span class="normal">1947</span>
-<span class="normal">1948</span>
-<span class="normal">1949</span>
-<span class="normal">1950</span>
-<span class="normal">1951</span>
-<span class="normal">1952</span>
-<span class="normal">1953</span>
-<span class="normal">1954</span>
-<span class="normal">1955</span>
-<span class="normal">1956</span>
-<span class="normal">1957</span>
-<span class="normal">1958</span>
-<span class="normal">1959</span>
-<span class="normal">1960</span>
-<span class="normal">1961</span>
-<span class="normal">1962</span>
-<span class="normal">1963</span>
-<span class="normal">1964</span>
-<span class="normal">1965</span>
-<span class="normal">1966</span>
-<span class="normal">1967</span>
-<span class="normal">1968</span>
-<span class="normal">1969</span>
-<span class="normal">1970</span>
-<span class="normal">1971</span>
-<span class="normal">1972</span>
-<span class="normal">1973</span>
-<span class="normal">1974</span>
-<span class="normal">1975</span>
-<span class="normal">1976</span>
-<span class="normal">1977</span>
-<span class="normal">1978</span>
-<span class="normal">1979</span>
-<span class="normal">1980</span>
-<span class="normal">1981</span>
-<span class="normal">1982</span>
-<span class="normal">1983</span>
-<span class="normal">1984</span>
-<span class="normal">1985</span>
-<span class="normal">1986</span>
-<span class="normal">1987</span>
-<span class="normal">1988</span>
-<span class="normal">1989</span>
-<span class="normal">1990</span>
-<span class="normal">1991</span>
-<span class="normal">1992</span>
-<span class="normal">1993</span>
-<span class="normal">1994</span>
-<span class="normal">1995</span>
-<span class="normal">1996</span>
-<span class="normal">1997</span>
-<span class="normal">1998</span>
-<span class="normal">1999</span>
-<span class="normal">2000</span>
-<span class="normal">2001</span>
-<span class="normal">2002</span>
-<span class="normal">2003</span>
-<span class="normal">2004</span>
-<span class="normal">2005</span>
-<span class="normal">2006</span>
-<span class="normal">2007</span>
-<span class="normal">2008</span>
-<span class="normal">2009</span>
-<span class="normal">2010</span>
-<span class="normal">2011</span>
-<span class="normal">2012</span>
-<span class="normal">2013</span>
-<span class="normal">2014</span>
-<span class="normal">2015</span>
-<span class="normal">2016</span>
-<span class="normal">2017</span>
-<span class="normal">2018</span>
-<span class="normal">2019</span>
-<span class="normal">2020</span>
-<span class="normal">2021</span>
-<span class="normal">2022</span>
-<span class="normal">2023</span>
-<span class="normal">2024</span>
-<span class="normal">2025</span>
-<span class="normal">2026</span>
-<span class="normal">2027</span>
-<span class="normal">2028</span>
-<span class="normal">2029</span>
-<span class="normal">2030</span>
-<span class="normal">2031</span>
-<span class="normal">2032</span>
-<span class="normal">2033</span>
-<span class="normal">2034</span>
-<span class="normal">2035</span>
-<span class="normal">2036</span>
-<span class="normal">2037</span></pre></div></td><td class="code"><div><pre><span></span><code>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">generate_workflow_plan</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">context</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">PipelineContext</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Generate a workflow plan from a prompt.</span>
+<span class="normal">1461</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">generate_workflow_plan</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">context</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">PipelineContext</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Generate a workflow plan and record who wrote each step.</span>
 
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        context : PipelineContext, optional</span>
-<span class="sd">            Pre-gathered planning context (organism, references, input files).</span>
-<span class="sd">            When supplied the method skips its own file-scanning and injects</span>
-<span class="sd">            reference information (including download steps) into the plan.</span>
-<span class="sd">        """</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="c1"># Check for invalid prompt type</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Prompt must be a string, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-            <span class="c1"># Extract file patterns and relationships using LLM</span>
-            <span class="n">file_info</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_extract_file_patterns</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
-
-            <span class="c1"># Check if this is a GEO download request</span>
-            <span class="n">geo_accession</span> <span class="o">=</span> <span class="n">file_info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"geo_accession"</span><span class="p">)</span>
-
-            <span class="c1"># If a PipelineContext was provided, prefer its input_files</span>
-            <span class="k">if</span> <span class="n">context</span> <span class="ow">and</span> <span class="n">context</span><span class="o">.</span><span class="n">input_files</span><span class="p">:</span>
-                <span class="n">matched_files</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">context</span><span class="o">.</span><span class="n">input_files</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="c1"># Find files matching the patterns</span>
-                <span class="n">matched_files</span> <span class="o">=</span> <span class="p">[]</span>
-                <span class="k">for</span> <span class="n">pattern</span> <span class="ow">in</span> <span class="n">file_info</span><span class="p">[</span><span class="s2">"patterns"</span><span class="p">]:</span>
-                    <span class="n">matched_files</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">glob</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">pattern</span><span class="p">))</span>
-
-                <span class="c1"># Fallback: if LLM patterns found nothing, scan cwd for</span>
-                <span class="c1"># bioinformatics files with common (and uncommon) extensions.</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="n">matched_files</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">geo_accession</span><span class="p">:</span>
-                    <span class="n">_fallback_globs</span> <span class="o">=</span> <span class="p">[</span>
-                        <span class="s2">"*.fastq.gz"</span><span class="p">,</span> <span class="s2">"*.fq.gz"</span><span class="p">,</span> <span class="s2">"*.fastq.bz2"</span><span class="p">,</span> <span class="s2">"*.fq.bz2"</span><span class="p">,</span>
-                        <span class="s2">"*.fastq.*.gz"</span><span class="p">,</span>   <span class="c1"># e.g. sample.fastq.1.gz</span>
-                        <span class="s2">"*.fq.*.gz"</span><span class="p">,</span>
-                        <span class="s2">"*.fastq"</span><span class="p">,</span> <span class="s2">"*.fq"</span><span class="p">,</span>
-                        <span class="s2">"*.bam"</span><span class="p">,</span> <span class="s2">"*.sam"</span><span class="p">,</span> <span class="s2">"*.cram"</span><span class="p">,</span>
-                        <span class="s2">"*.sra"</span><span class="p">,</span>
-                    <span class="p">]</span>
-                    <span class="k">for</span> <span class="n">pat</span> <span class="ow">in</span> <span class="n">_fallback_globs</span><span class="p">:</span>
-                        <span class="n">matched_files</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">glob</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">pat</span><span class="p">))</span>
-                    <span class="k">if</span> <span class="n">matched_files</span><span class="p">:</span>
-                        <span class="n">matched_files</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">matched_files</span><span class="p">))</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                            <span class="s2">"LLM patterns missed files; fallback scan found </span><span class="si">%d</span><span class="s2"> file(s): </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
-                            <span class="nb">len</span><span class="p">(</span><span class="n">matched_files</span><span class="p">),</span> <span class="n">matched_files</span><span class="p">[:</span><span class="mi">6</span><span class="p">],</span>
-                        <span class="p">)</span>
-
-            <span class="c1"># If no files found and we have a GEO accession, we'll create a download workflow</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">matched_files</span> <span class="ow">and</span> <span class="n">geo_accession</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No local files found. Creating GEO download workflow for </span><span class="si">{</span><span class="n">geo_accession</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-                <span class="n">workflow_plan</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_geo_download_workflow</span><span class="p">(</span><span class="n">geo_accession</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">file_info</span><span class="p">)</span>
-
-                <span class="c1"># Check if the user wants to analyze the data after downloading</span>
-                <span class="n">prompt_lower</span> <span class="o">=</span> <span class="n">prompt</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-                <span class="n">analysis_keywords</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"analyze"</span><span class="p">,</span> <span class="s2">"analysis"</span><span class="p">,</span> <span class="s2">"run"</span><span class="p">,</span> <span class="s2">"kallisto"</span><span class="p">,</span> <span class="s2">"hisat"</span><span class="p">,</span> <span class="s2">"star"</span><span class="p">,</span> <span class="s2">"salmon"</span><span class="p">,</span> <span class="s2">"quantify"</span><span class="p">]</span>
-
-                <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">keyword</span> <span class="ow">in</span> <span class="n">prompt_lower</span> <span class="k">for</span> <span class="n">keyword</span> <span class="ow">in</span> <span class="n">analysis_keywords</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"only download"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">prompt_lower</span> <span class="ow">and</span> <span class="s2">"just download"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">prompt_lower</span><span class="p">:</span>
-                    <span class="n">workflow_plan</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_analysis_steps_to_geo_workflow</span><span class="p">(</span><span class="n">workflow_plan</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">file_info</span><span class="p">)</span>
-
-                <span class="k">return</span> <span class="n">workflow_plan</span>
-
-            <span class="c1"># If no files found and no GEO accession, raise an error</span>
-            <span class="c1"># Special case for empty prompt in test environment</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">matched_files</span><span class="p">:</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="n">prompt</span> <span class="ow">or</span> <span class="n">prompt</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
-                    <span class="n">enhanced_prompt</span> <span class="o">=</span> <span class="s2">""</span>
-                    <span class="n">messages</span> <span class="o">=</span> <span class="p">[</span>
-                        <span class="p">{</span>
-                            <span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span>
-                            <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"You are a bioinformatics workflow expert. Return only valid JSON."</span><span class="p">,</span>
-                        <span class="p">},</span>
-                        <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">enhanced_prompt</span><span class="p">},</span>
-                    <span class="p">]</span>
-
-                    <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_call_openai</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span>
-                    <span class="n">workflow_plan</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_clean_llm_response</span><span class="p">(</span><span class="n">response</span><span class="p">))</span>
-                    <span class="k">return</span> <span class="n">workflow_plan</span>
-
-                <span class="c1"># Last resort: no GEO accession in the prompt and no</span>
-                <span class="c1"># local files match. Ask the LLM to infer where the</span>
-                <span class="c1"># data could be downloaded from based on the dataset</span>
-                <span class="c1"># name — covers 10X Genomics public datasets, ENCODE,</span>
-                <span class="c1"># GIAB / NIST, 1000 Genomes, TCGA/GDC, ArrayExpress,</span>
-                <span class="c1"># and other public repos the LLM knows from training</span>
-                <span class="c1"># data. If the LLM can't identify a source, raise a</span>
-                <span class="c1"># clean error so the user knows to stage manually.</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                    <span class="s2">"No local files + no GEO accession — asking LLM "</span>
-                    <span class="s2">"to infer the data source from the prompt."</span>
-                <span class="p">)</span>
-                <span class="n">workflow_plan</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_inferred_download_workflow</span><span class="p">(</span>
-                    <span class="n">prompt</span><span class="p">,</span> <span class="n">file_info</span><span class="p">,</span>
-                <span class="p">)</span>
-                <span class="k">if</span> <span class="n">workflow_plan</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="k">return</span> <span class="n">workflow_plan</span>
-                <span class="n">patterns_str</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">file_info</span><span class="p">[</span><span class="s2">"patterns"</span><span class="p">])</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"Could not infer a download source from the prompt "</span>
-                    <span class="sa">f</span><span class="s2">"and no local files match patterns: </span><span class="si">{</span><span class="n">patterns_str</span><span class="si">}</span><span class="s2">. "</span>
-                    <span class="sa">f</span><span class="s2">"Either stage the data manually under raw_data/ or "</span>
-                    <span class="sa">f</span><span class="s2">"include a recognised accession (GSE…, ENCSR…) in "</span>
-                    <span class="sa">f</span><span class="s2">"the prompt."</span>
-                <span class="p">)</span>
-
-            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Found input files: </span><span class="si">{</span><span class="n">matched_files</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-            <span class="c1"># Detect workflow type</span>
-            <span class="n">workflow_type</span><span class="p">,</span> <span class="n">workflow_config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_detect_workflow_type</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Detected workflow type: </span><span class="si">{</span><span class="n">workflow_type</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-            <span class="c1"># Create directory structure command</span>
-            <span class="n">dir_structure</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">workflow_config</span><span class="p">[</span><span class="s2">"dir_structure"</span><span class="p">])</span>
-            <span class="n">mkdir_command</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"mkdir -p </span><span class="si">{</span><span class="n">dir_structure</span><span class="si">}</span><span class="s2">"</span>
-
-            <span class="c1"># A keyword-matched template is mandatory only when the prompt</span>
-            <span class="c1"># names a compatible primary tool; see _template_is_binding.</span>
-            <span class="n">_template_binding</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_template_is_binding</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">workflow_type</span><span class="p">)</span>
-            <span class="kn">from</span><span class="w"> </span><span class="nn">.tool_hint_flags</span><span class="w"> </span><span class="kn">import</span> <span class="n">template_mode</span> <span class="k">as</span> <span class="n">_template_mode</span>
-            <span class="k">if</span> <span class="p">(</span><span class="ow">not</span> <span class="n">_template_binding</span> <span class="ow">and</span> <span class="n">workflow_type</span> <span class="o">!=</span> <span class="s2">"custom"</span>
-                    <span class="ow">and</span> <span class="n">_template_mode</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"open"</span><span class="p">):</span>
-                <span class="c1"># No tool was named: plan freely instead of showing a</span>
-                <span class="c1"># recipe the model would anchor on.</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                    <span class="s2">"Template '</span><span class="si">%s</span><span class="s2">' not shown (no tool named; template mode "</span>
-                    <span class="s2">"'open'); planning as a custom workflow"</span><span class="p">,</span> <span class="n">workflow_type</span><span class="p">)</span>
-                <span class="n">workflow_type</span><span class="p">,</span> <span class="n">workflow_config</span> <span class="o">=</span> <span class="s2">"custom"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_custom_workflow_config</span><span class="p">()</span>
-                <span class="n">dir_structure</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">workflow_config</span><span class="p">[</span><span class="s2">"dir_structure"</span><span class="p">])</span>
-                <span class="n">mkdir_command</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"mkdir -p </span><span class="si">{</span><span class="n">dir_structure</span><span class="si">}</span><span class="s2">"</span>
-
-            <span class="c1"># Prepare workflow-specific instructions</span>
-            <span class="k">if</span> <span class="n">workflow_type</span> <span class="o">==</span> <span class="s2">"custom"</span><span class="p">:</span>
-                <span class="n">tool_instructions</span> <span class="o">=</span> <span class="s2">"""</span>
-<span class="s2">You are designing a custom bioinformatics workflow. Please:</span>
-<span class="s2">1. Analyze the input files and requirements carefully</span>
-<span class="s2">2. Suggest appropriate tools and methods based on the specific needs</span>
-<span class="s2">3. Create a logical directory structure that matches the analysis flow</span>
-<span class="s2">4. Include necessary quality control and validation steps</span>
-<span class="s2">5. Follow best practices for the given analysis type</span>
-<span class="s2">6. Document any assumptions or requirements</span>
-
-<span class="s2">The base directory structure can be modified to better suit the analysis:</span>
-<span class="s2">- raw_data: Store input files</span>
-<span class="s2">- processed_data: Store intermediate processing results</span>
-<span class="s2">- qc: Quality control reports and metrics</span>
-<span class="s2">- analysis: Main analysis outputs</span>
-<span class="s2">- output: Final results and reports</span>
-<span class="s2">"""</span>
-            <span class="k">elif</span> <span class="ow">not</span> <span class="n">_template_binding</span><span class="p">:</span>
-                <span class="n">tool_instructions</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"""The request does not name specific tools. A default recipe for the '</span><span class="si">{</span><span class="n">workflow_type</span><span class="si">}</span><span class="s2">' assay family is shown below. First decide whether it fits the data type, sequencing technology, library type and analysis goal described in the task. If it fits, follow it. If it does not, choose the established tools that are appropriate for the task instead and set "workflow_type" to a short label for the workflow you chose. In both cases use the input file name (without extension) as the output name:</span>
-<span class="si">{</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">workflow_config</span><span class="p">[</span><span class="s1">'rules'</span><span class="p">],</span><span class="w"> </span><span class="n">indent</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span><span class="si">}</span>
-
-<span class="s2">Important:</span>
-<span class="s2">1. Use the input file name (without extension) as the sample name in output paths</span>
-<span class="s2">2. For paired-end data, use the common prefix of read1/read2 as the sample name</span>
-<span class="s2">3. Maintain consistent sample names across all analysis steps</span>
-<span class="s2">4. Ensure output directories match the input sample names"""</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">tool_instructions</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"""Use these specific tool commands, and ensure to use the input file name (without extension) as the output name:</span>
-<span class="si">{</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">workflow_config</span><span class="p">[</span><span class="s1">'rules'</span><span class="p">],</span><span class="w"> </span><span class="n">indent</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span><span class="si">}</span>
-
-<span class="s2">Important:</span>
-<span class="s2">1. Use the input file name (without extension) as the sample name in output paths</span>
-<span class="s2">2. For paired-end data, use the common prefix of read1/read2 as the sample name</span>
-<span class="s2">3. Maintain consistent sample names across all analysis steps</span>
-<span class="s2">4. Ensure output directories match the input sample names"""</span>
-
-            <span class="c1"># Add specific instructions for dependency specification.</span>
-            <span class="c1">#</span>
-            <span class="c1"># ABLATION: when ``LLM_DAG_AWARE`` is False the planner</span>
-            <span class="c1"># never tells the LLM about the dependency graph -- it only</span>
-            <span class="c1"># asks for a flat ordered list of steps. See</span>
-            <span class="c1"># benchmarks/bench_ablation.py for the planning-only A/B that</span>
-            <span class="c1"># uses this branch.</span>
-            <span class="c1">#</span>
-            <span class="c1"># Read settings freshly here so per-cell env-var mutations made</span>
-            <span class="c1"># by the benchmark harness (``runner.set_provider`` style) are</span>
-            <span class="c1"># picked up instead of the module-scoped snapshot taken at</span>
-            <span class="c1"># first import.</span>
-            <span class="n">_live_settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">()</span>
-            <span class="n">_dag_aware</span> <span class="o">=</span> <span class="n">_live_settings</span><span class="o">.</span><span class="n">LLM_DAG_AWARE</span>
-
-            <span class="c1"># Tool-name allowlist hint (todo T3 in the architecture review).</span>
-            <span class="c1"># Restrict the planner to tools that actually belong in this</span>
-            <span class="c1"># workflow type so the LLM can't drift into a forbidden tool</span>
-            <span class="c1"># family (the empirical chip_seq → kraken2 failure mode).</span>
-            <span class="c1">#</span>
-            <span class="c1"># The list is a binding allowlist only when the template is</span>
-            <span class="c1"># binding (the prompt named a compatible tool). Otherwise it is</span>
-            <span class="c1"># advisory: the per-workflow lists are short and cannot cover</span>
-            <span class="c1"># every assay, so presenting them as exhaustive steers the</span>
-            <span class="c1"># model away from the correct tool whenever the right one is</span>
-            <span class="c1"># not listed. ``FLOWAGENT_TOOL_HINT=strict`` restores the old</span>
-            <span class="c1"># always-allowlist behaviour.</span>
-            <span class="kn">from</span><span class="w"> </span><span class="nn">.tool_hint_flags</span><span class="w"> </span><span class="kn">import</span> <span class="n">tool_hint_mode</span>
-
-            <span class="n">_hint_mode</span> <span class="o">=</span> <span class="n">tool_hint_mode</span><span class="p">()</span>
-            <span class="k">if</span> <span class="n">_hint_mode</span> <span class="o">==</span> <span class="s2">"off"</span><span class="p">:</span>
-                <span class="n">_tool_hint_block</span> <span class="o">=</span> <span class="s2">""</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">_tool_hint_list</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tool_hint_for_workflow_type</span><span class="p">(</span><span class="n">workflow_type</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">_hint_mode</span> <span class="o">==</span> <span class="s2">"strict"</span> <span class="ow">or</span> <span class="n">_template_binding</span><span class="p">:</span>
-                    <span class="n">_tool_hint_block</span> <span class="o">=</span> <span class="p">(</span>
-                        <span class="s2">"Valid tool names for this workflow (pick from this list; do "</span>
-                        <span class="s2">"NOT invent tool names or substitute siblings):</span><span class="se">\n</span><span class="s2">"</span>
-                        <span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_tool_hint_list</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-                    <span class="p">)</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">_tool_hint_block</span> <span class="o">=</span> <span class="p">(</span>
-                        <span class="s2">"Commonly used tools (examples only; this list is NOT "</span>
-                        <span class="s2">"exhaustive):</span><span class="se">\n</span><span class="s2">"</span>
-                        <span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_tool_hint_list</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-                        <span class="s2">"Use whichever established, real tool is most appropriate "</span>
-                        <span class="s2">"for the task, whether or not it appears above. Do NOT "</span>
-                        <span class="s2">"invent tool names."</span>
-                    <span class="p">)</span>
-
-            <span class="c1"># GEO metadata block (todo T5). When the prompt names a GSE</span>
-            <span class="c1"># accession and the live-catalog resolver fetched its NCBI</span>
-            <span class="c1"># metadata, surface organism / experiment-type / title to the</span>
-            <span class="c1"># planner so it doesn't have to recall those from training</span>
-            <span class="c1"># data. Empty string when no metadata is available so the</span>
-            <span class="c1"># template substitution is a no-op.</span>
-            <span class="n">_geo_meta</span> <span class="o">=</span> <span class="n">file_info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"geo_metadata"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
-            <span class="k">if</span> <span class="n">_geo_meta</span><span class="p">:</span>
-                <span class="n">_geo_block_lines</span> <span class="o">=</span> <span class="p">[</span>
-                    <span class="sa">f</span><span class="s2">"GEO accession </span><span class="si">{</span><span class="n">_geo_meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'accession'</span><span class="p">,</span><span class="w"> </span><span class="s1">'?'</span><span class="p">)</span><span class="si">}</span><span class="s2"> "</span>
-                    <span class="s2">"(resolved from NCBI):"</span><span class="p">,</span>
-                <span class="p">]</span>
-                <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span>
-                    <span class="p">(</span><span class="s2">"organism"</span><span class="p">,</span> <span class="s2">"organism"</span><span class="p">),</span>
-                    <span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">),</span>
-                    <span class="p">(</span><span class="s2">"platform"</span><span class="p">,</span> <span class="s2">"platform"</span><span class="p">),</span>
-                    <span class="p">(</span><span class="s2">"title"</span><span class="p">,</span> <span class="s2">"title"</span><span class="p">),</span>
-                <span class="p">):</span>
-                    <span class="n">val</span> <span class="o">=</span> <span class="n">_geo_meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
-                    <span class="k">if</span> <span class="n">val</span><span class="p">:</span>
-                        <span class="c1"># Truncate the title to keep the prompt small;</span>
-                        <span class="c1"># full text is in file_info['geo_metadata'] if</span>
-                        <span class="c1"># any caller wants it.</span>
-                        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">val</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">200</span><span class="p">:</span>
-                            <span class="n">val</span> <span class="o">=</span> <span class="n">val</span><span class="p">[:</span><span class="mi">197</span><span class="p">]</span> <span class="o">+</span> <span class="s2">"..."</span>
-                        <span class="n">_geo_block_lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">val</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-                <span class="n">_geo_metadata_block</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_geo_block_lines</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">_geo_metadata_block</span> <span class="o">=</span> <span class="s2">""</span>
-
-            <span class="k">if</span> <span class="n">_dag_aware</span><span class="p">:</span>
-                <span class="n">_kind_values</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">value</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">StepKind</span><span class="p">)</span>
-                <span class="n">enhanced_prompt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"""</span>
-<span class="s2">You are a bioinformatics workflow expert. Generate a workflow plan as a JSON object with the following structure:</span>
-<span class="se">{{</span>
-<span class="s2">    "workflow_type": "</span><span class="si">{</span><span class="n">workflow_type</span><span class="si">}</span><span class="s2">",</span>
-<span class="s2">    "steps": [</span>
-<span class="s2">        </span><span class="se">{{</span>
-<span class="s2">            "name": "step_name",</span>
-<span class="s2">            "command": "command_to_execute",</span>
-<span class="s2">            "dependencies": ["dependent_step_name1"],</span>
-<span class="s2">            "outputs": ["expected_output1"],</span>
-<span class="s2">            "kind": "align"</span>
-<span class="s2">        </span><span class="se">}}</span>
-<span class="s2">    ]</span>
-<span class="se">}}</span>
-
-<span class="s2">Available input files: </span><span class="si">{</span><span class="n">matched_files</span><span class="si">}</span>
-<span class="s2">Task: </span><span class="si">{</span><span class="n">prompt</span><span class="si">}</span>
-
-<span class="si">{</span><span class="n">_geo_metadata_block</span><span class="si">}{</span><span class="n">_tool_hint_block</span><span class="si">}</span>
-
-<span class="s2">Rules:</span>
-<span class="s2">1. First step MUST be directory creation with this EXACT command:</span>
-<span class="s2">   "</span><span class="si">{</span><span class="n">mkdir_command</span><span class="si">}</span><span class="s2">"</span>
-
-<span class="s2">2. </span><span class="si">{</span><span class="n">tool_instructions</span><span class="si">}</span>
-
-<span class="s2">3. Dependencies must form a valid DAG (no cycles)</span>
-<span class="s2">4. Each step needs a unique name</span>
-<span class="s2">5. Process each file individually, no wildcards</span>
-<span class="s2">6. The bioinformatics tool (fastqc, kallisto, multiqc, etc.) MUST be the first token of the command. Do not prepend 'mkdir -p' or other shell prefixes; rely on the directory-creation step instead. The only exception is a tool that is a library rather than an executable (an R/Bioconductor or Python package): invoke it through its interpreter, e.g. Rscript -e '...' or python -m &lt;module&gt;, and never write a package name as if it were a command.</span>
-<span class="s2">7. For multiqc, always pass '-f' (force overwrite) and '-n multiqc_report' (fixed filename) so re-runs produce the same output path.</span>
-<span class="s2">8. Return ONLY the JSON object, no markdown formatting or other text</span>
-<span class="s2">9. Each step MUST carry a "kind" field labelling its structural role.</span>
-<span class="s2">   Valid values (pick the most specific one that fits): </span><span class="si">{</span><span class="n">_kind_values</span><span class="si">}</span><span class="s2">.</span>
-<span class="s2">   Structural rules the planner enforces post-hoc:</span>
-<span class="s2">     - every alignment step ("kind": "align") needs an "index" or "download" ancestor;</span>
-<span class="s2">     - every "download" step must have a downstream consumer;</span>
-<span class="s2">     - "quantify" / "call" / "de" steps must feed a "report" descendant or be DAG sinks;</span>
-<span class="s2">     - the DAG must be weakly connected and have at least one terminal sink.</span>
-<span class="s2">   Use "other" only for setup/glue (e.g. mkdir).</span>
-<span class="s2">"""</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">enhanced_prompt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"""</span>
-<span class="s2">You are a bioinformatics workflow expert. Generate a workflow plan as a JSON object with the following structure:</span>
-<span class="se">{{</span>
-<span class="s2">    "workflow_type": "</span><span class="si">{</span><span class="n">workflow_type</span><span class="si">}</span><span class="s2">",</span>
-<span class="s2">    "steps": [</span>
-<span class="s2">        </span><span class="se">{{</span>
-<span class="s2">            "name": "step_name",</span>
-<span class="s2">            "command": "command_to_execute",</span>
-<span class="s2">            "outputs": ["expected_output1"]</span>
-<span class="s2">        </span><span class="se">}}</span>
-<span class="s2">    ]</span>
-<span class="se">}}</span>
-
-<span class="s2">Available input files: </span><span class="si">{</span><span class="n">matched_files</span><span class="si">}</span>
-<span class="s2">Task: </span><span class="si">{</span><span class="n">prompt</span><span class="si">}</span>
-
-<span class="si">{</span><span class="n">_geo_metadata_block</span><span class="si">}{</span><span class="n">_tool_hint_block</span><span class="si">}</span>
-
-<span class="s2">Rules:</span>
-<span class="s2">1. First step MUST be directory creation with this EXACT command:</span>
-<span class="s2">   "</span><span class="si">{</span><span class="n">mkdir_command</span><span class="si">}</span><span class="s2">"</span>
-
-<span class="s2">2. </span><span class="si">{</span><span class="n">tool_instructions</span><span class="si">}</span>
-
-<span class="s2">3. Each step needs a unique name</span>
-<span class="s2">4. List steps in the order they must run (top-to-bottom). Each step is executed sequentially.</span>
-<span class="s2">5. Process each file individually, no wildcards</span>
-<span class="s2">6. The bioinformatics tool (fastqc, kallisto, multiqc, etc.) MUST be the first token of the command. Do not prepend 'mkdir -p' or other shell prefixes; rely on the directory-creation step instead. The only exception is a tool that is a library rather than an executable (an R/Bioconductor or Python package): invoke it through its interpreter, e.g. Rscript -e '...' or python -m &lt;module&gt;, and never write a package name as if it were a command.</span>
-<span class="s2">7. For multiqc, always pass '-f' (force overwrite) and '-n multiqc_report' (fixed filename) so re-runs produce the same output path.</span>
-<span class="s2">8. Return ONLY the JSON object, no markdown formatting or other text</span>
-<span class="s2">"""</span>
-
-            <span class="c1"># Add resource management instructions to the prompt</span>
-            <span class="n">resource_instructions</span> <span class="o">=</span> <span class="s2">"""</span>
-<span class="s2">Resource Management Rules:</span>
-<span class="s2">1. Each task must specify resource requirements and include a brief description</span>
-<span class="s2">2. Consider input data size for resource scaling</span>
-<span class="s2">3. Available resource profiles:</span>
-<span class="s2">   - minimal (1 CPU, 2GB RAM): For lightweight tasks</span>
-<span class="s2">   - default (1 CPU, 4GB RAM): For standard preprocessing</span>
-<span class="s2">   - high_memory (1 CPU, 32GB RAM): For memory-intensive tasks</span>
-<span class="s2">   - multi_thread (8 CPUs, 16GB RAM): For parallel tasks</span>
-<span class="s2">   - high_memory_parallel (8 CPUs, 64GB RAM): For heavy processing</span>
-
-<span class="s2">4. For unknown tools, provide:</span>
-<span class="s2">   - Brief description of the tool's purpose</span>
-<span class="s2">   - Expected computational characteristics (CPU, memory, I/O intensive)</span>
-<span class="s2">   - Any parallelization capabilities</span>
-<span class="s2">   - Typical input data sizes and types</span>
-
-<span class="s2">5. Resource scaling:</span>
-<span class="s2">   - Large BAM files (&gt;10GB): 1.5x memory, 2x time</span>
-<span class="s2">   - Large FASTQ files (&gt;20GB): 1.2x memory, 1.5x time</span>
-<span class="s2">"""</span>
-
-            <span class="c1"># Inject reference context so the LLM uses correct paths</span>
-            <span class="n">_ref_supplement</span> <span class="o">=</span> <span class="s2">""</span>
-            <span class="k">if</span> <span class="n">context</span><span class="p">:</span>
-                <span class="kn">from</span><span class="w"> </span><span class="nn">.pipeline_planner</span><span class="w"> </span><span class="kn">import</span> <span class="n">context_to_prompt_supplement</span>
-                <span class="n">_ref_supplement</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">Reference files:</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="n">context_to_prompt_supplement</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
-
-            <span class="c1"># Update the enhanced prompt with resource instructions</span>
-            <span class="n">enhanced_prompt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"""</span>
-<span class="si">{</span><span class="n">enhanced_prompt</span><span class="si">}</span>
-
-<span class="si">{</span><span class="n">resource_instructions</span><span class="si">}</span>
-<span class="si">{</span><span class="n">_ref_supplement</span><span class="si">}</span>
-<span class="s2">"""</span>
-            <span class="n">_os_hint</span> <span class="o">=</span> <span class="s2">""</span>
-            <span class="k">if</span> <span class="n">platform</span><span class="o">.</span><span class="n">system</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"Darwin"</span><span class="p">:</span>
-                <span class="n">_os_hint</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="s2">" The host is macOS; use BSD-compatible shell commands"</span>
-                    <span class="s2">" (no GNU extensions like find -printf)."</span>
-                    <span class="s2">" IMPORTANT: wget is NOT available on macOS by default."</span>
-                    <span class="s2">" Always use 'curl -fSL -o &lt;file&gt; &lt;url&gt;' instead of wget for downloads."</span>
-                <span class="p">)</span>
-            <span class="k">elif</span> <span class="n">platform</span><span class="o">.</span><span class="n">system</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"Linux"</span><span class="p">:</span>
-                <span class="n">_os_hint</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="s2">" The host is Linux."</span>
-                    <span class="s2">" Prefer curl over wget for downloads to maximise portability"</span>
-                    <span class="s2">" (use 'curl -fSL -o &lt;file&gt; &lt;url&gt;')."</span>
-                <span class="p">)</span>
-
-            <span class="n">messages</span> <span class="o">=</span> <span class="p">[</span>
-                <span class="p">{</span>
-                    <span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span>
-                    <span class="s2">"content"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"You are a bioinformatics workflow expert. Return only valid JSON.</span><span class="si">{</span><span class="n">_os_hint</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-                <span class="p">},</span>
-                <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">enhanced_prompt</span><span class="p">},</span>
-            <span class="p">]</span>
-
-            <span class="c1"># Reflection loop (DAG-Plan style; arXiv:2406.09953):</span>
-            <span class="c1">#</span>
-            <span class="c1"># After the LLM emits a plan we run domain-specific structural</span>
-            <span class="c1"># checks (``flowagent.core.completeness``). If they fail and</span>
-            <span class="c1"># ``LLM_COMPLETENESS_REFLECT`` is enabled, we append the</span>
-            <span class="c1"># failure list to the conversation and ask the LLM to</span>
-            <span class="c1"># regenerate, up to ``LLM_COMPLETENESS_MAX_RETRIES`` times.</span>
-            <span class="c1"># The most recent plan is returned regardless; the verdict is</span>
-            <span class="c1"># surfaced as ``plan["_completeness"]`` so the benchmark</span>
-            <span class="c1"># harness can score completeness pass-rate per cell.</span>
-            <span class="kn">from</span><span class="w"> </span><span class="nn">.completeness</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-                <span class="n">fill_missing_kinds</span><span class="p">,</span>
-                <span class="n">normalize_plan_steps</span><span class="p">,</span>
-                <span class="n">render_completeness_feedback</span><span class="p">,</span>
-                <span class="n">validate_workflow_completeness</span><span class="p">,</span>
-            <span class="p">)</span>
-
-            <span class="c1"># Completeness is defined over dependency edges. With the</span>
-            <span class="c1"># dependency schema off a plan has no edges, so it can never</span>
-            <span class="c1"># satisfy the rules and the reflection loop would run to its</span>
-            <span class="c1"># limit asking for fixes the schema cannot express; the last</span>
-            <span class="c1"># retry is then kept whatever its quality (in December 2026</span>
-            <span class="c1"># this produced one-step plans in 19-35% of schema-off runs for</span>
-            <span class="c1"># two models). Reflection is therefore skipped in that mode.</span>
-            <span class="n">do_reflect</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">_live_settings</span><span class="o">.</span><span class="n">LLM_COMPLETENESS_REFLECT</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_dag_aware</span>
-            <span class="n">max_retries</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">_live_settings</span><span class="o">.</span><span class="n">LLM_COMPLETENESS_MAX_RETRIES</span><span class="p">))</span>
-
-            <span class="n">workflow_plan</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
-            <span class="n">last_failures</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="n">attempts_done</span> <span class="o">=</span> <span class="mi">0</span>
-            <span class="n">attempt_messages</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span>
-
-            <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_retries</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
-                <span class="n">attempts_done</span> <span class="o">=</span> <span class="n">attempt</span> <span class="o">+</span> <span class="mi">1</span>
-
-                <span class="c1"># ── Fetch JSON from LLM (3-attempt fallback) ────────</span>
-                <span class="n">workflow_plan</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fetch_plan_json</span><span class="p">(</span>
-                    <span class="n">attempt_messages</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">matched_files</span><span class="p">,</span> <span class="n">_dag_aware</span><span class="p">,</span>
-                <span class="p">)</span>
-
-                <span class="c1"># ── Defensive normalisation: drop non-dict step entries.</span>
-                <span class="c1"># Opus/Gemini regex-repair fallbacks occasionally surface</span>
-                <span class="c1"># plans where ``steps`` is a mix of strings + dicts; left</span>
-                <span class="c1"># unhandled, the very next ``step.get(...)`` call</span>
-                <span class="c1"># (DAG-blind dep-injection, reference-download merge,</span>
-                <span class="c1"># fill_missing_kinds, _update_rule_resources) raises</span>
-                <span class="c1"># AttributeError and discards the entire plan. Salvaging</span>
-                <span class="c1"># the dict subset preserves 19/20 valid steps instead.</span>
-                <span class="n">normalize_plan_steps</span><span class="p">(</span><span class="n">workflow_plan</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="p">)</span>
-
-                <span class="c1"># ── DAG-blind ablation: inject empty dependency lists</span>
-                <span class="c1"># so downstream code (DAG construction, benchmark</span>
-                <span class="c1"># ``dag_valid``) sees a trivially valid DAG. The</span>
-                <span class="c1"># ``dag_edge_density`` metric in the benchmark harness</span>
-                <span class="c1"># will confirm the ablation took effect.</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="n">_dag_aware</span><span class="p">:</span>
-                    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">workflow_plan</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"steps"</span><span class="p">,</span> <span class="p">[]):</span>
-                        <span class="n">step</span><span class="p">[</span><span class="s2">"dependencies"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-
-                <span class="c1"># ── Prepend reference-download steps when context asks</span>
-                <span class="c1"># for them. Idempotent across reflection retries: name</span>
-                <span class="c1"># collisions are filtered before re-inserting.</span>
-                <span class="k">if</span> <span class="n">context</span><span class="p">:</span>
-                    <span class="kn">from</span><span class="w"> </span><span class="nn">.pipeline_planner</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_reference_download_steps</span>
-                    <span class="n">dl_steps</span> <span class="o">=</span> <span class="n">build_reference_download_steps</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
-                    <span class="k">if</span> <span class="n">dl_steps</span><span class="p">:</span>
-                        <span class="n">dl_names</span> <span class="o">=</span> <span class="p">{</span><span class="n">s</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">dl_steps</span><span class="p">}</span>
-                        <span class="n">existing</span> <span class="o">=</span> <span class="n">workflow_plan</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"steps"</span><span class="p">,</span> <span class="p">[])</span>
-                        <span class="n">existing</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">existing</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">dl_names</span><span class="p">]</span>
-                        <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">existing</span><span class="p">:</span>
-                            <span class="n">cmd_lower</span> <span class="o">=</span> <span class="p">(</span><span class="n">step</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"command"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-                            <span class="n">name_lower</span> <span class="o">=</span> <span class="p">(</span><span class="n">step</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-                            <span class="n">needs_ref</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span><span class="n">kw</span> <span class="ow">in</span> <span class="n">cmd_lower</span> <span class="k">for</span> <span class="n">kw</span> <span class="ow">in</span> <span class="p">[</span>
-                                <span class="s2">"index"</span><span class="p">,</span> <span class="s2">"genome"</span><span class="p">,</span> <span class="s2">"reference/"</span><span class="p">,</span> <span class="s2">"transcriptome"</span><span class="p">,</span> <span class="s2">"genes.gtf"</span><span class="p">,</span>
-                            <span class="p">])</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">kw</span> <span class="ow">in</span> <span class="n">name_lower</span> <span class="k">for</span> <span class="n">kw</span> <span class="ow">in</span> <span class="p">[</span>
-                                <span class="s2">"index"</span><span class="p">,</span> <span class="s2">"genome"</span><span class="p">,</span>
-                            <span class="p">])</span>
-                            <span class="k">if</span> <span class="n">needs_ref</span><span class="p">:</span>
-                                <span class="n">deps</span> <span class="o">=</span> <span class="n">step</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dependencies"</span><span class="p">,</span> <span class="p">[])</span>
-                                <span class="k">for</span> <span class="n">dl_name</span> <span class="ow">in</span> <span class="n">dl_names</span><span class="p">:</span>
-                                    <span class="k">if</span> <span class="n">dl_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">deps</span><span class="p">:</span>
-                                        <span class="n">deps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dl_name</span><span class="p">)</span>
-                                <span class="n">step</span><span class="p">[</span><span class="s2">"dependencies"</span><span class="p">]</span> <span class="o">=</span> <span class="n">deps</span>
-                        <span class="n">workflow_plan</span><span class="p">[</span><span class="s2">"steps"</span><span class="p">]</span> <span class="o">=</span> <span class="n">dl_steps</span> <span class="o">+</span> <span class="n">existing</span>
-
-                <span class="c1"># ── Heuristic-fill missing 'kind' values (always; the</span>
-                <span class="c1"># validator needs them, and the DAG-blind path never</span>
-                <span class="c1"># asks the LLM for them).</span>
-                <span class="n">fill_missing_kinds</span><span class="p">(</span><span class="n">workflow_plan</span><span class="p">)</span>
-
-                <span class="c1"># ── Command-level validator + autofix (todo T0).</span>
-                <span class="c1"># Autofix (deterministic rewrites) and validator retry</span>
-                <span class="c1"># (LLM feedback loop) are gated independently — see</span>
-                <span class="c1"># ``flowagent.core.validator_flags``. Structural</span>
-                <span class="c1"># completeness (below) is a separate validator.</span>
-                <span class="n">validator_failures</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-                <span class="n">plan_steps</span> <span class="o">=</span> <span class="n">workflow_plan</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"steps"</span><span class="p">,</span> <span class="p">[])</span> <span class="ow">or</span> <span class="p">[]</span>
-                <span class="k">if</span> <span class="n">plan_steps</span><span class="p">:</span>
-                    <span class="n">validator_failures</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_command_validator_on_steps</span><span class="p">(</span>
-                        <span class="n">plan_steps</span><span class="p">,</span> <span class="n">srr_list_path</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="s2">"primary plan"</span><span class="p">,</span>
-                    <span class="p">)</span>
-
-                <span class="c1"># ── Validate completeness; reflect if failing.</span>
-                <span class="n">ok</span><span class="p">,</span> <span class="n">completeness_failures</span> <span class="o">=</span> <span class="n">validate_workflow_completeness</span><span class="p">(</span>
-                    <span class="n">workflow_plan</span><span class="p">,</span>
-                <span class="p">)</span>
-                <span class="c1"># Validator failures trigger reflection only when retry is</span>
-                <span class="c1"># enabled — otherwise they would burn the completeness retry</span>
-                <span class="c1"># budget on unreliable command-string fixes (Benchmark K).</span>
-                <span class="n">failures</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">completeness_failures</span><span class="p">)</span>
-                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_validator_retry_enabled</span><span class="p">():</span>
-                    <span class="n">failures</span> <span class="o">=</span> <span class="n">failures</span> <span class="o">+</span> <span class="nb">list</span><span class="p">(</span><span class="n">validator_failures</span><span class="p">)</span>
-                    <span class="n">ok</span> <span class="o">=</span> <span class="n">ok</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">validator_failures</span>
-                <span class="n">last_failures</span> <span class="o">=</span> <span class="n">failures</span>
-
-                <span class="k">if</span> <span class="n">ok</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">do_reflect</span> <span class="ow">or</span> <span class="n">attempt</span> <span class="o">&gt;=</span> <span class="n">max_retries</span><span class="p">:</span>
-                    <span class="k">break</span>
-
-                <span class="c1"># Build reflection message: original prompt + previous</span>
-                <span class="c1"># plan (so the LLM can see what it produced) + failure</span>
-                <span class="c1"># list with explicit guidance.</span>
-                <span class="c1">#</span>
-                <span class="c1"># Two failure sources can be present: structural-completeness</span>
-                <span class="c1"># rules (NetworkX-based DAG checks) and command-level</span>
-                <span class="c1"># validator rules (placeholder paths, archive nesting,</span>
-                <span class="c1"># role-name globs, …). Render a combined message that</span>
-                <span class="c1"># acknowledges both rather than mislabelling validator</span>
-                <span class="c1"># issues as "structural" — the LLM otherwise tries to</span>
-                <span class="c1"># rewire dependencies when the actual problem is the</span>
-                <span class="c1"># command string.</span>
-                <span class="k">if</span> <span class="n">validator_failures</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">completeness_failures</span><span class="p">:</span>
-                    <span class="n">feedback</span> <span class="o">=</span> <span class="p">(</span>
-                        <span class="s2">"Your previous workflow plan failed command-level "</span>
-                        <span class="s2">"validation. Specific violations:</span><span class="se">\n</span><span class="s2">"</span>
-                        <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-                            <span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">f</span><span class="si">}</span><span class="s2">"</span>
-                            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">validator_failures</span><span class="p">)</span>
-                        <span class="p">)</span>
-                        <span class="o">+</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">Regenerate the plan to fix every item above. "</span>
-                        <span class="s2">"Keep the same JSON schema; only adjust step commands "</span>
-                        <span class="s2">"(and outputs / dependencies if required to satisfy "</span>
-                        <span class="s2">"a violation)."</span>
-                    <span class="p">)</span>
-                <span class="k">elif</span> <span class="n">validator_failures</span> <span class="ow">and</span> <span class="n">completeness_failures</span><span class="p">:</span>
-                    <span class="n">feedback</span> <span class="o">=</span> <span class="p">(</span>
-                        <span class="s2">"Your previous workflow plan failed validation. "</span>
-                        <span class="s2">"Specific violations:</span><span class="se">\n</span><span class="s2">"</span>
-                        <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-                            <span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">f</span><span class="si">}</span><span class="s2">"</span>
-                            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">failures</span><span class="p">)</span>
-                        <span class="p">)</span>
-                        <span class="o">+</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">Regenerate the plan to fix every item above. "</span>
-                        <span class="s2">"Keep the same JSON schema; adjust step commands, "</span>
-                        <span class="s2">"dependencies, and kinds as needed."</span>
-                    <span class="p">)</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">feedback</span> <span class="o">=</span> <span class="n">render_completeness_feedback</span><span class="p">(</span><span class="n">failures</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                    <span class="s2">"Plan failed validation (attempt </span><span class="si">%d</span><span class="s2">/</span><span class="si">%d</span><span class="s2">): completeness=</span><span class="si">%s</span><span class="s2">, "</span>
-                    <span class="s2">"validator=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
-                    <span class="n">attempts_done</span><span class="p">,</span> <span class="n">max_retries</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
-                    <span class="n">completeness_failures</span><span class="p">,</span> <span class="n">validator_failures</span><span class="p">,</span>
-                <span class="p">)</span>
-                <span class="n">attempt_messages</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span>
-                    <span class="p">{</span>
-                        <span class="s2">"role"</span><span class="p">:</span> <span class="s2">"assistant"</span><span class="p">,</span>
-                        <span class="s2">"content"</span><span class="p">:</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span>
-                            <span class="p">{</span>
-                                <span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">workflow_plan</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-                                <span class="k">if</span> <span class="ow">not</span> <span class="n">k</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)</span>
-                            <span class="p">},</span>
-                            <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span>
-                        <span class="p">),</span>
-                    <span class="p">},</span>
-                    <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">feedback</span><span class="p">},</span>
-                <span class="p">]</span>
-
-            <span class="c1"># Surface verdict on the plan envelope so the benchmark</span>
-            <span class="c1"># harness records ``completeness_pass`` and the failure list.</span>
-            <span class="n">workflow_plan</span><span class="p">[</span><span class="s2">"_completeness"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="s2">"pass"</span><span class="p">:</span> <span class="ow">not</span> <span class="n">last_failures</span><span class="p">,</span>
-                <span class="s2">"failures"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">last_failures</span><span class="p">),</span>
-                <span class="s2">"attempts"</span><span class="p">:</span> <span class="n">attempts_done</span><span class="p">,</span>
-                <span class="s2">"reflect_enabled"</span><span class="p">:</span> <span class="n">do_reflect</span><span class="p">,</span>
-            <span class="p">}</span>
-            <span class="c1"># Separate envelope for the command-level validator so the T0</span>
-            <span class="c1"># ablation can read its outcome without conflating it with the</span>
-            <span class="c1"># structural-completeness signal. ``autofix_enabled`` /</span>
-            <span class="c1"># ``retry_enabled`` reflect ``validator_flags`` at plan time.</span>
-            <span class="n">workflow_plan</span><span class="p">[</span><span class="s2">"_validator"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="s2">"pass"</span><span class="p">:</span> <span class="ow">not</span> <span class="n">validator_failures</span><span class="p">,</span>
-                <span class="s2">"failures"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">validator_failures</span><span class="p">),</span>
-                <span class="s2">"enabled"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_validator_any_enabled</span><span class="p">(),</span>
-                <span class="s2">"autofix_enabled"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_validator_autofix_enabled</span><span class="p">(),</span>
-                <span class="s2">"retry_enabled"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_validator_retry_enabled</span><span class="p">(),</span>
-            <span class="p">}</span>
-
-            <span class="c1"># ── CoVe independent verifier (todo T4).</span>
-            <span class="c1"># Runs in a fresh LLM context with no generator chain-of-</span>
-            <span class="c1"># thought; produces concerns the planner uses as an</span>
-            <span class="c1"># *abstention* signal, not a retry-feedback signal (deliberate</span>
-            <span class="c1"># design choice given the recovery-taxonomy + T0 evidence</span>
-            <span class="c1"># that retry-based correction is unreliable). When</span>
-            <span class="c1"># FLOWAGENT_COVE_VERIFY=false (default) this is a no-op</span>
-            <span class="c1"># returning (True, [], 0).</span>
-            <span class="kn">from</span><span class="w"> </span><span class="nn">.verifier</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-                <span class="n">get_abstention_threshold</span><span class="p">,</span>
-                <span class="n">is_abstention_enabled</span> <span class="k">as</span> <span class="n">_cove_abstain_on</span><span class="p">,</span>
-                <span class="n">is_enabled</span> <span class="k">as</span> <span class="n">_cove_on</span><span class="p">,</span>
-                <span class="n">verify_plan_independently</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="n">verifier_ok</span><span class="p">,</span> <span class="n">verifier_concerns</span><span class="p">,</span> <span class="n">verifier_weight</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="k">await</span> <span class="n">verify_plan_independently</span><span class="p">(</span>
-                    <span class="n">workflow_plan</span><span class="p">,</span>
-                    <span class="n">user_prompt</span><span class="o">=</span><span class="n">prompt</span><span class="p">,</span>
-                    <span class="n">provider</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">provider</span><span class="p">,</span>
-                    <span class="n">input_files</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">matched_files</span><span class="p">)</span> <span class="k">if</span> <span class="n">matched_files</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-                <span class="p">)</span>
-            <span class="p">)</span>
-            <span class="n">workflow_plan</span><span class="p">[</span><span class="s2">"_verifier"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="s2">"enabled"</span><span class="p">:</span> <span class="n">_cove_on</span><span class="p">(),</span>
-                <span class="s2">"pass"</span><span class="p">:</span> <span class="n">verifier_ok</span><span class="p">,</span>
-                <span class="s2">"weighted_concern_count"</span><span class="p">:</span> <span class="n">verifier_weight</span><span class="p">,</span>
-                <span class="s2">"abstention_threshold"</span><span class="p">:</span> <span class="n">get_abstention_threshold</span><span class="p">(),</span>
-                <span class="s2">"concerns"</span><span class="p">:</span> <span class="n">verifier_concerns</span><span class="p">,</span>
-            <span class="p">}</span>
-            <span class="k">if</span> <span class="p">(</span><span class="ow">not</span> <span class="n">verifier_ok</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_cove_on</span><span class="p">()</span> <span class="ow">and</span> <span class="n">_cove_abstain_on</span><span class="p">():</span>
-                <span class="c1"># Hard abstention: refuse to ship the plan. Caller can</span>
-                <span class="c1"># catch and decide what abstention means in their UI</span>
-                <span class="c1"># (return error, fall back to a default plan, ask user).</span>
-                <span class="c1"># The plan is still attached so the benchmark harness can</span>
-                <span class="c1"># see what the verifier rejected.</span>
-                <span class="n">flagged</span> <span class="o">=</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'severity'</span><span class="p">,</span><span class="w"> </span><span class="s1">'?'</span><span class="p">)</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'answer'</span><span class="p">,</span><span class="w"> </span><span class="s1">''</span><span class="p">)[:</span><span class="mi">100</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
-                    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">verifier_concerns</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"concern"</span><span class="p">)</span>
-                <span class="p">)</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"CoVe verifier abstained on plan (weighted concern "</span>
-                    <span class="sa">f</span><span class="s2">"count </span><span class="si">{</span><span class="n">verifier_weight</span><span class="si">}</span><span class="s2"> &gt;= threshold "</span>
-                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">get_abstention_threshold</span><span class="p">()</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">flagged</span><span class="si">}</span><span class="s2">"</span>
-                <span class="p">)</span>
-
-            <span class="c1"># Log workflow plan</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Generated workflow plan:"</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Workflow type: </span><span class="si">{</span><span class="n">workflow_plan</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'workflow_type'</span><span class="p">,</span><span class="w"> </span><span class="s1">'unknown'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">workflow_plan</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"steps"</span><span class="p">,</span> <span class="p">[]):</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Step: </span><span class="si">{</span><span class="n">step</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'name'</span><span class="p">,</span><span class="w"> </span><span class="s1">'?'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    Command: </span><span class="si">{</span><span class="n">step</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'command'</span><span class="p">,</span><span class="w"> </span><span class="s1">'?'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    Dependencies: </span><span class="si">{</span><span class="n">step</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'dependencies'</span><span class="p">,</span><span class="w"> </span><span class="p">[])</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-            <span class="c1"># Update resources for each rule</span>
-            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">workflow_plan</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"steps"</span><span class="p">,</span> <span class="p">[])):</span>
-                <span class="n">workflow_plan</span><span class="p">[</span><span class="s2">"steps"</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_update_rule_resources</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
-
-            <span class="k">return</span> <span class="n">workflow_plan</span>
-
-        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to generate workflow plan: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-            <span class="k">raise</span>
+<span class="sd">    The plan carries ``_provenance`` (see :meth:`step_provenance`).</span>
+<span class="sd">    """</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_model_written</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_model_revised</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_model_values</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="n">plan</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plan_workflow</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="n">context</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">plan</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">plan</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"steps"</span><span class="p">),</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="n">plan</span><span class="p">[</span><span class="s2">"_provenance"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">step_provenance</span><span class="p">(</span><span class="n">plan</span><span class="p">[</span><span class="s2">"steps"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">plan</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -14204,7 +13098,8 @@ Does nothing when the live catalog is disabled.</p>
 <span class="normal">840</span>
 <span class="normal">841</span>
 <span class="normal">842</span>
-<span class="normal">843</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">repair_dead_urls</span><span class="p">(</span>
+<span class="normal">843</span>
+<span class="normal">844</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">repair_dead_urls</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span> <span class="n">steps</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_rounds</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Check every download URL in a plan before it runs and repair missing ones.</span>
@@ -14262,6 +13157,7 @@ Does nothing when the live catalog is disabled.</p>
         <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fixed</span><span class="p">:</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span> <span class="ow">in</span> <span class="n">by_name</span> <span class="ow">and</span> <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"command"</span><span class="p">):</span>
                 <span class="n">by_name</span><span class="p">[</span><span class="n">f</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]]</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">f</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"command"</span><span class="p">,</span> <span class="s2">"outputs"</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">,</span> <span class="s2">"dependencies"</span><span class="p">)})</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_note_model_steps</span><span class="p">([</span><span class="n">f</span><span class="p">],</span> <span class="n">revised</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
                 <span class="n">changed</span> <span class="o">+=</span> <span class="mi">1</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"URL repair round </span><span class="si">%d</span><span class="s2"> rewrote </span><span class="si">%d</span><span class="s2"> step(s)"</span><span class="p">,</span> <span class="n">round_no</span><span class="p">,</span> <span class="n">changed</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">changed</span><span class="p">:</span>
@@ -14273,6 +13169,122 @@ Does nothing when the live catalog is disabled.</p>
     <span class="k">elif</span> <span class="n">steps</span><span class="p">:</span>
         <span class="n">steps</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"dead_urls"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">steps</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h6 id="flowagent.core.llm.LLMInterface.step_provenance" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">step_provenance</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span></code>
+
+<a href="#flowagent.core.llm.LLMInterface.step_provenance" class="headerlink" title="Permanent link">&para;</a></h6>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Say, for each step of a plan, what a model contributed to it.</p>
+<p><code>written_by</code> is <code>model</code> when the command text came from a
+language model and <code>builder</code> when fixed code in this package
+assembled it (the GEO download and quantification builders,
+injected reference downloads). A builder step can still depend on
+a model, and <code>model_contribution</code> says how: <code>command</code> (the
+model wrote it), <code>values</code> (the fixed command carries values a
+model extracted from the request, such as the two condition
+labels), <code>script at run time</code> (the fixed command asks a model to
+write a script, which a later step runs) or <code>none</code>.
+<code>revised_by_model</code> marks a step of either kind that a model
+rewrote before execution (the download-address check).</p>
+<p>The record is kept beside the plan rather than on the steps, so
+that nothing shown to a model during planning changes.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>flowagent/core/llm.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1406</span>
+<span class="normal">1407</span>
+<span class="normal">1408</span>
+<span class="normal">1409</span>
+<span class="normal">1410</span>
+<span class="normal">1411</span>
+<span class="normal">1412</span>
+<span class="normal">1413</span>
+<span class="normal">1414</span>
+<span class="normal">1415</span>
+<span class="normal">1416</span>
+<span class="normal">1417</span>
+<span class="normal">1418</span>
+<span class="normal">1419</span>
+<span class="normal">1420</span>
+<span class="normal">1421</span>
+<span class="normal">1422</span>
+<span class="normal">1423</span>
+<span class="normal">1424</span>
+<span class="normal">1425</span>
+<span class="normal">1426</span>
+<span class="normal">1427</span>
+<span class="normal">1428</span>
+<span class="normal">1429</span>
+<span class="normal">1430</span>
+<span class="normal">1431</span>
+<span class="normal">1432</span>
+<span class="normal">1433</span>
+<span class="normal">1434</span>
+<span class="normal">1435</span>
+<span class="normal">1436</span>
+<span class="normal">1437</span>
+<span class="normal">1438</span>
+<span class="normal">1439</span>
+<span class="normal">1440</span>
+<span class="normal">1441</span>
+<span class="normal">1442</span>
+<span class="normal">1443</span>
+<span class="normal">1444</span>
+<span class="normal">1445</span>
+<span class="normal">1446</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">step_provenance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">steps</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Say, for each step of a plan, what a model contributed to it.</span>
+
+<span class="sd">    ``written_by`` is ``model`` when the command text came from a</span>
+<span class="sd">    language model and ``builder`` when fixed code in this package</span>
+<span class="sd">    assembled it (the GEO download and quantification builders,</span>
+<span class="sd">    injected reference downloads). A builder step can still depend on</span>
+<span class="sd">    a model, and ``model_contribution`` says how: ``command`` (the</span>
+<span class="sd">    model wrote it), ``values`` (the fixed command carries values a</span>
+<span class="sd">    model extracted from the request, such as the two condition</span>
+<span class="sd">    labels), ``script at run time`` (the fixed command asks a model to</span>
+<span class="sd">    write a script, which a later step runs) or ``none``.</span>
+<span class="sd">    ``revised_by_model`` marks a step of either kind that a model</span>
+<span class="sd">    rewrote before execution (the download-address check).</span>
+
+<span class="sd">    The record is kept beside the plan rather than on the steps, so</span>
+<span class="sd">    that nothing shown to a model during planning changes.</span>
+<span class="sd">    """</span>
+    <span class="n">written</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_model_written"</span><span class="p">,</span> <span class="nb">set</span><span class="p">())</span>
+    <span class="n">revised</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_model_revised"</span><span class="p">,</span> <span class="nb">set</span><span class="p">())</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_model_values"</span><span class="p">,</span> <span class="nb">set</span><span class="p">())</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">steps</span> <span class="ow">or</span> <span class="p">[]:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">continue</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"?"</span><span class="p">)</span>
+        <span class="n">command</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"command"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">written</span><span class="p">:</span>
+            <span class="n">by</span><span class="p">,</span> <span class="n">contribution</span> <span class="o">=</span> <span class="s2">"model"</span><span class="p">,</span> <span class="s2">"command"</span>
+        <span class="k">elif</span> <span class="nb">any</span><span class="p">(</span><span class="n">h</span> <span class="ow">in</span> <span class="n">command</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_RUNTIME_MODEL_HELPERS</span><span class="p">):</span>
+            <span class="n">by</span><span class="p">,</span> <span class="n">contribution</span> <span class="o">=</span> <span class="s2">"builder"</span><span class="p">,</span> <span class="s2">"script at run time"</span>
+        <span class="k">elif</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+            <span class="n">by</span><span class="p">,</span> <span class="n">contribution</span> <span class="o">=</span> <span class="s2">"builder"</span><span class="p">,</span> <span class="s2">"values"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">by</span><span class="p">,</span> <span class="n">contribution</span> <span class="o">=</span> <span class="s2">"builder"</span><span class="p">,</span> <span class="s2">"none"</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"written_by"</span><span class="p">:</span> <span class="n">by</span><span class="p">,</span> <span class="s2">"model_contribution"</span><span class="p">:</span> <span class="n">contribution</span><span class="p">,</span>
+                     <span class="s2">"revised_by_model"</span><span class="p">:</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">revised</span><span class="p">})</span>
+    <span class="n">n_model</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"written_by"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"model"</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"steps"</span><span class="p">:</span> <span class="n">rows</span><span class="p">,</span> <span class="s2">"n_steps"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="s2">"n_model"</span><span class="p">:</span> <span class="n">n_model</span><span class="p">,</span> <span class="s2">"n_builder"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">-</span> <span class="n">n_model</span><span class="p">,</span>
+            <span class="s2">"n_builder_with_model_content"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"written_by"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"builder"</span> <span class="ow">and</span> <span class="n">r</span><span class="p">[</span><span class="s2">"model_contribution"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"none"</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">),</span>
+            <span class="s2">"n_revised_by_model"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"revised_by_model"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)}</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
