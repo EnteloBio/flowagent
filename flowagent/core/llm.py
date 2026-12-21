@@ -830,6 +830,7 @@ Use the exact sample name '{sample_name}' for output directories.""",
             for f in fixed:
                 if isinstance(f, dict) and f.get("name") in by_name and f.get("command"):
                     by_name[f["name"]].update({k: v for k, v in f.items() if k in ("command", "outputs", "description", "dependencies")})
+                    self._note_model_steps([f], revised=True)
                     changed += 1
             self.logger.info("URL repair round %d rewrote %d step(s)", round_no, changed)
             if not changed:
@@ -1390,7 +1391,76 @@ Return a JSON object in this EXACT format:
 
         return workflow_plan
 
+    # ── Who wrote each step ─────────────────────────────────────
+    def _note_model_steps(self, steps: Any, *, revised: bool = False) -> None:
+        """Remember the names of steps whose commands a model wrote."""
+        written = self.__dict__.setdefault("_model_written", set())
+        rev = self.__dict__.setdefault("_model_revised", set())
+        for s in steps or []:
+            if isinstance(s, dict) and s.get("name"):
+                (rev if revised else written).add(s["name"])
+
+    # Helper commands that ask a model to write a script when the step runs.
+    _RUNTIME_MODEL_HELPERS = ("flowagent.utils.generate_deseq2_script",)
+
+    def step_provenance(self, steps: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """Say, for each step of a plan, what a model contributed to it.
+
+        ``written_by`` is ``model`` when the command text came from a
+        language model and ``builder`` when fixed code in this package
+        assembled it (the GEO download and quantification builders,
+        injected reference downloads). A builder step can still depend on
+        a model, and ``model_contribution`` says how: ``command`` (the
+        model wrote it), ``values`` (the fixed command carries values a
+        model extracted from the request, such as the two condition
+        labels), ``script at run time`` (the fixed command asks a model to
+        write a script, which a later step runs) or ``none``.
+        ``revised_by_model`` marks a step of either kind that a model
+        rewrote before execution (the download-address check).
+
+        The record is kept beside the plan rather than on the steps, so
+        that nothing shown to a model during planning changes.
+        """
+        written = self.__dict__.get("_model_written", set())
+        revised = self.__dict__.get("_model_revised", set())
+        values = self.__dict__.get("_model_values", set())
+        rows = []
+        for s in steps or []:
+            if not isinstance(s, dict):
+                continue
+            name = s.get("name", "?")
+            command = str(s.get("command") or "")
+            if name in written:
+                by, contribution = "model", "command"
+            elif any(h in command for h in self._RUNTIME_MODEL_HELPERS):
+                by, contribution = "builder", "script at run time"
+            elif name in values:
+                by, contribution = "builder", "values"
+            else:
+                by, contribution = "builder", "none"
+            rows.append({"name": name, "written_by": by, "model_contribution": contribution,
+                         "revised_by_model": name in revised})
+        n_model = sum(r["written_by"] == "model" for r in rows)
+        return {"steps": rows, "n_steps": len(rows), "n_model": n_model, "n_builder": len(rows) - n_model,
+                "n_builder_with_model_content": sum(r["written_by"] == "builder" and r["model_contribution"] != "none" for r in rows),
+                "n_revised_by_model": sum(r["revised_by_model"] for r in rows)}
+
     async def generate_workflow_plan(
+        self, prompt: str, *, context: Optional[PipelineContext] = None,
+    ) -> Dict[str, Any]:
+        """Generate a workflow plan and record who wrote each step.
+
+        The plan carries ``_provenance`` (see :meth:`step_provenance`).
+        """
+        self._model_written = set()
+        self._model_revised = set()
+        self._model_values = set()
+        plan = await self._plan_workflow(prompt, context=context)
+        if isinstance(plan, dict) and isinstance(plan.get("steps"), list):
+            plan["_provenance"] = self.step_provenance(plan["steps"])
+        return plan
+
+    async def _plan_workflow(
         self, prompt: str, *, context: Optional[PipelineContext] = None,
     ) -> Dict[str, Any]:
         """Generate a workflow plan from a prompt.
@@ -1471,6 +1541,8 @@ Return a JSON object in this EXACT format:
                     
                     response = await self._call_openai(messages)
                     workflow_plan = json.loads(self._clean_llm_response(response))
+                    if isinstance(workflow_plan, dict):
+                        self._note_model_steps(workflow_plan.get("steps"))
                     return workflow_plan
 
                 # Last resort: no GEO accession in the prompt and no
@@ -1825,6 +1897,8 @@ Resource Management Rules:
                 # AttributeError and discards the entire plan. Salvaging
                 # the dict subset preserves 19/20 valid steps instead.
                 normalize_plan_steps(workflow_plan, logger=self.logger)
+                self._model_written = set()
+                self._note_model_steps(workflow_plan.get("steps"))
 
                 # ── DAG-blind ablation: inject empty dependency lists
                 # so downstream code (DAG construction, benchmark
@@ -2858,6 +2932,7 @@ If you are being asked to generate a title, set "success" to false.
             "Inferred-download workflow: %d steps from source '%s'",
             len(valid_steps), obj.get("data_source", "?"),
         )
+        self._note_model_steps(valid_steps)
         return {
             "workflow_type": obj.get("workflow_type", "inferred_download"),
             "steps": valid_steps,
@@ -2940,7 +3015,10 @@ If you are being asked to generate a title, set "success" to false.
         from the prompt (``between A and B``), the output is a two-column
         DESeq2-ready TSV; otherwise a template is written for manual fill-in.
         """
+        self._labels_from_model = False
         labels = await self._extract_condition_labels(prompt)
+        if labels and self._labels_from_model:
+            self.__dict__.setdefault("_model_values", set()).add("build_sample_sheet")
         labels_arg = f"--labels '{','.join(labels)}' " if labels else ""
         soft_url = self._geo_soft_url(geo_accession)
         return {
@@ -3066,6 +3144,7 @@ If you are being asked to generate a title, set "success" to false.
         self.logger.info(
             "LLM extracted condition labels: %r vs %r", a, b,
         )
+        self._labels_from_model = True
         return [a, b]
 
     def _geo_download_page_url(self, geo_accession: str) -> str:
@@ -3995,6 +4074,7 @@ If you are being asked to generate a title, set "success" to false.
             s.setdefault("description", "")
             s.setdefault("profile_name", "default")
             valid.append(s)
+        self._note_model_steps(valid)
         return valid
 
     @staticmethod

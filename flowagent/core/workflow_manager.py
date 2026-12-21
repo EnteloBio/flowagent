@@ -96,8 +96,27 @@ class WorkflowManager:
                     if os.path.isfile(f):
                         input_checksums[os.path.relpath(f, output_dir)] = self._file_checksum(f)
 
+        # Who wrote each step, and which steps were rewritten after failing.
+        provenance = None
+        try:
+            import copy as _copy
+            provenance = _copy.deepcopy(workflow_plan.get("_provenance"))
+            if provenance is None:      # plan not made in this process (resumed or supplied)
+                raise LookupError("plan carries no provenance record")
+            revised = getattr(self.llm, "_model_revised", set())
+            for row in provenance["steps"]:
+                row["revised_by_model"] = bool(row.get("revised_by_model")) or row["name"] in revised
+            provenance["n_revised_by_model"] = sum(r["revised_by_model"] for r in provenance["steps"])
+            recovered = {r.get("step_name") for r in results if r.get("fixed_command") or r.get("recovery_diagnosis")}
+            for row in provenance["steps"]:
+                row["recovered_by_model"] = row["name"] in recovered
+            provenance["n_recovered_by_model"] = sum(r["recovered_by_model"] for r in provenance["steps"])
+        except Exception as prov_err:
+            self.logger.debug("Step provenance not recorded: %s", prov_err)
+
         manifest = {
             "flowagent_version": "0.2.0",
+            "step_provenance": provenance,
             "prompt": prompt,
             "llm_provider": settings.LLM_PROVIDER,
             "llm_model": settings.LLM_MODEL,

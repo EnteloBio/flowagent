@@ -11,7 +11,7 @@ import gzip
 import io
 import json
 from pathlib import Path
-from typing import Any, Dict, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import numpy as np
 import pandas as pd
@@ -134,22 +134,39 @@ def _top_n_sig(df: pd.DataFrame, gid: str, lfc: str, padj: str,
 
 def compare_peak_bed(candidate: Path, reference: Path,
                      params: Dict[str, Any]) -> Dict[str, Any]:
-    """Jaccard on peak intervals with reciprocal-overlap criterion.
+    """Peak-set agreement under a reciprocal-overlap criterion.
 
     A candidate peak matches a reference peak if both cover ≥``min_overlap``
-    of each other (default 0.5). The Jaccard index is
-    |matched_pairs| / (|cand| + |ref| - |matched_pairs|).
+    of each other (default 0.5). Reported: precision (share of candidate
+    peaks with a matching reference peak), recall (share of reference
+    peaks with a matching candidate peak), their harmonic mean, and the
+    Jaccard index |matched| / (|cand| + |ref| - |matched|).
+
+    A peak set far smaller than the reference is flagged ``degenerate``
+    (fewer than ``min_candidate_fraction`` of the reference count, default
+    0.01): its precision rests on a handful of peaks and says nothing
+    about the workflow, so it is reported as missing.
     """
     min_overlap = float(params.get("min_overlap", 0.5))
     cand = _read_bed(candidate)
     refr = _read_bed(reference)
     matched = _bed_match_pairs(cand, refr, min_overlap)
+    ref_matched = _bed_match_pairs(refr, cand, min_overlap)
     union = len(cand) + len(refr) - matched
+    degenerate = len(cand) < float(params.get("min_candidate_fraction", 0.01)) * len(refr)
+    nan = float("nan")
+    prec = matched / len(cand) if len(cand) and not degenerate else nan
+    rec = ref_matched / len(refr) if len(refr) else nan
+    f1 = 2 * prec * rec / (prec + rec) if prec == prec and rec == rec and prec + rec > 0 else nan
     return {
         "n_candidate":  len(cand),
         "n_reference":  len(refr),
         "n_matched":    matched,
-        "jaccard_peak": matched / union if union else float("nan"),
+        "precision":    prec,
+        "recall":       rec,
+        "f1":           f1,
+        "jaccard_peak": matched / union if union else nan,
+        "degenerate":   degenerate,
     }
 
 
@@ -192,19 +209,78 @@ def _bed_match_pairs(a: pd.DataFrame, b: pd.DataFrame,
 
 def compare_vcf(candidate: Path, reference: Path,
                 params: Dict[str, Any]) -> Dict[str, Any]:
-    """F1 on (chrom, pos, ref, alt) variant tuples."""
+    """Precision, recall and F1 on (chrom, pos, ref, alt) variant tuples.
+
+    ``region`` ("chr20" or "chr20:1-64444167") restricts both call sets to
+    one interval. ``confident_bed`` names a BED file of regions in which
+    the reference call set is considered complete (the high-confidence
+    regions of a truth set); when given, both call sets are restricted to
+    it, so a candidate call outside those regions is not counted as a
+    false positive. The path is taken relative to the reference file.
+
+    Alleles are compared as written, without normalisation, so an indel
+    represented differently in the two files counts as one false positive
+    and one false negative; SNV figures are also reported separately.
+    """
     region = params.get("region")  # "chr22:16000000-50000000"
     cset = _read_vcf_keys(candidate, region=region)
     rset = _read_vcf_keys(reference, region=region)
+    bed = params.get("confident_bed")
+    if bed:
+        bed_path = Path(bed) if Path(bed).is_absolute() else Path(reference).parent / bed
+        inside = _interval_filter(bed_path)
+        cset = {k for k in cset if inside(k[0], k[1])}
+        rset = {k for k in rset if inside(k[0], k[1])}
+    out: Dict[str, Any] = {"n_candidate": len(cset), "n_reference": len(rset),
+                           "restricted_to_confident_regions": bool(bed)}
+    out.update(_prf(cset, rset, ""))
+    snv = lambda keys: {k for k in keys if len(k[2]) == 1 and len(k[3]) == 1}  # noqa: E731
+    out.update(_prf(snv(cset), snv(rset), "snv_"))
+    return out
+
+
+def _prf(cset: Set[Tuple], rset: Set[Tuple], prefix: str) -> Dict[str, Any]:
     tp = len(cset & rset)
     fp = len(cset - rset)
     fn = len(rset - cset)
-    prec = tp / (tp + fp) if (tp + fp) else float("nan")
-    rec  = tp / (tp + fn) if (tp + fn) else float("nan")
-    f1   = 2 * prec * rec / (prec + rec) if prec and rec else float("nan")
-    return {"n_candidate": len(cset), "n_reference": len(rset),
-            "tp": tp, "fp": fp, "fn": fn,
-            "precision": prec, "recall": rec, "f1": f1}
+    nan = float("nan")
+    prec = tp / (tp + fp) if (tp + fp) else nan
+    rec = tp / (tp + fn) if (tp + fn) else nan
+    f1 = 2 * prec * rec / (prec + rec) if tp else nan
+    return {prefix + "tp": tp, prefix + "fp": fp, prefix + "fn": fn,
+            prefix + "precision": prec, prefix + "recall": rec, prefix + "f1": f1}
+
+
+def _interval_filter(bed_path: Path):
+    """Return ``inside(chrom, pos)`` for 1-based positions against a BED file."""
+    import bisect
+    starts: Dict[str, List[int]] = {}
+    ends: Dict[str, List[int]] = {}
+    opener = gzip.open if str(bed_path).endswith(".gz") else open
+    rows: Dict[str, List[Tuple[int, int]]] = {}
+    with opener(bed_path, "rt") as fh:
+        for line in fh:
+            c = line.split("\t")
+            if len(c) >= 3 and not line.startswith(("#", "track", "browser")):
+                rows.setdefault(c[0], []).append((int(c[1]), int(c[2])))
+    for chrom, iv in rows.items():
+        iv.sort()
+        merged: List[List[int]] = []
+        for a, b in iv:
+            if merged and a <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], b)
+            else:
+                merged.append([a, b])
+        starts[chrom] = [m[0] for m in merged]
+        ends[chrom] = [m[1] for m in merged]
+
+    def inside(chrom: str, pos: int) -> bool:
+        s = starts.get(chrom)
+        if not s:
+            return False
+        i = bisect.bisect_right(s, pos - 1) - 1     # BED start is 0-based
+        return i >= 0 and pos <= ends[chrom][i]
+    return inside
 
 
 def _read_vcf_keys(path: Path, region: Optional[str] = None) -> Set[Tuple]:
