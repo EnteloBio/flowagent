@@ -18,6 +18,7 @@ Design notes:
 from __future__ import annotations
 
 import copy
+import functools
 import gzip
 import os
 import random
@@ -88,13 +89,38 @@ class Fault:
     expected: str = ""
 
     def missing_tools(self) -> list:
-        return [t for t in self.requires if shutil.which(t) is None]
+        return [t for t in self.requires if not tool_usable(t)]
 
     def diagnosis_matches(self, recovery_result: Optional[Dict[str, Any]]) -> bool:
         if not recovery_result:
             return False
         diag = recovery_result.get("recovery_diagnosis") or ""
         return diagnosis_matches(diag, self.diagnosis_regex)
+
+
+# ── Tool availability ────────────────────────────────────────────────
+# A tool on PATH is not necessarily usable: a binary can fail to load its
+# shared libraries (exit 127), and an unrelated program can carry the same
+# name (a Python package called ``fastqc`` shadows FastQC under strict conda
+# channel priority). Faults whose tools cannot actually run are skipped.
+_PROBE_ARGS = {"kallisto": ["version"], "bwa": []}
+_PROBE_EXPECT = {"fastqc": "FastQC v", "kallisto": "kallisto"}
+
+
+@functools.lru_cache(maxsize=None)
+def tool_usable(tool: str) -> bool:
+    exe = shutil.which(tool)
+    if exe is None:
+        return False
+    try:
+        p = subprocess.run([exe, *_PROBE_ARGS.get(tool, ["--version"])],
+                           capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    if p.returncode in (126, 127):
+        return False
+    want = _PROBE_EXPECT.get(tool)
+    return want is None or want in (p.stdout + p.stderr)
 
 
 # ── Helpers ───────────────────────────────────────────────────────
