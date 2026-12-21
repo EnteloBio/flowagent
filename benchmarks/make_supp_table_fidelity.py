@@ -50,12 +50,12 @@ def _num(v: Any) -> float:
 
 
 def _mean(vals: List[float]) -> str:
-    vals = [v for v in vals if v == v]
+    vals = [v for v in vals if not math.isnan(v)]
     return f"{sum(vals) / len(vals):.3f}" if vals else ""
 
 
 def _count(vals: List[float]) -> str:
-    vals = [v for v in vals if v == v]
+    vals = [v for v in vals if not math.isnan(v)]
     return f"{sum(vals) / len(vals):.0f}" if vals else ""
 
 

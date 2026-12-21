@@ -157,7 +157,7 @@ def compare_peak_bed(candidate: Path, reference: Path,
     nan = float("nan")
     prec = matched / len(cand) if len(cand) and not degenerate else nan
     rec = ref_matched / len(refr) if len(refr) else nan
-    f1 = 2 * prec * rec / (prec + rec) if prec == prec and rec == rec and prec + rec > 0 else nan
+    f1 = 2 * prec * rec / (prec + rec) if not np.isnan(prec) and not np.isnan(rec) and prec + rec > 0 else nan
     return {
         "n_candidate":  len(cand),
         "n_reference":  len(refr),

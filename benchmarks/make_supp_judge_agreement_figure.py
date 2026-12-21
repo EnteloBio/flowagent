@@ -171,7 +171,6 @@ def main():
     print("\n".join(L))
 
 
-_ORIG = {}
 
 
 def json_two(k, A, m):
