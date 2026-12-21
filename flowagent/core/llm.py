@@ -777,14 +777,13 @@ Use the exact sample name '{sample_name}' for output directories.""",
     ) -> List[Dict[str, Any]]:
         """Check every download URL in a plan before it runs and repair missing ones.
 
-        Models asked for a reference or aligner index sometimes write a
-        plausible file name on a real host (for example
-        ``genome-idx.s3.amazonaws.com/bt/grch38_mka.tar.gz``) that does not
-        exist. The download then fails hours into a run and the recovery
-        loop, which cannot know the right address, gives up. Here each
-        literal URL is checked first; for those the server reports as
-        missing the model is shown the failure together with the addresses
-        this package has verified, and asked to rewrite the affected steps.
+        A plan can contain a download address that looks plausible but does
+        not exist on the server. Without this check the download fails
+        part-way through a run, and the recovery loop, which has no way to
+        know the right address, gives up. Here each literal URL is checked
+        first; for those the server reports as unavailable the model is
+        shown the failure together with the addresses this package has
+        verified, and asked to rewrite the affected steps.
 
         Returns the (possibly repaired) steps. URLs that are still missing
         after ``max_rounds`` are logged as errors and listed on the first

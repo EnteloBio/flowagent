@@ -8,7 +8,7 @@ from flowagent.core import live_catalog
 from flowagent.core.llm import LLMInterface
 from flowagent.core.reference_registry import PREBUILT_BOWTIE2_INDEXES
 
-BAD = "https://genome-idx.s3.amazonaws.com/bt/grch38_mka.tar.gz"
+BAD = "https://indexes.example.org/bowtie2/human_index_v1.tar.gz"   # a made-up address; its status is mocked
 GOOD = PREBUILT_BOWTIE2_INDEXES["GRCh38"]
 
 
@@ -17,7 +17,7 @@ def _plan(url=BAD):
         {"name": "create_directories", "command": "mkdir -p raw_data/index results", "dependencies": []},
         {"name": "download_index", "command": f"curl -fSL -o raw_data/index/idx.tar.gz {url} && tar -xzf raw_data/index/idx.tar.gz -C raw_data/index",
          "dependencies": ["create_directories"], "outputs": ["raw_data/index"]},
-        {"name": "align", "command": "bowtie2 -x raw_data/index/grch38_mka -U reads.fq.gz -S out.sam", "dependencies": ["download_index"]},
+        {"name": "align", "command": "bowtie2 -x raw_data/index/human_index_v1 -U reads.fq.gz -S out.sam", "dependencies": ["download_index"]},
         {"name": "fetch_list", "command": "curl -s 'https://www.encodeproject.org/experiments/${ACC}/?format=json' > meta.json", "dependencies": []},
     ]
 
@@ -83,8 +83,8 @@ def test_unreachable_server_is_not_treated_as_missing(llm, monkeypatch):
 
 def test_refused_download_counts_as_unavailable_and_fallback_chain_is_replaced(llm, monkeypatch):
     from flowagent.core.reference_registry import VERIFIED_REFERENCE_URLS
-    a = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.15_GRCh38/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna.gz"
-    b = "https://storage.googleapis.com/genomics-public-data/references/GRCh38/chr20.fa.gz"
+    a = "https://mirror-one.example.org/references/human_genome.fa.gz"   # made-up addresses; statuses are mocked
+    b = "https://mirror-two.example.org/references/human_genome.fa.gz"
     good = next(v for k, v in VERIFIED_REFERENCE_URLS.items() if "analysis set" in k)
     status = {a: 404, b: 403, good: 200}
     async def fake_status(url, **_):
