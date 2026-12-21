@@ -1,5 +1,6 @@
 """Google Gemini provider (Gemini 2.5 family)."""
 
+import re
 import json
 import logging
 from typing import Any, AsyncIterator, Dict, List, Optional
@@ -16,7 +17,7 @@ class GoogleProvider(LLMProvider):
     def __init__(
         self,
         api_key: str,
-        model: str = "gemini-2.5-flash",
+        model: str = "gemini-3.8-flash",
     ):
         try:
             from google import genai
@@ -44,6 +45,45 @@ class GoogleProvider(LLMProvider):
                 contents.append({"role": role, "parts": [{"text": m["content"]}]})
         return contents, "\n".join(system_parts) if system_parts else None
 
+    # JSON-Schema keywords the Gemini API rejects with INVALID_ARGUMENT.
+    _UNSUPPORTED_SCHEMA_KEYS = frozenset({"additionalProperties", "$schema", "title"})
+
+    @classmethod
+    def _clean_schema(cls, schema: Any) -> Any:
+        """Return *schema* without keywords Gemini does not accept.
+
+        FlowAgent's tool and response schemas are written for OpenAI strict
+        mode (``additionalProperties: false``), which Gemini refuses.
+        """
+        if isinstance(schema, dict):
+            return {
+                k: (
+                    {name: cls._clean_schema(sub) for name, sub in v.items()}
+                    if k == "properties" and isinstance(v, dict)
+                    else cls._clean_schema(v)
+                )
+                for k, v in schema.items()
+                if k not in cls._UNSUPPORTED_SCHEMA_KEYS
+            }
+        if isinstance(schema, list):
+            return [cls._clean_schema(v) for v in schema]
+        return schema
+
+    @staticmethod
+    def _accepts_temperature(model: str) -> bool:
+        """Sampling parameters were deprecated in July 2026: Gemini 3.6 and
+        later (including every Gemini 4 model) ignore custom values and
+        answer with deprecation warnings, so they are not sent."""
+        m = re.match(r"(?:models/)?gemini-(\d+)(?:\.(\d+))?", (model or "").lower())
+        if not m:
+            return True
+        return (int(m.group(1)), int(m.group(2) or 0)) < (3, 6)
+
+    def _sampling(self, model: Optional[str], temperature: float) -> Dict[str, Any]:
+        if self._accepts_temperature(self._model(model)):
+            return {"temperature": temperature}
+        return {}
+
     async def chat(
         self,
         messages: List[Dict[str, str]],
@@ -53,7 +93,7 @@ class GoogleProvider(LLMProvider):
         max_tokens: Optional[int] = None,
     ) -> ProviderResponse:
         contents, system_instruction = self._to_genai_contents(messages)
-        config: Dict[str, Any] = {"temperature": temperature}
+        config: Dict[str, Any] = self._sampling(model, temperature)
         if max_tokens:
             config["max_output_tokens"] = max_tokens
         if system_instruction:
@@ -95,12 +135,12 @@ class GoogleProvider(LLMProvider):
             gemini_declarations.append(self.genai.types.FunctionDeclaration(
                 name=fn["name"],
                 description=fn.get("description", ""),
-                parameters=fn.get("parameters", {}),
+                parameters=self._clean_schema(fn.get("parameters", {})),
             ))
 
         gemini_tools = [self.genai.types.Tool(function_declarations=gemini_declarations)]
         config: Dict[str, Any] = {
-            "temperature": temperature,
+            **self._sampling(model, temperature),
             "tools": gemini_tools,
         }
         if system_instruction:
@@ -141,9 +181,9 @@ class GoogleProvider(LLMProvider):
     ) -> ProviderResponse:
         contents, system_instruction = self._to_genai_contents(messages)
         config: Dict[str, Any] = {
-            "temperature": temperature,
+            **self._sampling(model, temperature),
             "response_mime_type": "application/json",
-            "response_schema": response_schema,
+            "response_schema": self._clean_schema(response_schema),
         }
         if system_instruction:
             config["system_instruction"] = system_instruction
@@ -174,7 +214,7 @@ class GoogleProvider(LLMProvider):
         temperature: float = 0.2,
     ) -> AsyncIterator[str]:
         contents, system_instruction = self._to_genai_contents(messages)
-        config: Dict[str, Any] = {"temperature": temperature}
+        config: Dict[str, Any] = self._sampling(model, temperature)
         if system_instruction:
             config["system_instruction"] = system_instruction
 

@@ -51,6 +51,66 @@ _SHELL_TOKENS = {
 _SEG_SPLIT = re.compile(r"(?:\|\||&&|;|\||&)")
 
 
+# Set while a rule runs: True when the command being checked reads the
+# output of the previous command through a pipe (``aligner | samtools sort``).
+_PIPED_IN = False
+
+# ``tool --version`` / ``tool --help`` print information and need no inputs.
+_INFO_ONLY = {"--version", "-version", "--help", "-h", "-V", "version", "help"}
+
+
+def _segments(command: str) -> List[Tuple[str, bool]]:
+    """Split ``command`` into ``(segment, reads_from_pipe)`` pairs.
+
+    Quote-aware: operators inside quotes (``awk '$3 != "chrM" || ...'``) do
+    not split, and an unquoted newline ends a command. The earlier
+    regex split broke quoted awk/sed programs apart and could not tell a
+    command fed by a pipe from one missing its input file.
+    """
+    out: List[Tuple[str, bool]] = []
+    buf: List[str] = []
+    quote: Optional[str] = None
+    piped = False
+    i, n = 0, len(command)
+
+    def flush(next_piped: bool) -> None:
+        nonlocal piped
+        seg = "".join(buf).strip()
+        if seg:
+            out.append((seg, piped))
+        buf.clear()
+        piped = next_piped
+
+    while i < n:
+        ch = command[i]
+        if quote:
+            if ch == "\\" and quote == '"' and i + 1 < n:
+                buf.append(command[i:i + 2]); i += 2; continue
+            buf.append(ch)
+            if ch == quote:
+                quote = None
+            i += 1; continue
+        if ch in "'\"":
+            quote = ch; buf.append(ch); i += 1; continue
+        if ch == "\\" and i + 1 < n:
+            if command[i + 1] == "\n":          # line continuation
+                buf.append(" "); i += 2; continue
+            buf.append(command[i:i + 2]); i += 2; continue
+        two = command[i:i + 2]
+        if two in ("||", "&&"):
+            flush(False); i += 2; continue
+        if ch == "|":
+            flush(True); i += 1
+            if i < n and command[i] == "&":      # ``|&``
+                i += 1
+            continue
+        if ch in ";\n" or (ch == "&" and command[i - 1:i] != ">" and command[i + 1:i + 2] != ">"):
+            flush(False); i += 1; continue
+        buf.append(ch); i += 1
+    flush(False)
+    return out
+
+
 def _segment_tokens(seg: str) -> List[str]:
     """Lex one shell segment into argv tokens.
 
@@ -96,8 +156,14 @@ def _has_any_flag(argv: Sequence[str], flags: Sequence[str]) -> bool:
     return False
 
 
-def _has_input_path(argv: Sequence[str]) -> bool:
-    """Heuristic: at least one positional argument that isn't a flag."""
+def _has_input_path(argv: Sequence[str],
+                    bool_flags: Sequence[str] = ()) -> bool:
+    """Heuristic: at least one positional argument that isn't a flag.
+
+    ``bool_flags`` are short options that take no value (``samtools view
+    -h -b``); without them ``-h in.bam`` was read as "option -h with value
+    in.bam" and the real input went unseen.
+    """
     saw = False
     skip_next = False
     for tok in argv:
@@ -106,7 +172,8 @@ def _has_input_path(argv: Sequence[str]) -> bool:
             continue
         if tok.startswith("-") and tok not in {"-"}:
             # ``-o foo`` style — eat the value too if not =-form.
-            if "=" not in tok and not tok.startswith("--"):
+            if ("=" not in tok and not tok.startswith("--")
+                    and not (len(tok) >= 2 and all(("-" + c) in bool_flags for c in tok[1:]))):
                 skip_next = True
             continue
         saw = True
@@ -131,7 +198,8 @@ def _kallisto_rule(argv: List[str]) -> Optional[str]:
         if not _has_any_flag(rest, ["-o", "--output-dir"]):
             return "kallisto quant needs -o/--output-dir"
         return None
-    if sub in {"bus", "pseudo"}:
+    if sub in {"bus", "pseudo", "quant-tcc", "h5dump", "inspect",
+               "version", "cite", "merge"}:
         return None
     return f"unknown kallisto subcommand: {sub}"
 
@@ -218,23 +286,39 @@ def _minimap2_rule(argv: List[str]) -> Optional[str]:
     return None
 
 
+# samtools short options that take no value (view/sort/fixmate/markdup/index).
+_SAMTOOLS_BOOL_FLAGS = {"-h", "-H", "-b", "-C", "-S", "-u", "-1", "-c", "-n",
+                        "-M", "-r", "-p", "-B",
+                        "-X", "-P"}
+
+
 def _samtools_rule(argv: List[str]) -> Optional[str]:
     if not argv:
         return "samtools invoked with no subcommand"
     sub = argv[0]
+    # Every subcommand of samtools 1.21 (``samtools --help``), plus
+    # ``rmdup``, which older releases shipped. The list used to omit real
+    # subcommands such as ``collate`` and ``coverage``, so correct commands
+    # were scored as malformed.
     known = {
-        "view", "sort", "index", "merge", "faidx", "fasta", "fastq",
-        "stats", "flagstat", "idxstats", "mpileup", "depth", "tview",
-        "split", "bedcov", "calmd", "rmdup", "markdup", "addreplacerg",
-        "fixmate", "phase", "consensus", "ampliconclip", "reheader",
-        "dict", "quickcheck", "head",
+        "dict", "faidx", "fqidx", "index", "calmd", "fixmate", "reheader",
+        "targetcut", "addreplacerg", "markdup", "ampliconclip", "collate",
+        "cat", "consensus", "merge", "mpileup", "sort", "split",
+        "quickcheck", "fastq", "fasta", "import", "reference", "reset",
+        "bedcov", "coverage", "depth", "flagstat", "idxstats", "cram-size",
+        "phase", "stats", "ampliconstats", "checksum", "flags", "head",
+        "tview", "view", "depad", "samples", "rmdup", "help", "version",
     }
     if sub not in known:
         return f"unknown samtools subcommand: {sub}"
     rest = argv[1:]
+    reads_stdin = {"sort", "view", "stats", "flagstat", "markdup", "fixmate"}
     if sub in {"sort", "view", "index", "stats", "flagstat", "markdup",
-              "fixmate", "merge"} and not _has_input_path(rest):
-        return f"samtools {sub} needs an input BAM/SAM/CRAM"
+              "fixmate", "merge"} and not _has_input_path(rest, _SAMTOOLS_BOOL_FLAGS):
+        # ``aligner | samtools sort -o out.bam`` reads the stream; that is
+        # the normal way these subcommands are used.
+        if not (_PIPED_IN and sub in reads_stdin):
+            return f"samtools {sub} needs an input BAM/SAM/CRAM"
     return None
 
 
@@ -243,11 +327,12 @@ def _gatk_rule(argv: List[str]) -> Optional[str]:
         return "gatk invoked with no subcommand"
     sub = argv[0]
     rest = argv[1:]
+    # Tools for which GATK4 itself requires --reference. VariantFiltration,
+    # SelectVariants and CountReads take it optionally and AnalyzeCovariates
+    # does not take it at all, so they are no longer listed.
     walker_needs_R = {
         "HaplotypeCaller", "Mutect2", "BaseRecalibrator",
-        "ApplyBQSR", "FilterMutectCalls", "VariantFiltration",
-        "CountReads", "AnalyzeCovariates", "SelectVariants",
-        "GenomicsDBImport", "CreateSequenceDictionary",
+        "FilterMutectCalls", "GenomicsDBImport", "CreateSequenceDictionary",
     }
     if sub in walker_needs_R:
         if sub != "CreateSequenceDictionary" and not _has_any_flag(
@@ -260,12 +345,16 @@ def _gatk_rule(argv: List[str]) -> Optional[str]:
 def _bcftools_rule(argv: List[str]) -> Optional[str]:
     if not argv:
         return "bcftools invoked with no subcommand"
+    # Every subcommand of bcftools 1.23 (``bcftools --help``); plugins may
+    # also be called as ``bcftools +name``.
     known = {
-        "annotate", "call", "concat", "consensus", "convert",
-        "csq", "filter", "gtcheck", "index", "isec", "merge",
-        "mpileup", "norm", "plugin", "query", "reheader",
-        "roh", "sort", "stats", "view",
+        "annotate", "call", "cnv", "concat", "consensus", "convert",
+        "csq", "filter", "gtcheck", "head", "index", "isec", "merge",
+        "mpileup", "norm", "plugin", "polysomy", "query", "reheader",
+        "roh", "sort", "stats", "view", "help", "version",
     }
+    if argv[0].startswith("+"):
+        return None
     if argv[0] not in known:
         return f"unknown bcftools subcommand: {argv[0]}"
     return None
@@ -381,10 +470,15 @@ def _flye_rule(argv: List[str]) -> Optional[str]:
 
 
 def _busco_rule(argv: List[str]) -> Optional[str]:
+    # ``busco --download <lineage>`` and ``--list-datasets`` take no input.
+    if _has_any_flag(argv, ["--download", "--list-datasets"]):
+        return None
     if not _has_any_flag(argv, ["-i", "--in"]):
         return "busco needs -i/--in"
-    if not _has_any_flag(argv, ["-l", "--lineage_dataset"]):
-        return "busco needs -l/--lineage_dataset"
+    # A lineage is given explicitly or chosen by BUSCO's auto-lineage modes.
+    if not _has_any_flag(argv, ["-l", "--lineage_dataset", "--auto-lineage",
+                                "--auto-lineage-euk", "--auto-lineage-prok"]):
+        return "busco needs -l/--lineage_dataset or --auto-lineage"
     return None
 
 
@@ -468,10 +562,18 @@ def validate_command(command: str) -> List[Tuple[str, Optional[str]]]:
     out: List[Tuple[str, Optional[str]]] = []
     if not command:
         return out
-    for seg in _SEG_SPLIT.split(command):
+    if "<<" in command:
+        # Heredoc bodies are data (script text), not commands to validate.
+        from harness.metrics import split_heredocs
+        command = split_heredocs(command)[0]
+    global _PIPED_IN
+    for seg, piped in _segments(command):
         tokens = _strip_env_assignments(_segment_tokens(seg))
         if not tokens:
             continue
+        if len(tokens) > 1 and all(t in _INFO_ONLY for t in tokens[1:]):
+            continue                      # ``samtools --version`` etc.
+        _PIPED_IN = piped
         first = _basename(tokens[0]).rstrip(":,;")
         if first in _SHELL_TOKENS or first.startswith("-"):
             continue

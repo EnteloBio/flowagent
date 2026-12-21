@@ -133,6 +133,8 @@ class CompetitorResult:
     cost_usd: float = 0.0
     raw_output: Optional[str] = None
     error: Optional[str] = None
+    #: Model id(s) the system reported having used, ";"-joined, when known.
+    models_served: str = ""
 
 
 class Competitor(ABC):
@@ -201,10 +203,7 @@ class FlowAgentCompetitor(Competitor):
             set_provider(self.model_cfg)
 
         ctx = PipelineContext(
-            input_files=(context or {}).get(
-                "input_files",
-                ["HBR_Rep1_R1.fastq.gz", "HBR_Rep1_R2.fastq.gz"],
-            ),
+            input_files=list((context or {}).get("input_files") or []),
             paired_end=(context or {}).get("paired_end", True),
             organism=(context or {}).get("organism", "human"),
             genome_build=(context or {}).get("genome_build", "GRCh38"),
@@ -213,6 +212,9 @@ class FlowAgentCompetitor(Competitor):
 
         t0 = time.perf_counter()
         llm = LLMInterface()
+        if self.model_cfg:
+            from bench_planning import assert_model_identity
+            assert_model_identity(llm.provider)
         tracker = _TokenTracker(llm.provider)
         llm.provider = tracker
         try:
@@ -326,6 +328,7 @@ class BioMasterCompetitor(Competitor):
             cost_usd=float(envelope.get("cost_usd") or 0.0),
             raw_output=json.dumps(envelope)[:20_000],
             error=envelope.get("error"),
+            models_served=";".join(envelope.get("models_served") or []),
         )
 
     async def _invoke_shim(self, prompt: str, context) -> Dict[str, Any]:
@@ -436,6 +439,7 @@ class AutoBACompetitor(Competitor):
             cost_usd=float(envelope.get("cost_usd") or 0.0),
             raw_output=json.dumps(envelope)[:20_000],
             error=envelope.get("error"),
+            models_served=";".join(envelope.get("models_served") or []),
         )
 
     async def _invoke_shim(self, prompt: str, context) -> Dict[str, Any]:
@@ -538,6 +542,7 @@ class BiomniCompetitor(Competitor):
             cost_usd=float(envelope.get("cost_usd") or 0.0),
             raw_output=json.dumps(envelope)[:20_000],
             error=envelope.get("error"),
+            models_served=";".join(envelope.get("models_served") or []),
         )
 
     async def _invoke_shim(self, prompt: str, context) -> Dict[str, Any]:
@@ -676,6 +681,7 @@ class ClaudeCodeCompetitor(Competitor):
             cost_usd=float(envelope.get("cost_usd") or 0.0),
             raw_output=json.dumps(envelope)[:20_000],
             error=envelope.get("error"),
+            models_served=";".join(envelope.get("models_served") or []),
         )
 
     async def _invoke_shim(self, prompt: str, context) -> Dict[str, Any]:
@@ -816,6 +822,7 @@ class EdisonCompetitor(Competitor):
             cost_usd=float(envelope.get("cost_usd") or 0.0),
             raw_output=json.dumps(envelope)[:20_000],
             error=envelope.get("error"),
+            models_served=";".join(envelope.get("models_served") or []),
         )
 
     async def _invoke_shim(self, prompt: str, context) -> Dict[str, Any]:
@@ -944,6 +951,7 @@ _PROVIDER_ENV_VARS = {
     "anthropic": "ANTHROPIC_API_KEY",
     "google":    "GOOGLE_API_KEY",
     "ollama":    None,
+    "bedrock":   None,  # AWS credential chain + AWS_REGION
 }
 
 
@@ -1011,12 +1019,33 @@ class RawLLMCompetitor(Competitor):
         return {}
 
     def _provider_name(self) -> str:
-        # Local import to avoid hard coupling at module load.
+        # Prefer models.yaml provider so Bedrock-hosted models are not
+        # mis-routed via prefix heuristics (e.g. mistral* → ollama).
+        cfg = self._model_cfg()
+        if cfg.get("provider"):
+            return str(cfg["provider"])
+        try:
+            from harness.model_registry import provider_for_model_id
+            mapped = provider_for_model_id(self.model_id)
+            if mapped:
+                return mapped
+        except Exception:
+            pass
         from flowagent.core.providers.registry import _infer_provider
         return _infer_provider(self.model_id)
 
     def available(self) -> Tuple[bool, str]:
-        env_var = _PROVIDER_ENV_VARS.get(self._provider_name())
+        provider = self._provider_name()
+        if provider == "bedrock":
+            region = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
+            if not region:
+                return False, "AWS_REGION not set for raw Bedrock model"
+            try:
+                import boto3  # noqa: F401
+            except ImportError:
+                return False, "boto3 not installed (pip install 'flowagent[bedrock]')"
+            return True, ""
+        env_var = _PROVIDER_ENV_VARS.get(provider)
         if env_var and not os.environ.get(env_var):
             return False, f"{env_var} not set for raw {self.model_id}"
         return True, ""
@@ -1027,15 +1056,25 @@ class RawLLMCompetitor(Competitor):
         bench_dir = Path(__file__).resolve().parent.parent
         sys.path.insert(0, str(bench_dir))
         from bench_planning import _TokenTracker  # noqa: E402
+        from harness.prompt_inputs import describe_inputs
 
         provider_name = self._provider_name()
         env_var = _PROVIDER_ENV_VARS.get(provider_name)
         api_key = os.environ.get(env_var) if env_var else None
+        model_cfg = self._model_cfg()
+        api_model = model_cfg.get("api_id") or self.model_id
+        provider_kwargs = {}
+        if provider_name == "bedrock":
+            if model_cfg.get("region"):
+                provider_kwargs["region"] = model_cfg["region"]
+            from flowagent.core.providers.bedrock_models import resolve_bedrock_model
+            api_model = resolve_bedrock_model(api_model)
 
         t0 = time.perf_counter()
         try:
             provider = create_provider(
-                provider_name, model=self.model_id, api_key=api_key,
+                provider_name, model=api_model, api_key=api_key,
+                **provider_kwargs,
             )
             tracker = _TokenTracker(provider)
             resp = await tracker.chat(
@@ -1043,9 +1082,11 @@ class RawLLMCompetitor(Competitor):
                     {"role": "system",
                      "content": _select_raw_llm_system_prompt(
                          dag_aware=self.with_dag)},
-                    {"role": "user", "content": prompt},
+                    {"role": "user", "content": (
+                        f"{prompt}\n\n{describe_inputs(context)}"
+                        if context is not None else prompt)},
                 ],
-                model=self.model_id,
+                model=api_model,
             )
             content = _strip_code_fences(resp.content or "")
             try:
@@ -1089,9 +1130,9 @@ class RawLLMCompetitor(Competitor):
 # span providers (OpenAI, Anthropic, Google) without including the most
 # expensive premium-reasoning tier.
 DEFAULT_RAW_FRONTIER_MODELS = (
-    "gpt-5.4",
-    "claude-opus-4-8",
-    "gemini-2.5-pro",
+    "gpt-6.2-sol",
+    "claude-opus-5-5",
+    "gemini-4-carbon",
 )
 
 

@@ -22,11 +22,14 @@ _detect_py := $(shell \
 	  echo $$PY; \
 	fi)
 PY          ?= $(_detect_py)
-MODEL       ?= gpt-4.1
+MODEL       ?= gpt-6.2-sol
 # ``make ablation MODEL=$MODEL`` with an unset shell $MODEL overrides MODEL ?=
 # above with an empty value → bench_*.py runs every model in models.yaml.
-EFFECTIVE_MODELS := $(if $(MODELS),$(MODELS),$(if $(strip $(MODEL)),$(MODEL),gpt-4.1))
+EFFECTIVE_MODELS := $(if $(MODELS),$(MODELS),$(if $(strip $(MODEL)),$(MODEL),gpt-6.2-sol))
 JUDGE       ?= gpt-5.4
+# Interpretation judges: one per provider; an answer is graded only by the
+# judges from providers other than the answering model's.
+JUDGES      ?= gpt-6.2-sol,claude-opus-5-5,gemini-4-carbon
 REPLICATES  ?= 3
 TIMEOUT     ?=
 SEEDS       ?= 5
@@ -42,7 +45,7 @@ ifeq ($(shell $(PY) -c "import openai" 2>/dev/null && echo ok),)
 $(error $(PY) is missing the openai package. Run: conda activate flowagent  OR  pip install -e ..)
 endif
 
-.PHONY: all all-sweep smoke plan plan-all recovery gen exec competitors competitors-all ablation ablation-pilot ablation-figure ablation-summary-figure reflection reflection-pilot reflection-figure competitor-dag-ablation competitor-dag-ablation-pilot competitor-dag-figure validator-ablation validator-ablation-pilot validator-figure cove-ablation cove-ablation-pilot cove-figure tool-hint-ablation tool-hint-ablation-pilot tool-hint-figure fidelity fidelity-run references install-r-deps interpretation judge-calibration-figure rescore rescore-all merge prune-models report test clean help refresh-tools
+.PHONY: all all-sweep smoke plan plan-all recovery gen exec competitors competitors-all ablation ablation-pilot ablation-figure ablation-summary-figure reflection reflection-pilot reflection-figure competitor-dag-ablation competitor-dag-ablation-pilot competitor-dag-figure validator-ablation validator-ablation-pilot validator-figure cove-ablation cove-ablation-pilot cove-figure tool-hint-ablation tool-hint-ablation-pilot tool-hint-figure routing-ablation inference-baseline fidelity fidelity-run references install-r-deps interpretation judge-calibration-figure rescore rescore-all merge prune-models report test clean help refresh-tools
 
 help:
 	@echo "FlowAgent benchmark targets:"
@@ -57,7 +60,7 @@ help:
 	@echo "  make references   - Materialise gold-standard outputs for Benchmarks F/G (run once; see references/README.md)"
 	@echo "  make fidelity-run - Benchmark F: run FlowAgent on fidelity cases + score vs references (slow; hours per cell)"
 	@echo "  make fidelity     - Benchmark F: score-only over $(RESULTS_DIR)/fidelity_runs (no LLM calls)"
-	@echo "  make interpretation - Benchmark G: biological-interpretation quality (MODEL + JUDGE=$(JUDGE); needs references)"
+	@echo "  make interpretation - Benchmark G: biological-interpretation quality (MODEL + JUDGES=$(JUDGES); needs references)"
 	@echo "  make ablation     - Benchmark H: DAG-aware vs DAG-blind planner ablation (66 prompts × replicates × 2 arms)"
 	@echo "  make ablation-pilot - Benchmark H smoke: 5 prompts × 1 replicate × 2 arms (validates the ablation pipeline)"
 	@echo "  make ablation-figure ABLATION_DIR=results/ablation/<ts> - render figure_ablation.pdf + stats_ablation.tsv"
@@ -135,12 +138,12 @@ exec:
 #       # FlowAgent only -- no third-party shims, no raw baselines.
 #   make competitors COMPETITORS=flowagent,claude_code RAW_MODELS=""
 #       # Plan-only head-to-head, no raw lanes.
-#   make competitors RAW_MODELS="gpt-4.1,claude-haiku-4-5"
+#   make competitors RAW_MODELS="gpt-6.2-sol,claude-haiku-5-5"
 #       # Default competitors + a custom raw-LLM lane set.
 #
 # The opt-in lane ``edison`` is excluded from the default sweep; name it
 # explicitly via COMPETITORS=...,edison or use ``make competitors-all``.
-RAW_MODELS ?= gpt-5.4,claude-opus-4-8,gemini-2.5-pro
+RAW_MODELS ?= gpt-6.2-sol,claude-opus-5-5,gemini-4-carbon
 COMPETITORS_FLAG := $(if $(COMPETITORS),--competitors=$(COMPETITORS),)
 competitors:
 	$(PY) bench_competitors.py --model=$(MODEL) --replicates=$(REPLICATES) \
@@ -364,6 +367,27 @@ tool-hint-ablation-pilot:
 	    --limit=5 \
 	    --out=$(RESULTS_DIR)
 
+# Routing check for the tool-inference tier: current planner (hint_on)
+# against the pre-revision always-binding template and allowlist
+# (hint_strict), same prompts and replicates.
+routing-ablation:
+	$(PY) bench_tool_hint_ablation.py \
+	    --models=$(EFFECTIVE_MODELS) \
+	    --replicates=$(REPLICATES) \
+	    --tier=inference \
+	    --arms=hint_on,hint_strict \
+	    --out=$(RESULTS_DIR)
+
+# Scaffold-free baseline on the tool-inference tier: the same prompts sent
+# straight to each model, next to FlowAgent on MODEL. Without this the
+# inference tier cannot separate model ability from scaffold behaviour.
+inference-baseline:
+	$(PY) bench_competitors.py --model=$(MODEL) --replicates=$(REPLICATES) \
+	    --competitors=flowagent \
+	    --raw-models="$(RAW_MODELS)" \
+	    --tier=inference \
+	    --out=$(RESULTS_DIR)
+
 TOOL_HINT_DIR ?= $(shell ls -td $(RESULTS_DIR)/tool_hint_ablation/*/ 2>/dev/null | head -1)
 tool-hint-figure:
 	@if [ -z "$(TOOL_HINT_DIR)" ]; then \
@@ -407,7 +431,7 @@ install-r-deps:
 
 # Benchmark G — biological-interpretation quality
 interpretation:
-	$(PY) bench_interpretation.py --model=$(MODEL) --judge=$(JUDGE) $(EXTRA)
+	$(PY) bench_interpretation.py --model=$(MODEL) --judges=$(JUDGES) $(EXTRA)
 
 # Render judge_calibration.pdf from the latest judge_calibration.py run.
 CAL_DIR ?= $(shell ls -td $(RESULTS_DIR)/judge_calibration/*/ 2>/dev/null | head -1)

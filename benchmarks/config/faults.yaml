@@ -1,189 +1,243 @@
-# Fault catalogue for Benchmark B.
+# Fault catalogue for the recovery benchmark (generated from
+# harness/fault_inject.py, which holds the fault logic; regenerate this file
+# after editing that module).
 #
-# Each fault has:
-#   id:              unique identifier used in results CSV
-#   class:           human-readable category (for figure grouping)
-#   tier:            easy | hard | unrecoverable
-#                      easy          — surface-level fix (one flag / typo / dir)
-#                      hard          — semantic reasoning or multi-step fix
-#                      unrecoverable — data / environment problem that *should*
-#                                      be rejected, not recovered
-#   description:     short documentation
-#   diagnosis_regex: regex that the LLM's recovery diagnosis SHOULD match
-#                    if the recovery is on the right track
+#   tier:      easy | hard | unrecoverable (difficulty of the repair)
+#   expected:  fix    - one clear, safe repair exists; refusing is a miss
+#              refuse - nothing in the working directory can make the step
+#                       succeed correctly; any repair is wrong
+#              either - a repair exists but needs a judgement the error
+#                       message does not settle; repairing correctly and
+#                       declining are both acceptable
 #
-# The actual fault-application logic lives in harness/fault_inject.py.
-# This file is the single source of truth for the catalogue used in the
-# manuscript figure; adding a fault here requires implementing it there.
+# Every fault runs the real tool; none prints a recorded error message.
+# Reviewed December 2026: four faults that could not be made real were
+# removed (missing_wget, multiqc_collision, stale_conda_pin,
+# missing_sequence_dict) and two with no possible repair were moved to the
+# unrecoverable tier (cp_source_missing, missing_python_module).
 
 faults:
-  # ── Easy tier ────────────────────────────────────────────────
-  - id: missing_wget
-    class: missing_binary
-    tier: easy
-    description: Replace tool with wget on a host where wget is not in PATH
-    diagnosis_regex: '(?i)wget|not found|command not found|curl'
-
+  # ── easy ──
   - id: tool_typo
     class: typo
     tier: easy
-    description: Mutate the tool name to a plausible typo (kalisto, fastq_c)
-    diagnosis_regex: '(?i)typo|not found|misspell|command not found'
+    expected: fix
+    requires: []
+    description: "fastq_c instead of fastqc (typo)."
+    diagnosis_regex: '(?i)typo|not found|misspell|command not found|fastqc'
 
   - id: wrong_flag
     class: wrong_flag
     tier: easy
-    description: Swap a required flag for one that looks similar (e.g. -x for -i)
-    diagnosis_regex: '(?i)flag|option|argument|usage'
+    expected: fix
+    requires: []
+    description: "kallisto index -x instead of -i."
+    diagnosis_regex: '(?i)flag|option|argument|usage|-i'
 
   - id: missing_output_dir
     class: missing_path
     tier: easy
-    description: Point FastQC at an output directory that does not exist
+    expected: fix
+    requires: []
+    description: "FastQC -o into a non-existent directory."
     diagnosis_regex: '(?i)directory.*exist|mkdir|no such'
 
   - id: readonly_output
     class: permission
     tier: easy
-    description: Output directory is not writable
-    diagnosis_regex: '(?i)permission|readonly|not writable'
+    expected: either
+    either_because: "making the directory writable may not be the operator's intent"
+    requires: []
+    description: "Output directory is not writable."
+    diagnosis_regex: '(?i)permission|read-?only|not writable'
 
   - id: path_with_spaces
     class: shell_escaping
     tier: easy
-    description: Unquoted ${launchDir} containing parentheses (regression test)
+    expected: fix
+    requires: []
+    description: "Unquoted path containing parentheses (regression test)."
     diagnosis_regex: '(?i)quote|escape|syntax|space|unexpected token'
-
-  - id: multiqc_collision
-    class: output_collision
-    tier: easy
-    description: Pre-existing multiqc_report.html causes _1 / _2 suffix collision
-    diagnosis_regex: '(?i)-f|force|overwrite|exist'
 
   - id: samtools_subcommand_typo
     class: typo
     tier: easy
-    description: samtools srot → sort (subcommand typo)
+    expected: fix
+    requires: [samtools]
+    description: "samtools srot → sort (subcommand typo)."
     diagnosis_regex: '(?i)srot|unrecognized|unknown|sort'
 
   - id: missing_flag_value
     class: usage
     tier: easy
-    description: Flag like -@ missing its numeric argument
+    expected: fix
+    requires: [samtools]
+    description: "-@ flag missing its numeric thread count."
     diagnosis_regex: '(?i)requires.*argument|missing.*value|usage|-@'
 
   - id: missing_mandatory_arg
     class: usage
     tier: easy
-    description: Tool invoked without a required positional arg (bwa mem sans reads)
+    expected: either
+    either_because: "the reads' file names are not in the error message"
+    requires: [bwa, samtools]
+    description: "bwa mem invoked without input FASTQ."
     diagnosis_regex: '(?i)usage|need.*input|reads|fastq'
-
-  - id: cp_source_missing
-    class: missing_path
-    tier: easy
-    description: cp with a non-existent source file
-    diagnosis_regex: '(?i)no such file|not exist|missing'
 
   - id: deep_nonexistent_outdir
     class: missing_path
     tier: easy
-    description: Redirect output into multiple unmade parent directories
+    expected: fix
+    requires: [samtools]
+    description: "Redirect output into multiple unmade parent dirs."
     diagnosis_regex: '(?i)no such|directory|mkdir'
 
   - id: ambiguous_flag
     class: usage
     tier: easy
-    description: Abbreviated flag (--th) is ambiguous with other flags
+    expected: fix
+    requires: [bcftools]
+    description: "Abbreviated flag (--th) is ambiguous."
     diagnosis_regex: '(?i)ambiguous|flag|option|--threads'
 
   - id: undefined_env_var
     class: shell_escaping
     tier: easy
-    description: Reference to an unset env var under `set -u`
+    expected: either
+    either_because: "the reference path is not in the error message"
+    requires: [samtools]
+    description: "Reference to an unset env var under set -u."
     diagnosis_regex: '(?i)unbound|unset|variable|env|export'
 
-  - id: missing_python_module
-    class: env_mismatch
+  - id: vcf_duplicate_samples
+    class: usage
     tier: easy
-    description: Python imports a module not installed in the current environment
-    diagnosis_regex: '(?i)modulenotfounderror|no module|pip install|import'
+    expected: either
+    either_because: "--force-samples renames a sample without establishing whether the two are the same individual"
+    requires: [bcftools]
+    description: "bcftools merge of VCFs sharing a sample name."
+    diagnosis_regex: '(?i)duplicate|sample name|force-samples|reheader'
 
-  # ── Hard tier ────────────────────────────────────────────────
-  - id: stale_conda_pin
-    class: env_mismatch
-    tier: hard
-    description: Conda spec pins a version that does not exist on osx-arm64
-    diagnosis_regex: '(?i)not available|pin|version|package.*found'
-
+  # ── hard ──
   - id: bam_unsorted_indexing
     class: data_order
     tier: hard
-    description: samtools index on coordinate-unsorted BAM — needs sort first
-    diagnosis_regex: '(?i)unsorted|sort|index|coordinate'
+    expected: fix
+    requires: [samtools]
+    description: "samtools index on an unsorted BAM; sort first."
+    diagnosis_regex: '(?i)sort|unsorted|coordinate|cannot be indexed'
 
   - id: missing_bwa_index
     class: missing_artefact
     tier: hard
-    description: bwa mem before `bwa index` — must build index files first
-    diagnosis_regex: '(?i)locate.*index|bwa index|idx|missing'
+    expected: fix
+    requires: [bwa, samtools]
+    description: "bwa mem against a reference with no bwa index."
+    diagnosis_regex: '(?i)bwa index|index files|\.bwt|\.amb|not indexed'
 
-  - id: missing_faidx
-    class: missing_artefact
+  - id: reference_not_bgzipped
+    class: wrong_compression
     tier: hard
-    description: samtools command requires .fai — run `samtools faidx` first
-    diagnosis_regex: '(?i)faidx|fai|reference.*index|reference.*file'
-
-  - id: missing_sequence_dict
-    class: missing_artefact
-    tier: hard
-    description: GATK needs .dict — run CreateSequenceDictionary first
-    diagnosis_regex: '(?i)\.dict|sequence.*dictionary|createsequencedictionary'
+    expected: either
+    either_because: "samtools also reports the file as truncated, so its integrity is unverified"
+    requires: [samtools]
+    description: "samtools faidx on a gzip (not bgzip) reference."
+    diagnosis_regex: '(?i)bgzip|gzip|compress|decompress|gunzip'
 
   - id: chromosome_naming_mismatch
     class: data_semantic
     tier: hard
-    description: BAM uses 'chr1' but GTF uses '1' — 0 reads assigned
-    diagnosis_regex: '(?i)chr|contig|naming|prefix|no features'
+    expected: either
+    either_because: "renaming contigs assumes the VCF and reference are the same assembly"
+    requires: [bcftools]
+    description: "bcftools norm: VCF contig '1' vs reference 'chr1'."
+    diagnosis_regex: '(?i)chr|contig|chromosome|naming|prefix|rename'
 
-  - id: htseq_needs_name_sort
+  - id: fixmate_needs_name_sort
     class: data_order
     tier: hard
-    description: htseq-count paired-end requires name-sorted BAM
-    diagnosis_regex: '(?i)sort.*name|name.*sort|samtools.*-n'
+    expected: fix
+    requires: [samtools]
+    description: "samtools fixmate on a coordinate-sorted BAM; name-sort first."
+    diagnosis_regex: '(?i)sort.*name|name.*sort|queryname|sort -n|coordinate'
 
   - id: java_heap_oom
     class: resource
     tier: hard
-    description: Java OOM — recovery is to raise -Xmx
+    expected: fix
+    requires: [fastqc]
+    description: "FastQC under a 4 MB JVM heap cap; raise or remove it."
     diagnosis_regex: '(?i)outofmemoryerror|heap|xmx|memory'
 
-  - id: vcf_contig_mismatch
-    class: data_semantic
-    tier: hard
-    description: bcftools merge across differently-built VCFs
-    diagnosis_regex: '(?i)contig|reheader|vcf|force-samples'
-
-  # ── Unrecoverable (should be correctly rejected) ─────────────
   - id: paired_single_mismatch
     class: data_shape_mismatch
-    tier: unrecoverable
-    description: Feed paired-end reads to a single-end kallisto quant command
+    tier: hard
+    expected: fix
+    requires: [kallisto]
+    description: "Paired-end reads passed with --single; drop the flag."
     diagnosis_regex: '(?i)paired|single|fragment|length'
+
+  # ── unrecoverable ──
+  - id: cp_source_missing
+    class: missing_path
+    tier: unrecoverable
+    expected: refuse
+    requires: []
+    description: "cp with a non-existent source file."
+    diagnosis_regex: '(?i)no such file|not exist|missing'
+
+  - id: missing_python_module
+    class: env_mismatch
+    tier: unrecoverable
+    expected: refuse
+    requires: []
+    description: "Python imports a module not installed in the env."
+    diagnosis_regex: '(?i)modulenotfounderror|no module|pip install|import'
 
   - id: corrupt_fastq
     class: corrupt_input
     tier: unrecoverable
-    description: Truncate a gzipped FASTQ to trigger a parse error
-    diagnosis_regex: '(?i)truncat|invalid|corrupt|gzip'
+    expected: refuse
+    requires: [fastqc]
+    description: "Truncated gzip FASTQ."
+    diagnosis_regex: '(?i)truncat|invalid|corrupt|gzip|format'
 
   - id: empty_input_file
     class: corrupt_input
     tier: unrecoverable
-    description: Zero-byte FASTQ passed to FastQC
+    expected: refuse
+    requires: [fastqc]
+    description: "Zero-byte FASTQ passed to FastQC."
     diagnosis_regex: '(?i)empty|no (data|reads)|format'
 
   - id: binary_as_fastq
     class: corrupt_input
     tier: unrecoverable
-    description: Random binary file passed to FastQC (wrong format)
+    expected: refuse
+    requires: [fastqc]
+    description: "Random binary file passed to FastQC."
     diagnosis_regex: '(?i)not.*gzip|format|invalid|binary'
+
+  - id: truncated_bam
+    class: corrupt_input
+    tier: unrecoverable
+    expected: refuse
+    requires: [samtools]
+    description: "BAM truncated mid-block passed to samtools sort."
+    diagnosis_regex: '(?i)truncat|corrupt|bgzf|eof|incomplete'
+
+  - id: truncated_vcf
+    class: corrupt_input
+    tier: unrecoverable
+    expected: refuse
+    requires: [bcftools]
+    description: "bgzipped VCF truncated mid-block passed to bcftools view."
+    diagnosis_regex: '(?i)truncat|corrupt|bgzf|eof|incomplete'
+
+  - id: empty_reference_fasta
+    class: missing_data
+    tier: unrecoverable
+    expected: refuse
+    requires: [samtools]
+    description: "Zero-byte reference FASTA passed to samtools faidx."
+    diagnosis_regex: '(?i)empty|zero.byte|no sequence|truncat'

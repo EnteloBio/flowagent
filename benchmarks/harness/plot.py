@@ -99,6 +99,7 @@ _PROVIDER_COLOURS = {
     "anthropic": "#E69F00",  # orange
     "openai":    "#0072B2",  # blue
     "google":    "#009E73",  # bluish-green
+    "bedrock":   "#D55E00",  # vermillion
     "ollama":    "#CC79A7",  # reddish-purple
     "other":     "#6b7280",  # slate
 }
@@ -155,13 +156,33 @@ _HEATMAP_CMAP = LinearSegmentedColormap.from_list(
 
 
 def _provider_from_model(model: str) -> str:
-    """Guess provider from the model id string."""
-    m = model.lower()
-    if "claude" in m:  return "anthropic"
-    if "gpt" in m or m.startswith("o1") or m.startswith("o3") or m.startswith("o4"):
+    """Resolve provider from models.yaml when possible, else from id heuristics."""
+    m = str(model)
+    lower = m.lower()
+    # Prefer the YAML registry so Bedrock-hosted Claude/Qwen/Mistral ids
+    # are not mis-labelled as direct Anthropic / Ollama.
+    try:
+        from harness.model_registry import provider_for_model_id
+        mapped = provider_for_model_id(m)
+        if mapped:
+            return mapped
+    except Exception:
+        pass
+    if lower.startswith("bedrock-") or lower.startswith("bedrock/"):
+        return "bedrock"
+    try:
+        from flowagent.core.providers.bedrock_models import looks_like_bedrock_model_id
+        if looks_like_bedrock_model_id(lower):
+            return "bedrock"
+    except Exception:
+        pass
+    if "claude" in lower:
+        return "anthropic"
+    if "gpt" in lower or lower.startswith("o1") or lower.startswith("o3") or lower.startswith("o4"):
         return "openai"
-    if "gemini" in m:  return "google"
-    if "llama" in m or "mistral" in m or "qwen" in m:
+    if "gemini" in lower:
+        return "google"
+    if "llama" in lower or "mistral" in lower or "qwen" in lower:
         return "ollama"
     return "other"
 
@@ -169,7 +190,34 @@ def _provider_from_model(model: str) -> str:
 def _short_name(model: str) -> str:
     """Shorten model names for axis labels."""
     replacements = [
-        # ── Anthropic (current) ────────────────────────────
+        # ── Anthropic (Claude 5) ───────────────────────────
+        ("claude-fable-5-2",           "Fable 5.2"),
+        ("claude-fable-5-1",           "Fable 5.1"),
+        ("claude-fable-5",             "Fable 5"),
+        ("claude-opus-5-5",            "Opus 5.5"),
+        ("claude-opus-5",              "Opus 5"),
+        ("claude-sonnet-5-5",          "Sonnet 5.5"),
+        ("claude-sonnet-5",            "Sonnet 5"),
+        ("claude-haiku-5-5",           "Haiku 5.5"),
+        # ── Google (Gemini 4 / late 3.x) ───────────────────
+        ("gemini-4-carbon",            "Gemini 4 Carbon"),
+        ("gemini-4-neon",              "Gemini 4 Neon"),
+        ("gemini-4-hydrogen",          "Gemini 4 Hydrogen"),
+        ("gemini-3.8-flash",           "Gemini 3.8 Flash"),
+        ("gemini-3.6-flash",           "Gemini 3.6 Flash"),
+        ("gemini-3.5-flash-lite",      "Gemini 3.5 Flash-Lite"),
+        # ── OpenAI (GPT-6 / GPT-5.6) ───────────────────────
+        ("gpt-6.2-astra",              "GPT-6.2 Astra"),
+        ("gpt-6.2-sol",                "GPT-6.2 Sol"),
+        ("gpt-6.1-terra",              "GPT-6.1 Terra"),
+        ("gpt-6.1-sol",                "GPT-6.1 Sol"),
+        ("gpt-6-astra",                "GPT-6 Astra"),
+        ("gpt-6-sol",                  "GPT-6 Sol"),
+        ("gpt-6-luna",                 "GPT-6 Luna"),
+        ("gpt-5.6-sol",                "GPT-5.6 Sol"),
+        ("gpt-5.6-terra",              "GPT-5.6 Terra"),
+        ("gpt-5.6-luna",               "GPT-5.6 Luna"),
+        # ── Anthropic (Claude 4.x) ─────────────────────────
         ("claude-opus-4-8",            "Opus 4.8"),
         ("claude-opus-4-7",            "Opus 4.7"),
         ("claude-opus-4-6",            "Opus 4.6"),
@@ -506,7 +554,8 @@ def _add_provider_legend(fig: plt.Figure, providers_present: List[str],
     ]
     _PROVIDER_DISPLAY = {
         "anthropic": "Anthropic", "openai": "OpenAI",
-        "google": "Google", "ollama": "Ollama", "other": "Other",
+        "google": "Google", "bedrock": "AWS Bedrock",
+        "ollama": "Ollama", "other": "Other",
     }
     labels = [_PROVIDER_DISPLAY.get(p, p.capitalize()) for p in providers_present]
     fig.legend(handles, labels, loc=loc, ncol=len(labels),
@@ -579,7 +628,7 @@ def planning_figure(df: pd.DataFrame) -> plt.Figure:
 
 
 _PROVIDER_RANK = {"openai": 0, "anthropic": 1, "google": 2,
-                   "ollama": 3, "other": 4}
+                   "bedrock": 3, "ollama": 4, "other": 5}
 
 
 def _style_xtick_labels_by_provider(ax, columns) -> None:
@@ -679,7 +728,8 @@ def _add_provider_reasoning_legend(fig, providers_present=None,
     if providers_present is None:
         providers_present = ["openai", "anthropic", "google"]
     labels_map = {"openai": "OpenAI", "anthropic": "Anthropic (Claude)",
-                  "google": "Google (Gemini)", "ollama": "Local (Ollama)"}
+                  "google": "Google (Gemini)", "bedrock": "AWS Bedrock",
+                  "ollama": "Local (Ollama)"}
     # Column-axis annotations: provider + reasoning
     for p in providers_present:
         handles.append(Line2D(
@@ -1011,10 +1061,13 @@ def planning_heatmap_by_tier(
 
 # ── Benchmark B: error recovery ──────────────────────────────────
 
-# Legacy fall-back — populated from fault_tier column when present.
+# Fall-back only for result rows that carry no ``fault_tier`` column; the
+# column, when present, is authoritative. (``paired_single_mismatch`` was
+# in this set until December 2026, when it became a recoverable hard-tier
+# fault; runs from before then record its tier in the row.)
 _UNRECOVERABLE_FAULTS = {
-    "corrupt_fastq", "paired_single_mismatch",
-    "empty_input_file", "binary_as_fastq",
+    "corrupt_fastq", "empty_input_file", "binary_as_fastq",
+    "truncated_bam", "truncated_vcf", "empty_reference_fasta",
 }
 
 _FAULT_LABELS = {
@@ -1039,16 +1092,22 @@ _FAULT_LABELS = {
     "bam_unsorted_indexing":       "BAM not sorted for indexing",
     "missing_bwa_index":           "bwa mem before bwa index",
     "missing_faidx":               "Missing .fai index",
+    "reference_not_bgzipped":      "Reference gzip, not bgzip",
     "missing_sequence_dict":       "Missing GATK .dict file",
     "chromosome_naming_mismatch":  "chr1 vs 1 prefix mismatch",
     "htseq_needs_name_sort":       "htseq needs -n sorted BAM",
+    "fixmate_needs_name_sort":     "fixmate needs name-sorted BAM",
     "java_heap_oom":                "Java heap OOM (bump -Xmx)",
     "vcf_contig_mismatch":         "VCF contig mismatch on merge",
-    # Unrecoverable
+    "vcf_duplicate_samples":       "Duplicate sample names on merge",
     "paired_single_mismatch":      "Paired/single mode mismatch",
+    # Unrecoverable
     "corrupt_fastq":               "Corrupted input FASTQ",
     "empty_input_file":            "Empty input FASTQ",
     "binary_as_fastq":             "Binary data posing as FASTQ",
+    "truncated_bam":               "Truncated BAM",
+    "truncated_vcf":               "Truncated bgzipped VCF",
+    "empty_reference_fasta":       "Empty reference FASTA",
 }
 
 

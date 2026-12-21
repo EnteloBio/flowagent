@@ -98,9 +98,9 @@ These supplement / override CLI flags. The CLI flag wins if both are set.
 ### LLM provider
 
 ```bash
-LLM_PROVIDER=openai          # openai | anthropic | google | ollama
-LLM_MODEL=gpt-4.1            # see config/models.yaml or provider docs
-LLM_FALLBACK_MODEL=gpt-4o    # used if primary model fails
+LLM_PROVIDER=openai          # openai | anthropic | google | ollama | bedrock
+LLM_MODEL=gpt-6.2-sol            # see config/models.yaml or provider docs
+LLM_FALLBACK_MODEL=gpt-6-luna    # used if primary model fails
 LLM_BASE_URL=...             # custom endpoint (Ollama, vLLM, OpenAI-compatible)
 
 OPENAI_API_KEY=sk-...

@@ -8,6 +8,8 @@ when the harness drives GPT-5.x reasoning models with a slightly older
 
 from __future__ import annotations
 
+import re
+
 from typing import Any, Dict, MutableMapping, Optional
 
 _REASONING_MODEL_PREFIXES = ("gpt-5", "o1", "o3", "o4")
@@ -20,7 +22,11 @@ _UNSUPPORTED_CHAT_KWARGS = frozenset({"use_responses_api", "output_version"})
 
 def is_reasoning_model(model: str) -> bool:
     m = (model or "").lower()
-    return any(m.startswith(p) for p in _REASONING_MODEL_PREFIXES)
+    if any(m.startswith(p) for p in _REASONING_MODEL_PREFIXES):
+        return True
+    # GPT-5 and every later generation (gpt-6-sol, gpt-6.2-astra, ...).
+    gen = re.match(r"gpt-(\d+)", m)
+    return bool(gen) and int(gen.group(1)) >= 5
 
 
 def _uses_function_tools(kwargs: Dict[str, Any]) -> bool:

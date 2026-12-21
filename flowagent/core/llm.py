@@ -60,31 +60,48 @@ class LLMInterface:
                 "No .env file found. Ensure LLM API keys are set via environment variables."
             )
 
+        # Read the configuration NOW, not when this module was imported. The
+        # module-level ``settings`` object is built once at import, so a
+        # process that changes LLM_PROVIDER / LLM_MODEL afterwards (every
+        # multi-model benchmark sweep does) would otherwise keep talking to
+        # whichever model was configured first, under the new model's label.
+        global settings
+        cfg = settings = Settings()
+        self.settings = cfg
+
         # Build the provider using new multi-provider settings
-        api_key = settings.active_api_key or settings.OPENAI_API_KEY
+        api_key = cfg.active_api_key or cfg.OPENAI_API_KEY
         if not api_key:
             self.logger.error(
                 "\n⚠️  No API key found for provider '%s'."
                 "\n   Set the appropriate key in .env or environment variables."
-                "\n   OPENAI_API_KEY, ANTHROPIC_API_KEY, or GOOGLE_API_KEY",
-                settings.LLM_PROVIDER,
+                "\n   OPENAI_API_KEY, ANTHROPIC_API_KEY, or GOOGLE_API_KEY"
+                "\n   (Bedrock uses the AWS credential chain + AWS_REGION)",
+                cfg.LLM_PROVIDER,
             )
-            raise ValueError(f"Missing API key for LLM provider '{settings.LLM_PROVIDER}'")
+            raise ValueError(f"Missing API key for LLM provider '{cfg.LLM_PROVIDER}'")
 
         # Create multi-provider LLM backend
+        provider_kwargs = {}
+        if cfg.LLM_PROVIDER.lower() == "bedrock":
+            if cfg.AWS_REGION:
+                provider_kwargs["region"] = cfg.AWS_REGION
+            if cfg.AWS_PROFILE:
+                provider_kwargs["profile"] = cfg.AWS_PROFILE
         self.provider: LLMProvider = create_provider(
-            settings.LLM_PROVIDER,
-            model=settings.LLM_MODEL,
+            cfg.LLM_PROVIDER,
+            model=cfg.LLM_MODEL,
             api_key=api_key,
-            base_url=settings.LLM_BASE_URL or (
-                settings.OPENAI_BASE_URL if settings.LLM_PROVIDER == "openai" else None
+            base_url=cfg.LLM_BASE_URL or (
+                cfg.OPENAI_BASE_URL if cfg.LLM_PROVIDER == "openai" else None
             ),
+            **provider_kwargs,
         )
 
         # Keep a raw OpenAI client for backwards-compat paths that use it directly
         self.client = AsyncOpenAI(
-            api_key=settings.OPENAI_API_KEY or "unused",
-            base_url=settings.OPENAI_BASE_URL,
+            api_key=cfg.OPENAI_API_KEY or "unused",
+            base_url=cfg.OPENAI_BASE_URL,
         )
 
     async def aclose(self) -> None:
@@ -596,6 +613,33 @@ Use the exact sample name '{sample_name}' for output directories.""",
                 found.add(tool)
         return found
 
+    # Tools that appear in many workflows and therefore say nothing about
+    # which workflow the user wants.
+    _GENERIC_TOOLS = frozenset({
+        "fastqc", "multiqc", "samtools", "picard", "bedtools",
+        "deeptools", "trim_galore",
+    })
+
+    def _template_is_binding(self, prompt: str, workflow_type: str) -> bool:
+        """True when the matched template's tool recipe should be mandatory.
+
+        A keyword match alone ("RNA-seq", "ChIP") identifies an assay
+        family, not a toolchain: long-read, single-cell and small-RNA
+        requests all contain "RNA-seq" yet need different tools. The
+        recipe is therefore binding only when the prompt itself names a
+        specific primary tool (``_detect_workflow_type`` has already
+        checked that any named tool is compatible with the template).
+        ``FLOWAGENT_TEMPLATE_MODE=strict`` restores the old always-binding
+        behaviour.
+        """
+        from .tool_hint_flags import template_mode
+
+        if workflow_type == "custom":
+            return False
+        if template_mode() == "strict":
+            return True
+        return bool(self._detect_mentioned_tools(prompt) - self._GENERIC_TOOLS)
+
     def _tool_hint_for_workflow_type(self, workflow_type: str) -> List[str]:
         """Return a workflow-type-restricted tool allowlist for the planner prompt.
 
@@ -628,6 +672,36 @@ Use the exact sample name '{sample_name}' for output directories.""",
             seen.add(tl)
             ordered.append(t)
         return ordered
+
+    # Current Ensembl assembly for an organism, used only when the prompt
+    # names no assembly but a public accession's own metadata states the
+    # organism (a fact from the repository, not a guess).
+    _ORGANISM_DEFAULT_ASSEMBLY = {
+        "homo sapiens": "grch38",
+        "mus musculus": "grcm39",
+        "danio rerio": "grcz11",
+        "caenorhabditis elegans": "wbcel235",
+        "drosophila melanogaster": "bdgp6",
+        "rattus norvegicus": "mratbn7",
+    }
+
+    def _reference_genome_for(
+        self, prompt: str, organism: Optional[str] = None,
+    ) -> Optional[Dict[str, str]]:
+        """Genome named in *prompt*; failing that, the current assembly for
+        *organism* (e.g. the organism GEO records for the accession)."""
+        genome = self._detect_reference_genome(prompt)
+        if genome or not organism:
+            return genome
+        for name in re.split(r"[;,]", organism.lower()):
+            key = self._ORGANISM_DEFAULT_ASSEMBLY.get(name.strip())
+            if key:
+                self.logger.info(
+                    "Prompt names no assembly; using %s for organism %r",
+                    key, name.strip(),
+                )
+                return self._detect_reference_genome(key)
+        return None
 
     def _detect_reference_genome(self, prompt: str) -> Optional[Dict[str, str]]:
         """Return Ensembl URLs for a reference genome named in *prompt*.
@@ -1331,6 +1405,21 @@ Return a JSON object in this EXACT format:
             dir_structure = " ".join(workflow_config["dir_structure"])
             mkdir_command = f"mkdir -p {dir_structure}"
 
+            # A keyword-matched template is mandatory only when the prompt
+            # names a compatible primary tool; see _template_is_binding.
+            _template_binding = self._template_is_binding(prompt, workflow_type)
+            from .tool_hint_flags import template_mode as _template_mode
+            if (not _template_binding and workflow_type != "custom"
+                    and _template_mode() == "open"):
+                # No tool was named: plan freely instead of showing a
+                # recipe the model would anchor on.
+                self.logger.info(
+                    "Template '%s' not shown (no tool named; template mode "
+                    "'open'); planning as a custom workflow", workflow_type)
+                workflow_type, workflow_config = "custom", self._custom_workflow_config()
+                dir_structure = " ".join(workflow_config["dir_structure"])
+                mkdir_command = f"mkdir -p {dir_structure}"
+
             # Prepare workflow-specific instructions
             if workflow_type == "custom":
                 tool_instructions = """
@@ -1349,6 +1438,15 @@ The base directory structure can be modified to better suit the analysis:
 - analysis: Main analysis outputs
 - output: Final results and reports
 """
+            elif not _template_binding:
+                tool_instructions = f"""The request does not name specific tools. A default recipe for the '{workflow_type}' assay family is shown below. First decide whether it fits the data type, sequencing technology, library type and analysis goal described in the task. If it fits, follow it. If it does not, choose the established tools that are appropriate for the task instead and set "workflow_type" to a short label for the workflow you chose. In both cases use the input file name (without extension) as the output name:
+{json.dumps(workflow_config['rules'], indent=4)}
+
+Important:
+1. Use the input file name (without extension) as the sample name in output paths
+2. For paired-end data, use the common prefix of read1/read2 as the sample name
+3. Maintain consistent sample names across all analysis steps
+4. Ensure output directories match the input sample names"""
             else:
                 tool_instructions = f"""Use these specific tool commands, and ensure to use the input file name (without extension) as the output name:
 {json.dumps(workflow_config['rules'], indent=4)}
@@ -1378,17 +1476,36 @@ Important:
             # Restrict the planner to tools that actually belong in this
             # workflow type so the LLM can't drift into a forbidden tool
             # family (the empirical chip_seq → kraken2 failure mode).
-            from .tool_hint_flags import tool_hint_enabled
+            #
+            # The list is a binding allowlist only when the template is
+            # binding (the prompt named a compatible tool). Otherwise it is
+            # advisory: the per-workflow lists are short and cannot cover
+            # every assay, so presenting them as exhaustive steers the
+            # model away from the correct tool whenever the right one is
+            # not listed. ``FLOWAGENT_TOOL_HINT=strict`` restores the old
+            # always-allowlist behaviour.
+            from .tool_hint_flags import tool_hint_mode
 
-            if tool_hint_enabled():
-                _tool_hint_list = self._tool_hint_for_workflow_type(workflow_type)
-                _tool_hint_block = (
-                    "Valid tool names for this workflow (pick from this list; do "
-                    "NOT invent tool names or substitute siblings):\n"
-                    f"  {', '.join(_tool_hint_list)}"
-                )
-            else:
+            _hint_mode = tool_hint_mode()
+            if _hint_mode == "off":
                 _tool_hint_block = ""
+            else:
+                _tool_hint_list = self._tool_hint_for_workflow_type(workflow_type)
+                if _hint_mode == "strict" or _template_binding:
+                    _tool_hint_block = (
+                        "Valid tool names for this workflow (pick from this list; do "
+                        "NOT invent tool names or substitute siblings):\n"
+                        f"  {', '.join(_tool_hint_list)}"
+                    )
+                else:
+                    _tool_hint_block = (
+                        "Commonly used tools (examples only; this list is NOT "
+                        "exhaustive):\n"
+                        f"  {', '.join(_tool_hint_list)}\n"
+                        "Use whichever established, real tool is most appropriate "
+                        "for the task, whether or not it appears above. Do NOT "
+                        "invent tool names."
+                    )
 
             # GEO metadata block (todo T5). When the prompt names a GSE
             # accession and the live-catalog resolver fetched its NCBI
@@ -1451,7 +1568,7 @@ Rules:
 3. Dependencies must form a valid DAG (no cycles)
 4. Each step needs a unique name
 5. Process each file individually, no wildcards
-6. The bioinformatics tool (fastqc, kallisto, multiqc, etc.) MUST be the first token of the command. Do not prepend 'mkdir -p' or other shell prefixes; rely on the directory-creation step instead.
+6. The bioinformatics tool (fastqc, kallisto, multiqc, etc.) MUST be the first token of the command. Do not prepend 'mkdir -p' or other shell prefixes; rely on the directory-creation step instead. The only exception is a tool that is a library rather than an executable (an R/Bioconductor or Python package): invoke it through its interpreter, e.g. Rscript -e '...' or python -m <module>, and never write a package name as if it were a command.
 7. For multiqc, always pass '-f' (force overwrite) and '-n multiqc_report' (fixed filename) so re-runs produce the same output path.
 8. Return ONLY the JSON object, no markdown formatting or other text
 9. Each step MUST carry a "kind" field labelling its structural role.
@@ -1491,7 +1608,7 @@ Rules:
 3. Each step needs a unique name
 4. List steps in the order they must run (top-to-bottom). Each step is executed sequentially.
 5. Process each file individually, no wildcards
-6. The bioinformatics tool (fastqc, kallisto, multiqc, etc.) MUST be the first token of the command. Do not prepend 'mkdir -p' or other shell prefixes; rely on the directory-creation step instead.
+6. The bioinformatics tool (fastqc, kallisto, multiqc, etc.) MUST be the first token of the command. Do not prepend 'mkdir -p' or other shell prefixes; rely on the directory-creation step instead. The only exception is a tool that is a library rather than an executable (an R/Bioconductor or Python package): invoke it through its interpreter, e.g. Rscript -e '...' or python -m <module>, and never write a package name as if it were a command.
 7. For multiqc, always pass '-f' (force overwrite) and '-n multiqc_report' (fixed filename) so re-runs produce the same output path.
 8. Return ONLY the JSON object, no markdown formatting or other text
 """
@@ -1572,7 +1689,14 @@ Resource Management Rules:
                 validate_workflow_completeness,
             )
 
-            do_reflect = bool(_live_settings.LLM_COMPLETENESS_REFLECT)
+            # Completeness is defined over dependency edges. With the
+            # dependency schema off a plan has no edges, so it can never
+            # satisfy the rules and the reflection loop would run to its
+            # limit asking for fixes the schema cannot express; the last
+            # retry is then kept whatever its quality (in December 2026
+            # this produced one-step plans in 19-35% of schema-off runs for
+            # two models). Reflection is therefore skipped in that mode.
+            do_reflect = bool(_live_settings.LLM_COMPLETENESS_REFLECT) and _dag_aware
             max_retries = max(0, int(_live_settings.LLM_COMPLETENESS_MAX_RETRIES))
 
             workflow_plan: Optional[Dict[str, Any]] = None
@@ -2346,7 +2470,9 @@ If you are being asked to generate a title, set "success" to false.
             "2. Recall (from training-data knowledge) where it can be "
             "downloaded from a public repository.\n"
             "3. Emit a complete workflow plan that begins with concrete "
-            "download steps (curl / wget) for that data source, then "
+            "download steps for that data source (always ``curl -fSL -o "
+            "<file> <url>``; never wget, which is absent on macOS and "
+            "many containers), then "
             "proceeds with the requested analysis.\n\n"
             "Common public bioinformatics data sources you should "
             "recognise:\n"
@@ -2363,7 +2489,9 @@ If you are being asked to generate a title, set "success" to false.
             "for f in d[\"files\"] if f.get(\"file_format\")==\"fastq\" and "
             "f.get(\"output_category\") in (\"raw data\",)))' \\\n"
             "      > raw_data/encode_fastq_urls.txt\n"
-            "    wget -nc -P raw_data -i raw_data/encode_fastq_urls.txt\n"
+            "    while read -r url; do curl -fSL -C - -o "
+            "\"raw_data/$(basename \"$url\")\" \"$url\"; "
+            "done < raw_data/encode_fastq_urls.txt\n"
             "  This works for any ENCSR* / ENCFF* / ENCBS* accession "
             "without needing to recall specific file IDs.\n"
             "- GIAB / NIST — https://ftp-trace.ncbi.nlm.nih.gov/giab/ftp/\n"
@@ -2399,17 +2527,17 @@ If you are being asked to generate a title, set "success" to false.
             "- Download steps MUST be idempotent so re-running the "
             "cell after a partial failure doesn't duplicate or "
             "corrupt data:\n"
-            "    wget -O <fixed-path>     (NOT bare wget — that "
-            "appends ``.1`` / ``.2`` suffixes when the file exists, "
-            "and the next ``unzip``/``tar`` step references the "
-            "original path which is now stale or corrupt)\n"
+            "    curl -fSL -o <fixed-path> <url>   (always name the "
+            "output with -o so a re-run overwrites the same file; "
+            "-f makes an HTTP error fail the step instead of saving "
+            "an error page)\n"
             "    unzip -o -d <dir> <zip>  (force overwrite — non-"
             "interactive shells hang on the ``replace? [y]es,[n]o`` "
             "prompt without ``-o``)\n"
             "    tar --overwrite -xf …    (same reason)\n"
             "  For very large downloads (multi-GB) prefer "
-            "``wget -c -O <fixed-path>`` so partial transfers can "
-            "resume.\n"
+            "``curl -fSL -C - -o <fixed-path> <url>`` so partial "
+            "transfers can resume.\n"
             "- ARCHIVE EXTRACTION — extract into the PARENT "
             "directory, NEVER into a directory of the same name as "
             "the archive. Most public archives "
@@ -2419,7 +2547,7 @@ If you are being asked to generate a title, set "success" to false.
             "already wraps everything in ``X/`` produces "
             "``raw_data/X/X/files…`` (double-nested) and downstream "
             "tools can't find anything. Pattern:\n"
-            "    wget -c -O raw_data/<X>.zip <URL>\n"
+            "    curl -fSL -C - -o raw_data/<X>.zip <URL>\n"
             "    unzip -o -d raw_data raw_data/<X>.zip   "
             "# extract into PARENT, archive's wrapper dir lands "
             "where expected\n"
@@ -2645,17 +2773,37 @@ If you are being asked to generate a title, set "success" to false.
         # intentionally excluded because they show up inside tool names
         # (e.g. "featureCounts") and genome identifiers — use the explicit
         # phrases below instead.
-        supplementary_indicators = [
+        def _has(phrases) -> bool:
+            return any(
+                re.search(rf"\b{re.escape(ph)}\b", prompt_lower) for ph in phrases
+            )
+
+        # Phrases that say outright "give me the deposited processed files".
+        explicit_supplementary = [
             "no fastq", "no raw fastq", "no raw", "not raw",
             "supplementary", "suppl", "processed",
-            "count matrix", "counts matrix", "count_matrix", "counts_matrix",
-            "counts.tsv", "matrix.mtx",
-            "barcodes.tsv", "features.tsv",
-            "cell_metadata", "metadata",
+            "counts.tsv", "matrix.mtx", "barcodes.tsv", "features.tsv",
+            "cell_metadata",
         ]
-        wants_supplementary = any(
-            re.search(rf"\b{re.escape(ind)}\b", prompt_lower)
-            for ind in supplementary_indicators
+        # Phrases that often describe the GOAL of an analysis rather than
+        # the file to fetch ("...all the way to a per-gene count matrix").
+        # They select the supplementary route only when nothing in the
+        # prompt asks for the raw reads to be processed.
+        ambiguous_supplementary = [
+            "count matrix", "counts matrix", "count_matrix", "counts_matrix",
+            "metadata",
+        ]
+        raw_read_intent = [
+            "sra", "fastq", "fastqs", "raw reads", "raw data", "raw sequencing",
+            "from raw", "from scratch", "starting from", "reproduce",
+            "re-derive", "rederive", "reprocess", "re-process",
+            "align", "alignment", "realign", "quantify", "quantification",
+        ]
+        wants_raw = _has(raw_read_intent) or bool(
+            self._detect_mentioned_tools(prompt) - self._GENERIC_TOOLS
+        )
+        wants_supplementary = _has(explicit_supplementary) or (
+            _has(ambiguous_supplementary) and not wants_raw
         )
 
         if wants_supplementary:
@@ -2998,7 +3146,10 @@ If you are being asked to generate a title, set "success" to false.
         # Add analysis steps based on workflow type
         if workflow_type == "rna_seq_kallisto":
             genome = await self._validate_genome_urls(
-                self._detect_reference_genome(prompt),
+                self._reference_genome_for(
+                    prompt,
+                    (file_info.get("geo_metadata") or {}).get("organism"),
+                ),
             )
             if genome:
                 transcriptome = "raw_data/reference/transcriptome.fa"
@@ -3224,7 +3375,10 @@ If you are being asked to generate a title, set "success" to false.
             ])
         elif workflow_type == "rna_seq_star":
             genome = await self._validate_genome_urls(
-                self._detect_reference_genome(prompt),
+                self._reference_genome_for(
+                    prompt,
+                    (file_info.get("geo_metadata") or {}).get("organism"),
+                ),
             )
             if genome:
                 ref = "raw_data/reference/genome.fa"
@@ -3254,9 +3408,24 @@ If you are being asked to generate a title, set "success" to false.
                     ),
                     "profile_name": "minimal",
                 })
-            else:
-                ref = reference.rstrip('.') if reference else "reference.fa"
+            elif reference and reference != "reference.fa":
+                # The user named a concrete genome FASTA in the prompt.
+                ref = reference.rstrip('.')
                 gtf = file_info.get("annotation", "") or "annotation.gtf"
+            else:
+                # No assembly named, none recorded for the accession and no
+                # FASTA path given: a STAR index step on a ``reference.fa``
+                # that nothing produces cannot run. Fail at planning time,
+                # as the kallisto branch does.
+                supported = ", ".join(sorted(self._GENOME_REFERENCES))
+                raise ValueError(
+                    f"Cannot plan an rna_seq_star workflow: prompt mentions "
+                    f"no recognisable reference assembly and no explicit "
+                    f"genome FASTA path, and the organism for "
+                    f"{geo_accession} could not be resolved. Add an assembly "
+                    f"name to the prompt (one of: {supported}) or include an "
+                    f"explicit ``reference path/to/genome.fa`` clause."
+                )
 
             workflow_plan["steps"].append(
                 await self._build_sample_sheet_step(geo_accession, prompt)
@@ -3537,14 +3706,13 @@ If you are being asked to generate a title, set "success" to false.
             "blindly. If you genuinely need a per-step log, use "
             "``2> >(tee -a X.log >&2)`` so stderr ALSO reaches the "
             "executor.\n"
-            "8. DOWNLOAD STEPS MUST BE IDEMPOTENT. Bare ``wget URL`` "
-            "appends ``.1``/``.2`` suffixes when the target exists, "
-            "and the next ``unzip``/``tar`` step then references the "
-            "stale (possibly corrupt) original. Use ``wget -O "
-            "<fixed-path>`` (force fixed name) and ``unzip -o`` / "
+            "8. DOWNLOAD STEPS MUST BE IDEMPOTENT and use curl, not "
+            "wget (absent on macOS and many containers). Use "
+            "``curl -fSL -o <fixed-path> <url>`` (fixed output name, "
+            "fail on HTTP errors) and ``unzip -o`` / "
             "``tar --overwrite -xf`` (skip interactive overwrite "
-            "prompt). For multi-GB downloads, ``wget -c -O "
-            "<fixed-path>`` allows resume on retry.\n"
+            "prompt). For multi-GB downloads, ``curl -fSL -C - -o "
+            "<fixed-path> <url>`` allows resume on retry.\n"
             "9. ARCHIVE EXTRACTION must extract into the PARENT "
             "directory, never into a same-named subdirectory. Most "
             "public archives wrap their contents in a top-level "
@@ -3552,7 +3720,7 @@ If you are being asked to generate a title, set "success" to false.
             "already contains ``X/`` produces ``X/X/files…`` "
             "(double-nested) and downstream tools fail with cryptic "
             "'index not found' errors. Pattern:\n"
-            "    wget -c -O raw_data/<X>.zip <URL>\n"
+            "    curl -fSL -C - -o raw_data/<X>.zip <URL>\n"
             "    unzip -o -d raw_data raw_data/<X>.zip   "
             "# parent dir, archive's wrapper lands at right level\n"
             "    if [ -d raw_data/<X>/<X> ]; then\n"

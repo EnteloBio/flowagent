@@ -9,9 +9,25 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict
+from typing import Dict, Optional
 
 import pandas as pd
+
+
+@lru_cache(maxsize=1)
+def _models_yaml() -> Dict[str, dict]:
+    cfg = Path(__file__).resolve().parent.parent / "config" / "models.yaml"
+    try:
+        import yaml
+        data = yaml.safe_load(cfg.read_text()) or {}
+    except Exception:
+        return {}
+    out: Dict[str, dict] = {}
+    for m in data.get("models", []) or []:
+        mid = m.get("id")
+        if mid:
+            out[str(mid)] = m
+    return out
 
 
 @lru_cache(maxsize=1)
@@ -24,18 +40,19 @@ def registry_plot_aliases() -> Dict[str, str]:
     except ImportError:
         pass
 
-    cfg = Path(__file__).resolve().parent.parent / "config" / "models.yaml"
-    try:
-        import yaml
-        data = yaml.safe_load(cfg.read_text())
-        for m in (data or {}).get("models", []) or []:
-            mid = m.get("id")
-            api_id = m.get("api_id")
-            if mid and api_id and api_id != mid:
-                aliases[mid] = api_id
-    except Exception:
-        pass
+    for mid, m in _models_yaml().items():
+        api_id = m.get("api_id")
+        if mid and api_id and api_id != mid:
+            aliases[mid] = api_id
     return aliases
+
+
+def provider_for_model_id(model: str) -> Optional[str]:
+    """Return the YAML ``provider`` for a registry model id, if known."""
+    entry = _models_yaml().get(str(model))
+    if entry and entry.get("provider"):
+        return str(entry["provider"])
+    return None
 
 
 def canonical_model_id(model: str) -> str:

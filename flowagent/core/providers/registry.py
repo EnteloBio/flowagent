@@ -1,14 +1,16 @@
 """Provider factory and model-string resolution.
 
 Model strings can be specified as ``provider/model`` (e.g.
-``openai/gpt-4.1``, ``anthropic/claude-sonnet-4-6``, ``ollama/llama4``)
-or as just a provider name when using the settings' default model.
+``openai/gpt-4.1``, ``anthropic/claude-sonnet-4-6``, ``bedrock/deepseek.v3.2``,
+``ollama/llama4``) or as just a provider name when using the settings'
+default model.
 """
 
 import logging
 from typing import Optional
 
 from .base import LLMProvider
+from .bedrock_models import looks_like_bedrock_model_id
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +32,9 @@ PROVIDER_PREFIXES = {
 
 def _infer_provider(model: str) -> str:
     """Best-effort guess of the provider from a bare model name."""
-    lower = model.lower()
+    lower = model.lower().strip()
+    if lower.startswith("bedrock/") or looks_like_bedrock_model_id(lower):
+        return "bedrock"
     for prefix, provider in PROVIDER_PREFIXES.items():
         if lower.startswith(prefix):
             return provider
@@ -50,11 +54,11 @@ def create_provider(
     Parameters
     ----------
     provider : str
-        One of ``openai``, ``anthropic``, ``google``, ``ollama``.
+        One of ``openai``, ``anthropic``, ``google``, ``ollama``, ``bedrock``.
     model : str, optional
         Override the default model for the provider.
     api_key : str, optional
-        API key (not needed for Ollama).
+        API key (not needed for Ollama or Bedrock).
     base_url : str, optional
         Custom endpoint URL.
     """
@@ -111,9 +115,18 @@ def create_provider(
             kw["base_url"] = base_url
         return OllamaProvider(**kw, **kwargs)
 
+    if provider == "bedrock":
+        from .bedrock_provider import BedrockProvider
+
+        kw = {}
+        if model:
+            kw["model"] = model
+        # api_key / base_url ignored; AWS credential chain + region are used.
+        return BedrockProvider(**kw, **kwargs)
+
     raise ValueError(
         f"Unknown LLM provider: {provider!r}. "
-        f"Supported: openai, anthropic, google, ollama"
+        f"Supported: openai, anthropic, google, ollama, bedrock"
     )
 
 
@@ -130,6 +143,7 @@ def get_provider_for_model(
 
         get_provider_for_model("openai/gpt-4.1")
         get_provider_for_model("anthropic/claude-sonnet-4-6")
+        get_provider_for_model("bedrock/deepseek.v3.2")
         get_provider_for_model("gpt-4.1")         # inferred → openai
         get_provider_for_model("ollama/llama4")
     """

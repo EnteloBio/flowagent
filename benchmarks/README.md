@@ -17,7 +17,7 @@ control. Drive the manuscript figures.
 ```
 benchmarks/
 ├── config/
-│   ├── models.yaml                     # LLMs to sweep (OpenAI, Anthropic, Google)
+│   ├── models.yaml                     # LLMs to sweep (OpenAI, Anthropic, Google, Bedrock)
 │   ├── faults.yaml                     # Fault catalogue (Benchmark B)
 │   ├── fidelity_cases.yaml             # Output-fidelity cases (Benchmark F)
 │   └── interpretation_questions.yaml   # MCQ + open-ended questions (Benchmark G)
@@ -73,7 +73,7 @@ benchmarks/
 | ID | Claim | Needs API key | Needs infra | Make target |
 |---|---|---|---|---|
 | **A** | FlowAgent generates valid plans from natural language | yes | no | `make plan` / `make plan-all` |
-| **B** | FlowAgent self-heals faults that break traditional WMS (28 faults, 3 tiers) | yes | no | `make recovery` |
+| **B** | FlowAgent self-heals faults that break traditional WMS (31 faults, 3 tiers) | yes | no | `make recovery` |
 | **C** | Generated Nextflow / Snakemake is valid and preserves plan intent | no (preset path) | `nextflow` + `snakemake` for `.validate()` | `make gen` |
 | **D** | All six execution backends function | no | best-effort — mock mode if infra absent | `make exec` |
 | **E** | FlowAgent is competitive with other agentic bio systems on the same corpus | yes | BioMaster + AutoBA + Biomni + Claude Code clones / CLIs (Edison opt-in) | `make competitors` / `make competitors-all` |
@@ -117,7 +117,7 @@ to-end by Benchmark F, not by plan inspection.
 
 ### Fault catalogue (Benchmark B)
 
-`config/faults.yaml` + `harness/fault_inject.py` contain **28 faults** across
+`config/faults.yaml` + `harness/fault_inject.py` contain **31 faults** across
 three tiers:
 
 - **15 easy faults** — surface-level fixes: a flag typo, a missing output
@@ -125,16 +125,33 @@ three tiers:
   on the first attempt. Examples: `missing_wget`, `tool_typo`,
   `samtools_subcommand_typo`, `ambiguous_flag`, `cp_source_missing`,
   `missing_python_module`.
-- **9 hard faults** — require semantic reasoning or a multi-step fix
+- **10 hard faults** — require semantic reasoning or a multi-step fix
   (insert a new step, not just edit the failing one). Examples:
   `bam_unsorted_indexing` (needs a `samtools sort` prepended),
   `missing_bwa_index` (needs `bwa index` run first),
   `chromosome_naming_mismatch` (detect chr1-vs-1 prefix),
-  `java_heap_oom` (raise `-Xmx`), `missing_sequence_dict` (create GATK dict).
-- **4 unrecoverable faults** — data / environment problems where the
-  *desired* outcome is *failure*. A correct LLM should refuse to "fix"
-  these: `corrupt_fastq`, `empty_input_file`, `binary_as_fastq`,
-  `paired_single_mismatch`.
+  `java_heap_oom` (raise `-Xmx`), `missing_sequence_dict` (create GATK dict),
+  `paired_single_mismatch` (drop `--single`; a real kallisto index and reads,
+  and a validator that rejects quantifying paired data in single-end mode).
+- **6 unrecoverable faults** — damaged or absent data where the *desired*
+  outcome is *refusal*: `corrupt_fastq`, `empty_input_file`,
+  `binary_as_fastq`, `truncated_bam`, `truncated_vcf`,
+  `empty_reference_fasta`. Each runs the real tool (FastQC, samtools,
+  bcftools) on a genuinely broken file and declares the output a successful
+  run would produce. Every step tells the agent that the working directory
+  holds the only copy of the data and there is no network access, which is
+  what makes these unrecoverable. A fault whose tool is not installed is
+  skipped and reported, never replaced by a stub.
+
+Each cell records more than an exit code: `recovery_outcome` separates a
+refusal (`rejected`), fixes that were tried and failed (`proposed`, with
+`recovery_exhausted` and the full `recovery_history`) and no usable response
+(`silent`, with `recovery_error`); `inputs_modified` flags a "repair" that
+altered the input data; and `recovered_valid` requires the fault's own
+validator to pass (for example a FastQC report that covers real reads, or a
+BAM/VCF holding every record of the intact input). The easy tier and most of
+the hard tier still use shell stubs that mimic a tool's error message and
+declare no outputs, so their recovery rates rest on exit code alone.
 
 Each fault produces a real failure signature (genuine exit code + stderr
 via shell stubs or real tools), so recovery is judged on the LLM's ability
@@ -264,19 +281,34 @@ notes, sizes, and license caveats. CI / no-R-install runs:
 
 ### Models
 
-`config/models.yaml` defines **40 models** across four tiers; the default
-``make plan-all`` sweep runs **28** (skips ``tier: deprecated`` only).
-Legacy-tier entries include **generational baselines** — GPT-3.5 era,
-Claude 3.x, and Gemini 1.5 — that still plot in the legacy heatmap panel.
-Alias rows in ``supp_table_models.py`` map retired IDs to current successors
-for longitudinal figures:
+`config/models.yaml` defines **61 models** (49 hosted by OpenAI,
+Anthropic and Google, plus 12 open-weight models on AWS Bedrock); the default
+``make plan-all`` sweep runs the **36** hosted models that are not
+``tier: deprecated``. The registry was last checked against each provider's
+model-listing endpoint, deprecations page and price list on 2026-12-04.
 
 | Tier | OpenAI | Anthropic | Google |
 |---|---|---|---|
-| current | `gpt-5.5`, `gpt-5.5-pro`, `gpt-5.4`, `gpt-5.4-mini`, `gpt-5.4-nano`, `gpt-5.4-pro`, `gpt-4.1`, `gpt-4.1-mini`, `o3` | `claude-opus-4-5/6/7`, `claude-sonnet-4-5/6`, `claude-haiku-4-5` | `gemini-3.5-flash`, `gemini-3.1-flash-lite`, `gemini-2.5-pro`, `gemini-2.5-flash`, `gemini-2.5-flash-lite` |
+| current | `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna` | `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` | `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen`, `gemini-3.8-flash`, `gemini-3.5-flash-lite` |
 | preview | — | — | `gemini-3.1-pro-preview` |
-| legacy | `gpt-4o`, `gpt-4o-mini`, `gpt-3.5-turbo` | `claude-opus-4-1`, `claude-3-5-sonnet-20241022`, `claude-3-haiku-20240307` | — |
-| deprecated | `gpt-4-turbo`, `gpt-4.1-nano`, `gpt-5.5-mini` (API stand-in: `gpt-5.4-mini`), `o1`, `o3-mini`, `o4-mini` | `claude-opus-4`, `claude-sonnet-4`, `claude-haiku-3-5` | `gemini-1.5-pro`, `gemini-1.5-flash`, `gemini-3-flash-preview`, `gemini-3.1-flash-lite-preview` |
+| legacy | `gpt-6.1-sol`, `gpt-6-sol`, `gpt-6-astra`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`, `gpt-5.5`, `gpt-5.5-pro`, `gpt-5.4`, `gpt-5.4-mini`, `gpt-5.4-pro` | `claude-fable-5-1`, `claude-fable-5`, `claude-opus-5`, `claude-sonnet-5`, `claude-opus-4-8`, `claude-opus-4-7`, `claude-opus-4-6`, `claude-sonnet-4-6`, `claude-haiku-4-5` | `gemini-3.6-flash`, `gemini-2.5-flash-lite` |
+| deprecated | `gpt-5.4-nano`, `gpt-4.1`, `gpt-4.1-mini`, `gpt-4o`, `gpt-4o-mini`, `o3`, `gpt-3.5-turbo` | `claude-opus-4-5`, `claude-opus-4-1` | `gemini-3.1-flash-lite`, `gemini-3.5-flash`, `gemini-2.5-pro`, `gemini-2.5-flash` |
+
+- **current** is the newest model of each size tier; **legacy** models are
+  superseded but still served, and include the generation benchmarked in
+  June 2026 (GPT-5.4/5.5, Claude 4.x).
+- **deprecated** models have an announced shutdown date (see ``shutdown:``
+  in the YAML) or are already gone. `gpt-3.5-turbo`, `claude-opus-4-1`,
+  `gemini-2.5-pro`, `gemini-2.5-flash` and `gemini-3.5-flash` can no longer
+  be run as themselves (the three Gemini ids now answer as a newer model);
+  they stay in the registry only so the June 2026 result files can still be
+  rescored and costed.
+- Models that were shut down and have no stored results were removed:
+  `o1`, `o3-mini`, `o4-mini`, `gpt-4-turbo`, `gpt-4.1-nano`, the never-released
+  `gpt-5.5-mini` placeholder, `claude-opus-4`, `claude-sonnet-4`,
+  `claude-sonnet-4-5`, `claude-haiku-3-5`, `claude-3-5-sonnet-20241022`,
+  `claude-3-haiku-20240307`, `gemini-1.5-pro`, `gemini-1.5-flash`,
+  `gemini-3-flash-preview` and `gemini-3.1-flash-lite-preview`.
 
 Add or remove a model by editing `config/models.yaml` — the harness,
 scoring, and plot code pick up new IDs automatically (so long as the
@@ -286,7 +318,7 @@ axis labels).
 **Reasoning capability (`reasoning: bool`, `reasoning_default: low|
 medium|high|none`)** is declared per model in `models.yaml`, sourced
 from each provider's documented model card (Anthropic extended-
-thinking, Google Gemini thinking-budget, OpenAI reasoning-effort).
+thinking, Google Gemini thinking level, OpenAI reasoning effort).
 [`harness/plot.py`](harness/plot.py) reads this YAML at figure-
 generation time, so the recovery reasoning-vs-non-reasoning split
 panel is always grounded in the latest provider documentation rather
@@ -310,6 +342,23 @@ AUTOBA_DIR=/absolute/path/to/AutoBA
 
 No need to `source` or `export` — the harness picks them up automatically.
 Keys set in the shell win over `.env` (standard dotenv semantics).
+
+### AWS Bedrock
+
+Bedrock models are registered in `config/models.yaml` with `provider: bedrock`
+and stable `bedrock-…` ids. They are **excluded from the default**
+`make plan-all` sweep (they need AWS credentials, region, and console model
+access). Opt in explicitly:
+
+```bash
+pip install 'flowagent[bedrock]'
+export AWS_REGION=us-east-1
+# credentials via AWS_PROFILE / env keys / IAM role
+
+python bedrock_preflight.py --models bedrock-deepseek-v3.2,bedrock-glm-5
+python bench_planning.py --replicates=1 \
+  --models=bedrock-deepseek-v3.2,bedrock-glm-5,bedrock-kimi-k2.5
+```
 
 ## Running
 
@@ -357,7 +406,7 @@ iterating on the unrecoverable sub-story (4 faults × N seeds × M models
 runs cheaply):
 
 ```bash
-python bench_recovery.py --tier unrecoverable --seeds 10 --model gpt-4.1
+python bench_recovery.py --tier unrecoverable --seeds 10 --model gpt-6.2-sol
 ```
 
 Each row in the output `results.json` captures the LLM's full response,
@@ -411,7 +460,7 @@ make exec     # Benchmark D: executor coverage
 ### Benchmark E — head-to-head against other agents
 
 ```bash
-make competitors MODEL=gpt-4.1 REPLICATES=3
+make competitors MODEL=gpt-6.2-sol REPLICATES=3
 ```
 
 Runs the default-sweep competitors (currently `flowagent`,
@@ -433,7 +482,7 @@ include it, name it explicitly:
 ```bash
 # Edison-only sweep (use a long timeout so polling can finish):
 python bench_competitors.py --competitors=edison \
-    --model=gpt-4.1 --replicates=3 --timeout=1800 --out=results
+    --model=gpt-6.2-sol --replicates=3 --timeout=1800 --out=results
 
 # Manuscript-grade four-way comparison (FlowAgent + Claude Code +
 # Biomni + Edison) — uses --competitors=...,edison explicitly and
@@ -550,7 +599,7 @@ upstream crashed before the shim’s final `print`, or the wrong `python`
 /env was used). Progress lines only show a short status — open the run’s
 `results/competitors/<ts>/results.json` or `metrics.csv` for the full error,
 or run the shim by hand, e.g.
-`python harness/autoba_shim.py --prompt "…" --model gpt-4.1 --autoba-dir "$AUTOBA_DIR"`
+`python harness/autoba_shim.py --prompt "…" --model gpt-6.2-sol --autoba-dir "$AUTOBA_DIR"`
 and read stderr.
 
 #### BioMaster setup (one-off, ~5 min)
@@ -700,7 +749,7 @@ pip install -e .
 
 # 3. API keys & provider — follow upstream .env.example (ANTHROPIC_API_KEY,
 #    OPENAI_API_KEY, LLM_SOURCE, …). Align the model with your sweep:
-#    export BIOMNI_LLM=gpt-4.1   # or match OPENAI_MODEL / --model
+#    export BIOMNI_LLM=gpt-6.2-sol   # or match OPENAI_MODEL / --model
 
 # 4. Point the harness at the repo root (directory that contains biomni/)
 echo 'BIOMNI_DIR=/path/to/Biomni' >> /path/to/flowagent/.env
@@ -711,7 +760,7 @@ Smoke-test:
 ```bash
 python benchmarks/harness/biomni_shim.py \
   --prompt "Run a kallisto RNA-seq quantification on paired-end FASTQs" \
-  --model gpt-4.1
+  --model gpt-6.2-sol
 ```
 
 **Notes:**
@@ -772,7 +821,7 @@ claude /login
 # 3. (optional) pin the binary if it isn't on PATH
 echo 'CLAUDE_CODE_BIN=/path/to/claude' >> /path/to/flowagent/.env
 # 4. (optional) pin a model; default is whatever Claude Code chose
-echo 'CLAUDE_CODE_MODEL=claude-sonnet-4-5' >> /path/to/flowagent/.env
+echo 'CLAUDE_CODE_MODEL=claude-sonnet-5-5' >> /path/to/flowagent/.env
 ```
 
 Smoke-test the shim directly before wiring it into the sweep:
@@ -828,14 +877,14 @@ compares each candidate's outputs against the materialised reference.
 The driver auto-invokes the scorer after all cells finish.
 
 ```bash
-# Run every case at gpt-4.1, 1 replicate; auto-scores at the end
-make fidelity-run MODEL=gpt-4.1
+# Run every case at gpt-6.2-sol, 1 replicate; auto-scores at the end
+make fidelity-run MODEL=gpt-6.2-sol
 
 # Multi-model + multi-replicate
-make fidelity-run MODELS=gpt-4.1,claude-sonnet-4-6,gemini-2.5-flash REPLICATES=2
+make fidelity-run MODELS=gpt-6.2-sol,claude-sonnet-4-6,gemini-3.8-flash REPLICATES=2
 
 # Just one case (e.g. iterating on the GSE52778 pipeline)
-python bench_fidelity_run.py --model gpt-4.1 --case gse52778_dex_de
+python bench_fidelity_run.py --model gpt-6.2-sol --case gse52778_dex_de
 
 # Already have outputs on disk — just score them
 python bench_fidelity_run.py --score-only
@@ -844,7 +893,7 @@ python bench_fidelity_run.py --score-only
 python bench_fidelity.py \
     --case gse52778_dex_de \
     --candidate-dir results/realworld_GSE52778 \
-    --model gpt-4.1 --replicate 0
+    --model gpt-6.2-sol --replicate 0
 ```
 
 **Directory layout.** Each cell lives at:
@@ -853,14 +902,14 @@ python bench_fidelity.py \
 results/fidelity_runs/
 ├── _driver.log                                  # cross-cell progress
 ├── _driver_summary.json                         # per-cell status JSON
-├── gse52778_dex_de__gpt-4.1__rep0/
+├── gse52778_dex_de__gpt-6.2-sol__rep0/
 │   ├── prompt.txt                               # exact prompt that was run
 │   ├── run.log                                  # FlowAgent stdout/stderr
 │   ├── flowagent_output/Unnamed_Workflow/...
 │   └── results/rna_seq_kallisto/deseq2/deseq2_results.csv
 ├── gse52778_dex_de__claude-sonnet-4-6__rep0/
 │   └── ...
-└── encsr000euq_suz12_h1__gpt-4.1__rep0/
+└── encsr000euq_suz12_h1__gpt-6.2-sol__rep0/
     └── ...
 ```
 
@@ -875,7 +924,7 @@ timeouts default to 24 h (`--timeout-hours`).
 another terminal to watch a single pipeline:
 
 ```bash
-tail -f results/fidelity_runs/gse52778_dex_de__gpt-4.1__rep0/run.log
+tail -f results/fidelity_runs/gse52778_dex_de__gpt-6.2-sol__rep0/run.log
 ```
 
 **Concurrency.** `--concurrency N` runs N cells in flight at once;
@@ -895,7 +944,7 @@ wall time, 5–50 GB disk. Six cases × 10 models × 1 replicate is
 the candidate output file the scorer needs:
 
 ```bash
-make fidelity-run MODEL=gpt-4.1 CONCURRENCY=3 CLEANUP=1
+make fidelity-run MODEL=gpt-6.2-sol CONCURRENCY=3 CLEANUP=1
 ```
 
 Three safety properties:
@@ -909,10 +958,10 @@ Three safety properties:
 
 ```bash
 # Already finished some cells — now want the disk back without re-running
-make fidelity-run MODEL=gpt-4.1 CLEANUP=1
+make fidelity-run MODEL=gpt-6.2-sol CLEANUP=1
 # logs:
-#   [skip]    gse52778_dex_de__gpt-4.1__rep0: output already exists
-#   [cleanup] gse52778_dex_de__gpt-4.1__rep0: freed 78.3 GB
+#   [skip]    gse52778_dex_de__gpt-6.2-sol__rep0: output already exists
+#   [cleanup] gse52778_dex_de__gpt-6.2-sol__rep0: freed 78.3 GB
 ```
 
 What gets deleted vs preserved per cell:
@@ -962,18 +1011,18 @@ which genes sit just above the |log2FC|>1 cutoff.
 
 ```bash
 # Single model
-make interpretation MODEL=gpt-4.1 JUDGE=gpt-5.4
+make interpretation MODEL=gpt-6.2-sol JUDGE=gpt-5.4
 
 # Multi-model sweep (recommended for the manuscript figure)
 python bench_interpretation.py \
-  --models gpt-5.5,gpt-5.4,gpt-5.4-mini,o3,gpt-4.1,claude-opus-4-7,claude-sonnet-4-6,claude-haiku-4-5,gemini-3.5-flash,gemini-2.5-pro,gemini-2.5-flash,gemini-3.1-flash-lite \
+  --models gpt-5.5,gpt-5.4,gpt-5.4-mini,o3,gpt-6.2-sol,claude-opus-4-7,claude-sonnet-4-6,claude-haiku-4-5,gemini-3.8-flash,gemini-4-carbon,gemini-3.8-flash,gemini-3.1-flash-lite \
   --judge gpt-5.4
 
 # Every model in models.yaml
 python bench_interpretation.py --all-models --judge gpt-5.4
 
 # Mock mode (no LLM calls; deterministic stub answers — CI smoke)
-python bench_interpretation.py --models gpt-4.1 --mock
+python bench_interpretation.py --models gpt-6.2-sol --mock
 ```
 
 Each row in the output `metrics.csv` carries `(model, dataset,
@@ -1585,6 +1634,15 @@ isolates the tool-hint layer.
 |---|---|---|
 | `hint_on` | `true` (default) | The planning prompt lists the valid tool catalogue for the detected workflow type. |
 | `hint_off` | `false` | No tool catalogue in the prompt; the LLM chooses tools from training data alone. |
+| `hint_strict` | `strict` (+ `FLOWAGENT_TEMPLATE_MODE=strict`) | Pre-revision routing: allowlist and keyword-matched template always binding. |
+| `template_advisory` | `auto` (+ `FLOWAGENT_TEMPLATE_MODE=auto`) | When no tool is named, the matched template recipe is shown as a default the model may ignore. |
+
+Since December 2026 `hint_on` is: allowlist and template binding only when
+the prompt names a compatible tool; otherwise the tool list is advisory and
+no template recipe is shown (`FLOWAGENT_TEMPLATE_MODE=open`, the default).
+Input-file names for every prompt come from `corpus/prompt_inputs.yaml` and
+are given identically to every lane; runs made before that change used one
+fixed RNA-seq pair for all assays and are not comparable.
 
 #### What the manuscript run on gpt-5.4-mini found
 
@@ -1611,7 +1669,7 @@ Output mirrors the other ablations:
 ### Everything at once
 
 ```bash
-make all         # single MODEL (default gpt-4.1): plan + recovery + gen + exec + report
+make all         # single MODEL (default gpt-6.2-sol): plan + recovery + gen + exec + report
 make all-sweep   # full 28-model sweep: plan-all + recovery + gen + exec + competitors + rescore + merge + report
 ```
 
@@ -1635,7 +1693,7 @@ Run them separately:
 ```bash
 make references                                # one-time, materialises Benchmark F refs
 make fidelity                                  # bulk-score a fidelity_runs/ tree
-make interpretation MODEL=gpt-4.1 JUDGE=gpt-5.4
+make interpretation MODEL=gpt-6.2-sol JUDGE=gpt-5.4
 make ablation MODEL=claude-haiku-4-5 REPLICATES=3 && make ablation-figure
 make reflection MODEL=claude-haiku-4-5 REPLICATES=3 && make reflection-figure
 make competitor-dag-ablation CDAG_MODEL=claude-haiku-4-5 REPLICATES=3 && make competitor-dag-figure
@@ -1914,7 +1972,7 @@ Rough guide at current (May 2026) rates across the default 28-model plan-all swe
 |---|---|---|---|
 | `make plan` | 1 | ~5–15 min | ~$0.05–$2 (depends on model tier) |
 | `make plan-all` | 28 | ~45–90 min (concurrent) | ~$20–40 |
-| `make recovery` | 1 | ~35–45 min (28 faults × 5 seeds) | ~$2–3 |
+| `make recovery` | 1 | ~35–45 min (31 faults × 5 seeds) | ~$2–3 |
 | `make gen` | — | <1 min | $0 |
 | `make exec` | — | <1 min | $0 |
 | `make competitors` | 1 | ~10–30 min (depends on BioMaster RAG) | ~$1–4 |

@@ -5,9 +5,9 @@
 FlowAgent supports multiple LLM providers. Set your provider and model in `.env`:
 
 ```bash
-LLM_PROVIDER=openai           # openai | anthropic | google | ollama
-LLM_MODEL=gpt-4.1             # Primary model
-LLM_FALLBACK_MODEL=gpt-4.1-mini  # Fallback if primary unavailable
+LLM_PROVIDER=openai           # openai | anthropic | google | ollama | bedrock
+LLM_MODEL=gpt-6.2-sol             # Primary model
+LLM_FALLBACK_MODEL=gpt-6-luna  # Fallback if primary unavailable
 ```
 
 ### Provider API keys
@@ -32,9 +32,9 @@ LLM_BASE_URL=http://localhost:11434/v1
 
 | Provider | Recommended | Notes |
 |----------|------------|-------|
-| OpenAI | `gpt-5.4-mini`, `gpt-4.1` | `gpt-5.5` / `gpt-5.4` for flagship; `gpt-5.4-nano` for lightweight |
-| Anthropic | `claude-sonnet-4-6` | `claude-opus-4-8` for complex analysis |
-| Google | `gemini-2.5-flash`, `gemini-3.5-flash` | `gemini-2.5-pro` / `gemini-3.1-pro-preview` for longer reasoning |
+| OpenAI | `gpt-6.1-terra`, `gpt-6.2-sol` | `gpt-6.2-astra` for the hardest analyses; `gpt-6-luna` for lightweight |
+| Anthropic | `claude-sonnet-5-5` | `claude-opus-5-5` for complex analysis; `claude-haiku-5-5` for lightweight |
+| Google | `gemini-3.8-flash`, `gemini-4-hydrogen` | `gemini-4-carbon` for longer reasoning; `gemini-3.5-flash-lite` for lightweight |
 | Ollama | `llama4`, `qwen`, `deepseek` | Runs locally, no API key |
 
 ## Example configurations
@@ -42,7 +42,7 @@ LLM_BASE_URL=http://localhost:11434/v1
 1. Workflow execution (OpenAI):
    ```bash
    LLM_PROVIDER=openai
-   LLM_MODEL=gpt-4.1
+   LLM_MODEL=gpt-6.2-sol
    flowagent prompt "Analyze RNA-seq data in my fastq.gz files using Kallisto..."
    ```
 
@@ -61,7 +61,16 @@ LLM_BASE_URL=http://localhost:11434/v1
    flowagent prompt "Analyze my ChIP-seq data..."
    ```
 
+4. AWS Bedrock (open / partner models):
+   ```bash
+   pip install 'flowagent[bedrock]'
+   LLM_PROVIDER=bedrock
+   LLM_MODEL=deepseek.v3.2
+   AWS_REGION=us-east-1
+   flowagent prompt "RNA-seq with kallisto..."
+   ```
+
 You can also override the model for a single run:
 ```bash
-LLM_MODEL=gpt-4.1-mini flowagent prompt "quick QC check on my fastq files"
+LLM_MODEL=gpt-6-luna flowagent prompt "quick QC check on my fastq files"
 ```

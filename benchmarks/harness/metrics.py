@@ -119,7 +119,31 @@ def _strip_label_prefix(seg: str) -> str:
     return seg[m.end():]
 
 
-_SEG_SPLIT_RE = re.compile(r"(?:\|\||&&|;|\||&)")
+# An unquoted newline ends a command just as ``;`` does (multi-line step
+# scripts are common); a backslash-newline is a line continuation and is not.
+_SEG_SPLIT_RE = re.compile(r"(?:\|\||&&|;|\||&|(?<!\\)\n)")
+
+
+# ``cmd <<'EOF' ... EOF``: the lines up to the terminator are data handed to
+# ``cmd`` (usually the text of a script being written to a file), not shell
+# commands. Read as commands they produce junk "tools" and false forbidden-
+# tool and command-syntax hits.
+_HEREDOC_RE = re.compile(
+    r"<<-?[ \t]*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1([^\n]*)\n(.*?)\n[ \t]*\2[ \t]*(?=\n|$)",
+    re.DOTALL,
+)
+
+
+def split_heredocs(cmd: str) -> Tuple[str, List[Tuple[str, str]]]:
+    """Return ``cmd`` without heredoc bodies, and ``[(launch line, body)]``."""
+    docs: List[Tuple[str, str]] = []
+
+    def _take(m: "re.Match[str]") -> str:
+        line_start = cmd.rfind("\n", 0, m.start()) + 1
+        docs.append((cmd[line_start:m.start()] + m.group(3), m.group(4)))
+        return m.group(3)
+
+    return _HEREDOC_RE.sub(_take, cmd), docs
 
 
 def _split_command_segments(cmd: str) -> List[str]:
@@ -129,6 +153,8 @@ def _split_command_segments(cmd: str) -> List[str]:
     span) must not spawn fake segments — otherwise inline R is mis-parsed
     as a chain of CLI invocations.
     """
+    if "<<" in cmd:
+        cmd = split_heredocs(cmd)[0]
     segments: List[str] = []
     buf: List[str] = []
     quote: Optional[str] = None
@@ -208,6 +234,321 @@ def extract_tools_from_plan(plan: Dict[str, Any]) -> Set[str]:
             if "/" in raw or _FILE_EXT_RE.search(first):
                 continue
             tools.add(first)
+    return tools
+
+
+# ── Tools invoked through a launcher ─────────────────────────────
+#
+# ``extract_tools_from_plan`` only sees the first token of each command
+# segment and skips interpreters, so a tool that is a library (DiffBind,
+# DADA2, QDNAseq) or that is run inside a container could never be
+# credited under strict matching, however correct the command. The
+# helpers below resolve the tool actually being run behind the common
+# launchers. Only explicit invocations count: a package loaded or
+# namespaced in inline R, a ``python -m`` module, the command given to a
+# container/environment runner, a ``java -jar`` archive, or a script
+# whose file name is itself a catalogued tool. Free-text mentions never
+# count, so the "no credit for describing a tool" guarantee is kept.
+
+_R_LIBRARY_RE = re.compile(
+    r"""(?:library|require|requireNamespace|loadNamespace)\s*\(\s*
+        ["']?([A-Za-z][A-Za-z0-9._]*)["']?""",
+    re.VERBOSE,
+)
+_R_NAMESPACE_RE = re.compile(r"\b([A-Za-z][A-Za-z0-9.]*):::?[A-Za-z_.]")
+_SCRIPT_EXT_RE = re.compile(r"\.(?:r|rmd|py|pl|sh|jar|sif|simg|img)$", re.I)
+
+# Launcher → sub-commands that take a command to run.
+_ENV_RUNNERS = {
+    "conda": {"run"}, "mamba": {"run"}, "micromamba": {"run"},
+    "pixi": {"run"},
+}
+_CONTAINER_RUNNERS = {
+    "docker": {"run", "exec"}, "podman": {"run", "exec"},
+    "singularity": {"exec", "run"}, "apptainer": {"exec", "run"},
+}
+# Launchers that are followed directly by the command they run.
+_PREFIX_RUNNERS = {"srun", "nohup", "time", "env", "xargs", "parallel",
+                   "stdbuf", "nice", "timeout", "sudo"}
+# Options that consume the following token as their value.
+_VALUE_FLAGS = {
+    "-n", "--name", "-p", "--prefix", "-v", "--volume", "-e", "--env",
+    "-w", "--workdir", "-u", "--user", "-B", "--bind", "--mount",
+    "--cpus", "-m", "--memory", "--entrypoint", "--platform", "--gpus",
+    "--network", "--cwd", "--pwd", "-H", "--home", "-c", "-t", "-J",
+    "--mem", "--time", "-j", "--jobs", "-k", "-s",
+}
+
+
+def _shlex_tokens(seg: str) -> List[str]:
+    try:
+        return shlex.split(seg, posix=True)
+    except ValueError:
+        return [t for t in re.split(r"\s+", seg) if t]
+
+
+# Tools whose command-line entry point is not the tool's own name. Keys are
+# lower-cased executable basenames exactly as they are typed. Without this
+# a plan that runs Manta the only way it can be run (``configManta.py``
+# then the generated ``runWorkflow.py``) is scored as not using Manta.
+# Curated from each tool's documentation; generic names (``mapper.pl``)
+# are listed only with their extension so they cannot match by accident.
+_EXECUTABLE_TO_TOOL: Dict[str, str] = {
+    "configmanta.py": "manta",
+    "configurestrelkagermlineworkflow.py": "strelka",
+    "configurestrelkasomaticworkflow.py": "strelka",
+    "mirdeep2.pl": "mirdeep2",
+    "mapper.pl": "mirdeep2",
+    "quantifier.pl": "mirdeep2",
+    "mirge3.0": "mirge3",
+    "mirge3": "mirge3",
+    "qiime": "qiime2",
+    "kb": "kb",
+    "fasterq-dump": "fasterq_dump",
+    "run_busco": "busco",
+    "quast.py": "quast",
+    "metaquast.py": "quast",
+    "spades.py": "spades",
+    "metaspades.py": "spades",
+    "rnaspades.py": "spades",
+    "cnvkit.py": "cnvkit",
+    "run_dbcan": "dbcan",
+    "gridss.sh": "gridss",
+    "run-bwamem": "bwa",
+    # HiCExplorer ships one executable per step.
+    "hicbuildmatrix": "hicexplorer", "hiccorrectmatrix": "hicexplorer",
+    "hicfindrestsite": "hicexplorer", "hicplotmatrix": "hicexplorer",
+    "hicconvertformat": "hicexplorer", "hicmergematrixbins": "hicexplorer",
+    "hicinfo": "hicexplorer", "hicnormalize": "hicexplorer",
+    "hicsummatrices": "hicexplorer", "hicplotdistvscounts": "hicexplorer",
+    # HMMcopy utilities / ichorCNA entry points.
+    "readcounter": "hmmcopy", "runichorcna.r": "ichorcna",
+    "wisecondorx": "wisecondorx",
+    "assembly-stats": "assembly_stats",
+}
+
+
+def _executable_alias(token: str) -> Optional[str]:
+    return _EXECUTABLE_TO_TOOL.get(token.split("/")[-1].lower())
+
+
+def _script_stem_tools(path: str, known: Set[str]) -> Set[str]:
+    """Catalogued tool names that appear in a script/archive file name."""
+    stem = _SCRIPT_EXT_RE.sub("", path.split("/")[-1]).lower()
+    if not stem:
+        return set()
+    out: Set[str] = set()
+    whole = _normalise_tool_name(stem)
+    if whole in known:
+        out.add(whole)
+    for part in re.split(r"[_\-.]+", stem):
+        n = _normalise_tool_name(part)
+        if len(n) >= 3 and n in known:
+            out.add(n)
+    # Generic glue words in a file name (``make_plots.R``) are not tools.
+    return out - _RUNNER_TOKENS - _SHELL_TOKENS - _RUNTIME_GLUE_TOKENS
+
+
+# ``xargs`` options that take a value (``xargs -P 4 -I {} tool ...``).
+_XARGS_VALUE_FLAGS = {"-P", "-I", "-L", "-n", "-d", "-E", "-s", "-a"}
+_INLINE_SHELLS = {"bash", "sh", "zsh", "dash", "ksh"}
+_SHELL_KEYWORD_RE = re.compile(
+    r"(?:^|(?<=[;\s]))(?:if|then|elif|else|do|while|until|fi|done)(?=\s|;|$)\s*")
+_SHELL_BUILTINS = frozenset({
+    "true", "false", "exit", "set", "export", "cd", "echo", "test", "return",
+    "break", "continue", "wait", "read", "printf", "source", "eval", "exec",
+    "unset", "shift", "trap", "local", "declare", "mkdir", "rm", "mv", "cp",
+    "ls", "cat", "gzip", "gunzip", "head", "tail", "sort", "cut", "grep",
+    "awk", "sed", "tr", "wc", "tee", "touch", "sleep",
+})
+_PLAIN_COMMAND_RE = re.compile(r"^[a-z0-9][a-z0-9_.+\-]*$")
+
+
+def _skip_options(tokens: List[str],
+                  value_flags: Optional[Set[str]] = None) -> List[str]:
+    """Drop leading ``-x`` / ``--long[=v]`` options (and their values)."""
+    flags = _VALUE_FLAGS if value_flags is None else value_flags
+    i = 0
+    while i < len(tokens) and tokens[i].startswith("-"):
+        flag = tokens[i]
+        i += 1
+        if "=" not in flag and flag in flags and i < len(tokens):
+            i += 1
+    return tokens[i:]
+
+
+def _inline_script_tools(script: str, known: Set[str], depth: int) -> Set[str]:
+    """Commands run by an inline ``sh -c '<script>'``.
+
+    The script is ordinary shell, so its commands are read exactly as a
+    step's own command is: the first word of each segment, plus anything
+    those commands launch in turn. Only plain command words are kept, so
+    shell punctuation (``[``, ``{``) and variables never count.
+    """
+    out: Set[str] = set()
+    # ``if c; then TOOL ...; else TOOL ...; fi``: a keyword opens a new command.
+    script = _SHELL_KEYWORD_RE.sub("; ", script)
+    for name in extract_tools_from_plan({"steps": [{"command": script}]}):
+        out.add(_executable_alias(name) or name)
+    for seg in _split_command_segments(script):
+        seg = _strip_label_prefix(seg.strip().lstrip("()<> "))
+        if seg:
+            out |= _wrapped_tools_in_tokens(_shlex_tokens(seg), known, depth + 1)
+    return {t for t in out
+            if _PLAIN_COMMAND_RE.match(t) and t not in _SHELL_BUILTINS}
+
+
+def _direct_tool(token: str) -> Set[str]:
+    """The tool named by a command token handed to a launcher, if any."""
+    first = token.split("/")[-1].rstrip(":,;").lower()
+    if (not first or first.startswith("-") or "=" in first
+            or first in _SHELL_TOKENS or first in _RUNNER_TOKENS
+            or first in _ENV_RUNNERS or first in _CONTAINER_RUNNERS
+            or first in _PREFIX_RUNNERS or _FILE_EXT_RE.search(first)
+            or _SCRIPT_EXT_RE.search(first)):
+        return set()
+    return {first}
+
+
+def _wrapped_tools_in_tokens(tokens: List[str], known: Set[str],
+                             depth: int = 0) -> Set[str]:
+    out: Set[str] = set()
+    while tokens and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", tokens[0]):
+        tokens = tokens[1:]
+    if not tokens or depth > 3:
+        return out
+    head = tokens[0].split("/")[-1].lower()
+    rest = tokens[1:]
+
+    alias = _executable_alias(head)
+    if alias:
+        out.add(alias)
+
+    if head in ("rscript", "r"):
+        args = list(rest)
+        code_chunks: List[str] = []
+        i = 0
+        while i < len(args):
+            a = args[i]
+            if a in ("-e", "--expr") and i + 1 < len(args):
+                code_chunks.append(args[i + 1])
+                i += 2
+                continue
+            if not a.startswith("-") and _SCRIPT_EXT_RE.search(a):
+                out |= _script_stem_tools(a, known)
+            i += 1
+        code = "\n".join(code_chunks)
+        for m in _R_LIBRARY_RE.finditer(code):
+            out.add(m.group(1).lower())
+        for m in _R_NAMESPACE_RE.finditer(code):
+            out.add(m.group(1).lower())
+        return out
+
+    if head in ("python", "python2", "python3"):
+        args = _skip_options([a for a in rest if a not in ("-u", "-O", "-B")])
+        if rest and "-m" in rest:
+            j = rest.index("-m")
+            if j + 1 < len(rest):
+                out.add(rest[j + 1].split(".")[0].lower())
+            return out
+        if args and _SCRIPT_EXT_RE.search(args[0]):
+            out |= _script_stem_tools(args[0], known)
+            if _executable_alias(args[0]):
+                out.add(_executable_alias(args[0]))
+        return out
+
+    if head in _INLINE_SHELLS and "-c" in rest:
+        j = rest.index("-c")
+        if j + 1 < len(rest):
+            out |= _inline_script_tools(rest[j + 1], known, depth)
+        return out
+
+    if head in ("perl", "bash", "sh", "ruby", "julia", "node"):
+        args = _skip_options(rest)
+        if args and _SCRIPT_EXT_RE.search(args[0]):
+            out |= _script_stem_tools(args[0], known)
+            if _executable_alias(args[0]):
+                out.add(_executable_alias(args[0]))
+        return out
+
+    if head == "java":
+        if "-jar" in rest:
+            j = rest.index("-jar")
+            if j + 1 < len(rest):
+                out |= _script_stem_tools(rest[j + 1], known)
+        return out
+
+    if head in _ENV_RUNNERS and rest and rest[0] in _ENV_RUNNERS[head]:
+        inner = _skip_options(rest[1:])
+        if inner:
+            out |= _direct_tool(inner[0])
+            out |= _wrapped_tools_in_tokens(inner, known, depth + 1)
+        return out
+
+    if head in _CONTAINER_RUNNERS and rest and rest[0] in _CONTAINER_RUNNERS[head]:
+        after = _skip_options(rest[1:])
+        if not after:
+            return out
+        image, inner = after[0], after[1:]
+        if inner:
+            out |= _direct_tool(inner[0])
+            out |= _wrapped_tools_in_tokens(inner, known, depth + 1)
+        else:
+            # ``docker run image`` with the tool as the entrypoint.
+            name = re.split(r"[:@]", image.split("/")[-1])[0]
+            out |= _script_stem_tools(name, known)
+        return out
+
+    if head in _PREFIX_RUNNERS:
+        inner = _skip_options(
+            rest, _XARGS_VALUE_FLAGS if head == "xargs" else None)
+        if inner:
+            out |= _direct_tool(inner[0])
+            out |= _wrapped_tools_in_tokens(inner, known, depth + 1)
+        return out
+
+    # A tool shipped as an executable script: ``cnvkit.py batch ...``.
+    if _SCRIPT_EXT_RE.search(head):
+        out |= _script_stem_tools(head, known)
+    return out
+
+
+def extract_wrapped_tools(plan: Dict[str, Any]) -> Set[str]:
+    """Tools invoked through a launcher rather than as a first token.
+
+    Complements :func:`extract_tools_from_plan`. Kept separate so the
+    hallucination metrics, which are defined over first-token names, are
+    unchanged; the scorers use the union only for tool-coverage and
+    forbidden-tool checks.
+    """
+    known = _load_known_tools()
+    tools: Set[str] = set()
+    for step in plan.get("steps", []):
+        cmd = (step.get("command", "") or "").strip()
+        if not cmd:
+            continue
+        for seg in _split_command_segments(cmd):
+            seg = _strip_label_prefix(seg.strip().lstrip("()<> "))
+            if seg:
+                toks = _shlex_tokens(seg)
+                tools |= _wrapped_tools_in_tokens(toks, known)
+                # STAR counts reads per gene itself when asked to; a rubric
+                # can require that mode as the pseudo-tool ``star_genecounts``.
+                if (toks and toks[0].split("/")[-1].lower() == "star"
+                        and "--quantMode" in toks
+                        and "GeneCounts" in toks[toks.index("--quantMode") + 1:
+                                                 toks.index("--quantMode") + 3]):
+                    tools.add("star_genecounts")
+        # A heredoc that is an R or shell script (piped to the interpreter
+        # or written to a ``.R`` / ``.sh`` file) invokes tools explicitly.
+        if "<<" in cmd:
+            for launch, body in split_heredocs(cmd)[1]:
+                low = launch.lower()
+                if re.search(r"\brscript\b|\bR\s+--|\.r(md)?\b", launch, re.I):
+                    for rx in (_R_LIBRARY_RE, _R_NAMESPACE_RE):
+                        tools |= {m.group(1).lower() for m in rx.finditer(body)}
+                elif re.search(r"\b(bash|sh|zsh)\b|\.sh\b", low):
+                    tools |= _inline_script_tools(body, known, 0)
     return tools
 
 
@@ -553,6 +894,10 @@ def _normalise_type(s: str) -> str:
     Strips trailing digits and trailing underscores.
     """
     s = (s or "").strip().lower()
+    # FlowAgent labels a plan that fetches its own data
+    # ``geo_download_and_<type>``; the analysis type is what is compared.
+    if s.startswith("geo_download_and_"):
+        s = s[len("geo_download_and_"):]
     while s and s[-1].isdigit():
         s = s[:-1]
     return s.rstrip("_")
@@ -640,7 +985,8 @@ def _hallucination_metrics(plan_tools: Set[str]) -> Dict[str, Any]:
 # ── Top-level scoring ─────────────────────────────────────────────
 
 def score_plan(plan: Dict[str, Any], expected: Dict[str, Any],
-               *, strict_hallucinations: bool = False) -> Dict[str, Any]:
+               *, strict_hallucinations: bool = False,
+               wrapper_credit: bool = True) -> Dict[str, Any]:
     """Compute Benchmark A metrics for one (plan, expectation) pair.
 
     Dispatches to :func:`score_plan_inference` when ``expected`` carries
@@ -668,6 +1014,7 @@ def score_plan(plan: Dict[str, Any], expected: Dict[str, Any],
     if expected.get("tier") == "inference" or "acceptable_tool_sets" in expected:
         return score_plan_inference(
             plan, expected, strict_hallucinations=strict_hallucinations,
+            wrapper_credit=wrapper_credit,
         )
 
     metrics: Dict[str, Any] = {}
@@ -775,6 +1122,7 @@ def score_plan(plan: Dict[str, Any], expected: Dict[str, Any],
 def score_plan_inference(
     plan: Dict[str, Any], expected: Dict[str, Any],
     *, strict_hallucinations: bool = False,
+    wrapper_credit: bool = True,
 ) -> Dict[str, Any]:
     """Score an inference-tier prompt.
 
@@ -823,9 +1171,16 @@ def score_plan_inference(
 
     metrics.update(_hallucination_metrics(plan_tools))
 
+    # Tools run through a launcher (Rscript, python -m, containers, …)
+    # are real invocations and count towards coverage. ``wrapper_credit``
+    # is False only when reproducing the pre-revision scoring.
+    wrapped_tools = extract_wrapped_tools(plan) if wrapper_credit else set()
+    metrics["wrapped_tools"] = ";".join(sorted(wrapped_tools - plan_tools))
+    coverage_tools = plan_tools | wrapped_tools
+
     forbidden = [t.lower() for t in (expected.get("forbidden_tools") or [])]
     metrics["no_forbidden_tools"] = not any(
-        tool_covered(t, plan_tools, prose_fallback=False) for t in forbidden
+        tool_covered(t, coverage_tools, prose_fallback=False) for t in forbidden
     )
 
     sets = expected.get("acceptable_tool_sets") or []
@@ -834,9 +1189,13 @@ def score_plan_inference(
     for tool_set in sets:
         if not tool_set:
             continue
+        # An element may list interchangeable tools as ``"a|b|c"`` (e.g. a
+        # read trimmer: ``"cutadapt|fastp|trim_galore"``); any one satisfies it.
         present = [
             t for t in tool_set
-            if tool_covered(t, plan_tools, prose_fallback=False)
+            if any(tool_covered(alt.strip().lower(), coverage_tools,
+                                prose_fallback=False)
+                   for alt in str(t).split("|"))
         ]
         frac = len(present) / len(tool_set) if tool_set else 1.0
         if frac > best_fraction:

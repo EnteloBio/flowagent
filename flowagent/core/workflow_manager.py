@@ -372,14 +372,63 @@ class WorkflowManager:
     ) -> Optional[Dict[str, Any]]:
         """Feed a step failure to the LLM to get a fixed command, then retry.
 
-        Returns the successful step result, or None if recovery is not possible.
+        Returns the successful step result on recovery. Every other outcome
+        is also returned as a dict, never ``None``, so callers can tell the
+        cases apart:
+
+        * ``status == "rejected"``      the LLM declined to fix the step;
+        * ``status == "patch_pending"`` a pipeline-level patch is proposed;
+        * ``status == "failed"`` with ``recovery_exhausted``: fixes were
+          proposed and tried but none worked within ``max_attempts``;
+        * ``status == "failed"`` with ``recovery_error``: the LLM call
+          timed out, raised, or returned an unparseable response.
+
+        ``recovery_history`` lists every fix that was proposed and why it
+        was not accepted. Callers must test for success positively
+        (``step_status_succeeded``); a non-empty result is not a recovery.
         """
+        history: List[Dict[str, Any]] = list(step_result.get("recovery_history") or [])
         if attempt > max_attempts:
             self.logger.error(
                 "Max recovery attempts (%d) reached for step '%s'",
                 max_attempts, step.get("name"),
             )
-            return None
+            return {
+                "status": "failed",
+                "recovery_exhausted": True,
+                "recovery_attempt": max_attempts,
+                "recovery_diagnosis": step_result.get("recovery_diagnosis"),
+                "failure_class": step_result.get("failure_class"),
+                "fixed_command": step_result.get("fixed_command"),
+                "recovery_history": history,
+                "returncode": step_result.get("returncode", step_result.get("exit_code")),
+                "stderr": step_result.get("stderr", ""),
+                "original_command": step_result.get("original_command") or step.get("command"),
+                "step_name": step.get("name", "unknown"),
+            }
+
+        def _failed_without_fix(kind: str) -> Dict[str, Any]:
+            """Result for an LLM call that produced nothing usable."""
+            return {
+                "status": "failed",
+                "recovery_error": kind,
+                "recovery_attempt": attempt,
+                "recovery_diagnosis": step_result.get("recovery_diagnosis"),
+                "fixed_command": step_result.get("fixed_command"),
+                "recovery_history": history,
+                "original_command": step_result.get("original_command") or step.get("command"),
+                "step_name": step.get("name", "unknown"),
+            }
+
+        def _with_attempt(result: str, fixed_command: Optional[str],
+                          diagnosis: str, failure_class: str = "") -> List[Dict[str, Any]]:
+            return history + [{
+                "attempt": attempt,
+                "fixed_command": fixed_command,
+                "diagnosis": diagnosis,
+                "failure_class": failure_class,
+                "result": result,
+            }]
 
         # Short-circuit: if the failure is a Python SyntaxError inside
         # imported code, no shell-level edit can fix it. Skip the LLM
@@ -578,6 +627,7 @@ class WorkflowManager:
                     "response_action": response_action,
                     "plan_patch": plan_patch,
                     "fixed_command": None,
+                    "recovery_history": history,
                     "explanation": explanation,
                     "original_command": step.get("command"),
                     "step_name": step.get("name", "unknown"),
@@ -603,6 +653,7 @@ class WorkflowManager:
                         "LLM determined the step is unrecoverable"
                     ),
                     "fixed_command": None,
+                    "recovery_history": history,
                     "raw_response": response,
                     "original_command": step.get("command"),
                     "step_name": step.get("name", "unknown"),
@@ -642,8 +693,11 @@ class WorkflowManager:
                     "step_name": step.get("name", "unknown"),
                     "recovery_attempt": attempt,
                     "recovery_diagnosis": diagnosis,
+                    "failure_class": failure_class,
                     "fixed_command": fixed_command,
                     "original_command": step.get("command"),
+                    "recovery_history": _with_attempt(
+                        "rejected_antipattern", fixed_command, diagnosis, failure_class),
                 }
                 return await self._attempt_error_recovery(
                     {**step, "command": fixed_command}, synth, output_dir,
@@ -662,6 +716,8 @@ class WorkflowManager:
             new_result["response_action"] = response_action or "patch_command"
 
             if step_status_failed(new_result.get("status")):
+                new_result["recovery_history"] = _with_attempt(
+                    "fix_failed", fixed_command, diagnosis, failure_class)
                 # Recurse with the fixed step so subsequent attempts build on each fix
                 return await self._attempt_error_recovery(
                     fixed_step, new_result, output_dir,
@@ -701,8 +757,11 @@ class WorkflowManager:
                     "step_name": step.get("name", "unknown"),
                     "recovery_attempt": attempt,
                     "recovery_diagnosis": diagnosis,
+                    "failure_class": failure_class,
                     "fixed_command": fixed_command,
                     "original_command": step.get("command"),
+                    "recovery_history": _with_attempt(
+                        "outputs_not_produced", fixed_command, diagnosis, failure_class),
                 }
                 return await self._attempt_error_recovery(
                     fixed_step, synth, output_dir,
@@ -715,6 +774,8 @@ class WorkflowManager:
                 step.get("name"), attempt,
             )
             new_result["status"] = normalize_step_status(new_result.get("status"))
+            new_result["recovery_history"] = _with_attempt(
+                "recovered", fixed_command, diagnosis, failure_class)
             return new_result
 
         except asyncio.TimeoutError:
@@ -722,19 +783,19 @@ class WorkflowManager:
                 "LLM recovery call timed out for step '%s' (attempt %d)",
                 step.get("name"), attempt,
             )
-            return None
+            return _failed_without_fix("llm_timeout")
         except (json.JSONDecodeError, KeyError) as parse_err:
             self.logger.warning(
                 "Failed to parse LLM recovery response (attempt %d): %s",
                 attempt, parse_err,
             )
-            return None
+            return _failed_without_fix(f"unparseable_response: {parse_err}")
         except Exception as exc:
             self.logger.warning(
                 "Error during recovery attempt %d for '%s': %s",
                 attempt, step.get("name"), exc,
             )
-            return None
+            return _failed_without_fix(f"exception: {type(exc).__name__}: {exc}")
 
     async def execute_workflow(self, prompt_or_workflow: Union[str, Workflow]) -> Dict[str, Any]:
         """Execute workflow from prompt or workflow object."""

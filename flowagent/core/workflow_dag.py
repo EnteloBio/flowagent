@@ -332,11 +332,31 @@ class WorkflowDAG:
             logger.error(traceback.format_exc())
             return None
 
+    @staticmethod
+    def _dag_aware() -> bool:
+        """Whether the planner's dependency schema is enabled (default: yes)."""
+        try:
+            from ..config.settings import Settings
+            return bool(Settings().LLM_DAG_AWARE)
+        except Exception:
+            import os
+            return os.environ.get("LLM_DAG_AWARE", "true").strip().lower() not in ("false", "0", "no")
+
     def _get_execution_batches(self) -> List[List[str]]:
         """Group steps into batches that can run in parallel.
         
         Each batch contains steps whose dependencies are all in earlier batches.
         """
+        # A plan produced without the dependency schema (LLM_DAG_AWARE=false)
+        # has no edges. Batching it by dependencies would start every step at
+        # once, which fails for reasons unrelated to the plan's content. Such a
+        # plan is an ordered list, so it is run in the order the model gave.
+        if (self.graph.number_of_nodes() > 1 and self.graph.number_of_edges() == 0
+                and not self._dag_aware()):
+            logger.info("Plan has no dependency edges and the dependency schema is "
+                        "off: executing steps in listed order")
+            return [[node] for node in self.graph.nodes()]
+
         batches = []
         remaining = set(self.graph.nodes())
         completed = set()

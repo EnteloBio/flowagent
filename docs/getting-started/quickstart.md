@@ -7,7 +7,7 @@ working pipeline" in five minutes.
 
 ```bash
 export LLM_PROVIDER=openai           # or anthropic, google, ollama
-export LLM_MODEL=gpt-4.1
+export LLM_MODEL=gpt-6.2-sol
 export OPENAI_API_KEY=sk-...
 ```
 
