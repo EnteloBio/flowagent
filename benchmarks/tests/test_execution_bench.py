@@ -64,6 +64,7 @@ def test_checks_fail_on_an_empty_run(tmp_path):
         assert not ok and all(d.startswith("FAIL") for d in detail), (entry["id"], detail)
 
 
+@pytest.mark.skipif(sys.platform != "darwin" or not Path("/usr/bin/sandbox-exec").exists(), reason="needs the macOS sandbox")
 def test_a_failed_step_stops_the_plan(tmp_path):
     (tmp_path / ".home").mkdir(); (tmp_path / ".tmp").mkdir()
     steps = [{"name": "a", "command": "true"}, {"name": "b", "command": "false"}, {"name": "c", "command": "touch never.txt"}]

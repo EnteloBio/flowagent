@@ -80,6 +80,10 @@ async def run_step(step: Dict[str, Any], box: Path) -> Dict[str, Any]:
                 "stderr": f"[benchmark sandbox] not run: no network access and no software can be installed ({reason!r})"}
     env = {"PATH": TOOL_PATH, "HOME": str(box / ".home"), "TMPDIR": str(box / ".tmp"), "LC_ALL": "C", "LANG": "C",
            "_JAVA_OPTIONS": f"-Djava.io.tmpdir={box / '.tmp'} -Duser.home={box / '.home'}", "MPLCONFIGDIR": str(box / ".tmp")}
+    if not Path("/usr/bin/sandbox-exec").exists():
+        # Plans are model-written shell commands. They are only ever run inside the
+        # macOS sandbox; there is deliberately no unsandboxed fallback.
+        raise RuntimeError("bench_execution needs the macOS sandbox (/usr/bin/sandbox-exec) and will not run plans without it")
     proc = await asyncio.create_subprocess_exec(
         "/usr/bin/sandbox-exec", "-p", _profile(box), "/bin/bash", "-c", cmd, cwd=str(box), env=env,
         stdin=asyncio.subprocess.DEVNULL,      # a command that reads standard input must not wait on the terminal
