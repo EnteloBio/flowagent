@@ -738,6 +738,111 @@ Use the exact sample name '{sample_name}' for output directories.""",
                 }
         return None
 
+    # ── Download URLs that do not exist ─────────────────────────────────
+    _PLAN_URL_RE = re.compile(r"https?://[^\s'\"<>|;)\\]+")
+
+    # Statuses that mean the file cannot be downloaded: missing (404, 410) or refused
+    # (401, 403; object stores answer 403 for a key that does not exist). The status
+    # is taken after a GET fallback, so a server that merely refuses HEAD is not caught.
+    _UNAVAILABLE = (401, 403, 404, 410)
+
+    @classmethod
+    def _static_urls(cls, command: str) -> List[str]:
+        """HTTP(S) URLs written literally in a command (not built from variables)."""
+        out = []
+        for u in cls._PLAN_URL_RE.findall(command or ""):
+            u = u.rstrip(".,")
+            if not any(c in u for c in "${}`*[]") and u not in out:
+                out.append(u)
+        return out
+
+    async def _dead_urls(self, steps: List[Dict[str, Any]]) -> Dict[str, List[str]]:
+        """Map each URL the server reports as missing or refused to the steps using it.
+
+        A URL that cannot be reached at all is not reported: only a definite
+        "does not exist" is acted on.
+        """
+        from .live_catalog import url_status
+        by_url: Dict[str, List[str]] = {}
+        for step in steps or []:
+            for u in self._static_urls(step.get("command", "")):
+                by_url.setdefault(u, []).append(step.get("name", "?"))
+        if not by_url:
+            return {}
+        statuses = await asyncio.gather(*[url_status(u) for u in by_url])
+        return {u: names for (u, names), st in zip(by_url.items(), statuses) if st in self._UNAVAILABLE}
+
+    async def repair_dead_urls(
+        self, steps: List[Dict[str, Any]], *, max_rounds: int = 2,
+    ) -> List[Dict[str, Any]]:
+        """Check every download URL in a plan before it runs and repair missing ones.
+
+        Models asked for a reference or aligner index sometimes write a
+        plausible file name on a real host (for example
+        ``genome-idx.s3.amazonaws.com/bt/grch38_mka.tar.gz``) that does not
+        exist. The download then fails hours into a run and the recovery
+        loop, which cannot know the right address, gives up. Here each
+        literal URL is checked first; for those the server reports as
+        missing the model is shown the failure together with the addresses
+        this package has verified, and asked to rewrite the affected steps.
+
+        Returns the (possibly repaired) steps. URLs that are still missing
+        after ``max_rounds`` are logged as errors and listed on the first
+        step under ``dead_urls`` so the caller can stop before executing.
+        Does nothing when the live catalog is disabled.
+        """
+        from .reference_registry import PREBUILT_BOWTIE2_INDEXES, VERIFIED_REFERENCE_URLS
+        dead = await self._dead_urls(steps)
+        for round_no in range(1, max_rounds + 1):
+            if not dead:
+                break
+            self.logger.warning(
+                "Plan contains %d download URL(s) that do not exist: %s — asking the model to repair (round %d)",
+                len(dead), "; ".join(dead), round_no)
+            verified = "\n".join(f"  {k}: {v}" for k, v in PREBUILT_BOWTIE2_INDEXES.items())
+            system = (
+                "You repair download steps in a bioinformatics workflow plan. Some URLs in the plan do not exist "
+                "(the server returns HTTP 404 or 403). Do not guess another file name on the same host. Use an address "
+                "from the verified lists below. For a reference genome, take the verified FASTA and, if an aligner "
+                "index is needed and no verified prebuilt one fits, build it with the aligner's own build command. "
+                "If a command tries several URLs in turn, replace all of them with one verified address. If the "
+                "name or location of a downloaded file changes, update the rest of that command and every later "
+                "step that refers to it, including decompression (.gz, .zip) and the contig naming it implies "
+                "(UCSC and the NCBI analysis set use chr20; Ensembl uses 20). Return JSON only: {\"steps\": [...]} containing every step you changed, each with "
+                "the same name and the same keys as before. Do not rename, add or remove steps."
+            )
+            user = (
+                "URLs that cannot be downloaded (HTTP 404 or 403):\n" + "\n".join(f"  {u} (used by: {', '.join(n)})" for u, n in dead.items())
+                + "\n\nVerified prebuilt Bowtie2 indexes (zip archives; each unpacks to <stem>.1.bt2 etc. with no "
+                "wrapper directory, so pass <directory>/<stem> to bowtie2 -x):\n" + verified
+                + "\n\nVerified reference genomes and benchmark files:\n"
+                + "\n".join(f"  {k}: {v}" for k, v in VERIFIED_REFERENCE_URLS.items())
+                + "\n\nCurrent plan steps:\n" + json.dumps(
+                    [{k: s.get(k) for k in ("name", "command", "dependencies", "outputs", "description") if k in s} for s in steps], indent=1)
+            )
+            try:
+                reply = await self._call_openai([{"role": "system", "content": system}, {"role": "user", "content": user}])
+                fixed = json.loads(self._clean_llm_response(reply or "")).get("steps") or []
+            except Exception as exc:
+                self.logger.error("Could not repair missing download URLs: %s", exc)
+                break
+            by_name = {s.get("name"): s for s in steps}
+            changed = 0
+            for f in fixed:
+                if isinstance(f, dict) and f.get("name") in by_name and f.get("command"):
+                    by_name[f["name"]].update({k: v for k, v in f.items() if k in ("command", "outputs", "description", "dependencies")})
+                    changed += 1
+            self.logger.info("URL repair round %d rewrote %d step(s)", round_no, changed)
+            if not changed:
+                break
+            dead = await self._dead_urls(steps)
+        if dead and steps:
+            self.logger.error("Download URL(s) still missing after repair: %s", "; ".join(dead))
+            steps[0]["dead_urls"] = sorted(dead)
+        elif steps:
+            steps[0].pop("dead_urls", None)
+        return steps
+
     async def _validate_genome_urls(
         self, genome: Optional[Dict[str, str]],
     ) -> Optional[Dict[str, str]]:

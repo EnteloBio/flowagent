@@ -905,6 +905,21 @@ class WorkflowManager:
             else:
                 self.logger.info("All dependencies are available")
             
+            # Check literal download URLs before anything runs. A model can
+            # write a plausible file name on a real host that does not exist;
+            # finding that out here costs seconds, whereas a 404 during the
+            # run surfaces after the preceding steps and cannot be fixed by
+            # the recovery loop, which has no way to know the right address.
+            try:
+                workflow_steps = await self.llm.repair_dead_urls(workflow_steps)
+                still_dead = workflow_steps[0].get("dead_urls") if workflow_steps else None
+                if still_dead:
+                    self.logger.error(
+                        "These download URLs do not exist and could not be repaired; the steps "
+                        "that use them are expected to fail: %s", "; ".join(still_dead))
+            except Exception as url_err:  # never block a run on the pre-check itself
+                self.logger.warning("Download URL pre-check skipped: %s", url_err)
+
             # Execute workflow steps
             self.logger.info(f"Executing workflow: {workflow_name}")
 
