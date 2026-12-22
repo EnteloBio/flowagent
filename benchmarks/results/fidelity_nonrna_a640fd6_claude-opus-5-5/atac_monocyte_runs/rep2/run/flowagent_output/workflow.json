@@ -1,0 +1,274 @@
+{
+  "name": "Unnamed Workflow",
+  "description": "",
+  "steps": [
+    {
+      "name": "create_directories",
+      "description": "Create the raw_data directory and the results directory tree for QC, trimming, alignment, filtering, peak calling and MultiQC.",
+      "tool": "",
+      "command": "mkdir -p raw_data results/atac_corces2016/qc/fastqc results/atac_corces2016/qc/fastp results/atac_corces2016/qc/align_stats results/atac_corces2016/trimmed results/atac_corces2016/align results/atac_corces2016/filtered results/atac_corces2016/peaks/replicates results/atac_corces2016/peaks/pooled results/atac_corces2016/peaks/high_confidence results/atac_corces2016/multiqc",
+      "args": {},
+      "dependencies": [],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_fastq_ena",
+      "description": "Resolve the FASTQ URLs for both monocyte runs through the ENA filereport API, falling back to the canonical vol1/fastq/SRR292/00X/ path. Each file is downloaded idempotently with curl -fSL -C -, skipped if already complete, and checked for gzip integrity.",
+      "tool": "",
+      "command": "set -euo pipefail; for srr in SRR2920475 SRR2920476; do curl -fsSL \"https://www.ebi.ac.uk/ena/portal/api/filereport?accession=${srr}&result=read_run&fields=fastq_ftp&format=tsv\" | tail -n +2 | cut -f2 | tr ';' '\\n' | grep -v '^$' > raw_data/${srr}_urls.txt || true; if [ ! -s raw_data/${srr}_urls.txt ]; then sub=00${srr: -1}; printf 'ftp.sra.ebi.ac.uk/vol1/fastq/SRR292/%s/%s/%s_1.fastq.gz\\nftp.sra.ebi.ac.uk/vol1/fastq/SRR292/%s/%s/%s_2.fastq.gz\\n' $sub $srr $srr $sub $srr $srr > raw_data/${srr}_urls.txt; fi; [ -s raw_data/${srr}_urls.txt ] || { echo \"FAIL: no ENA URLs for ${srr}\"; exit 1; }; while read -r u; do [ -n \"$u\" ] || continue; f=raw_data/$(basename \"$u\"); if [ -s \"$f\" ] && gzip -t \"$f\" 2>/dev/null; then echo \"skip $f (complete)\"; continue; fi; curl -fSL -C - -o \"$f\" \"https://${u#ftp://}\" || { rm -f \"$f\"; curl -fSL -o \"$f\" \"https://${u#ftp://}\"; }; gzip -t \"$f\" || { echo \"FAIL: corrupt $f\"; exit 1; }; done < raw_data/${srr}_urls.txt; done; ls raw_data/SRR2920475*.fastq.gz raw_data/SRR2920476*.fastq.gz > /dev/null || { echo 'FAIL: FASTQs missing'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "fastqc_raw",
+      "description": "Run FastQC on the raw FASTQ files.",
+      "tool": "",
+      "command": "set -euo pipefail; shopt -s nullglob 2>/dev/null || true; files=(raw_data/SRR292047[56]*.fastq.gz); [ ${#files[@]} -gt 0 ] || { echo 'FAIL: no FASTQ files'; exit 1; }; fastqc -t 4 -o results/atac_corces2016/qc/fastqc \"${files[@]}\"",
+      "args": {},
+      "dependencies": [
+        "download_fastq_ena"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "trim_fastp",
+      "description": "Trim Nextera/Tn5 adapters with fastp. Paired-end vs single-end layout is detected automatically per run.",
+      "tool": "",
+      "command": "set -euo pipefail; T=results/atac_corces2016/trimmed; Q=results/atac_corces2016/qc/fastp; for srr in SRR2920475 SRR2920476; do if ls raw_data/${srr}_1.fastq.gz raw_data/${srr}_2.fastq.gz >/dev/null 2>&1; then fastp -i raw_data/${srr}_1.fastq.gz -I raw_data/${srr}_2.fastq.gz -o $T/${srr}_1.trim.fastq.gz -O $T/${srr}_2.trim.fastq.gz --detect_adapter_for_pe --adapter_sequence CTGTCTCTTATACACATCT --adapter_sequence_r2 CTGTCTCTTATACACATCT -l 25 -w 4 -j $Q/${srr}.fastp.json -h $Q/${srr}.fastp.html; elif [ -f raw_data/${srr}.fastq.gz ]; then fastp -i raw_data/${srr}.fastq.gz -o $T/${srr}.trim.fastq.gz --adapter_sequence CTGTCTCTTATACACATCT -l 25 -w 4 -j $Q/${srr}.fastp.json -h $Q/${srr}.fastp.html; elif [ -f raw_data/${srr}_1.fastq.gz ]; then fastp -i raw_data/${srr}_1.fastq.gz -o $T/${srr}.trim.fastq.gz --adapter_sequence CTGTCTCTTATACACATCT -l 25 -w 4 -j $Q/${srr}.fastp.json -h $Q/${srr}.fastp.html; else echo \"FAIL: no FASTQ for ${srr}\"; exit 1; fi; done",
+      "args": {},
+      "dependencies": [
+        "download_fastq_ena"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_hg19_bowtie2_index",
+      "description": "Download and extract the prebuilt hg19 bowtie2 index into the parent directory. A nested wrapper directory is flattened if present, the index prefix is recorded in a file, and the index is validated with bowtie2-inspect.",
+      "tool": "",
+      "command": "set -euo pipefail; if ls raw_data/hg19.1.bt2 >/dev/null 2>&1; then echo raw_data/hg19 > raw_data/hg19_index_prefix.txt; elif ls raw_data/hg19/hg19.1.bt2 >/dev/null 2>&1; then echo raw_data/hg19/hg19 > raw_data/hg19_index_prefix.txt; else curl -fSL -C - -o raw_data/hg19.zip https://genome-idx.s3.amazonaws.com/bt/hg19.zip; unzip -o -d raw_data raw_data/hg19.zip; if [ -d raw_data ]; then mv raw_data/hg19/hg19/* raw_data/hg19/; rmdir raw_data/hg19/hg19 2>/dev/null || true; fi; if ls raw_data/hg19.1.bt2 >/dev/null 2>&1; then echo raw_data/hg19 > raw_data/hg19_index_prefix.txt; elif ls raw_data/hg19/hg19.1.bt2 >/dev/null 2>&1; then echo raw_data/hg19/hg19 > raw_data/hg19_index_prefix.txt; else echo 'FAIL: hg19 bowtie2 index files not at expected path'; exit 1; fi; fi; IDX=$(cat raw_data/hg19_index_prefix.txt); bowtie2-inspect -s $IDX | head -n 5",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_blacklist",
+      "description": "Download the ENCODE/Boyle-Lab hg19 blacklist v2, used to remove artefact regions from the final peak set.",
+      "tool": "",
+      "command": "set -euo pipefail; curl -fSL -o raw_data/hg19-blacklist.v2.bed.gz https://github.com/Boyle-Lab/Blacklist/raw/master/lists/hg19-blacklist.v2.bed.gz; gzip -t raw_data/hg19-blacklist.v2.bed.gz; [ $(zcat raw_data/hg19-blacklist.v2.bed.gz | wc -l) -gt 0 ] || { echo 'FAIL: empty blacklist'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "bowtie2_align",
+      "description": "Align the trimmed reads to hg19 with bowtie2, allowing fragments up to 2 kb for ATAC-seq. Layout is detected automatically. Output is coordinate-sorted and indexed, and the bowtie2 log is tee'd so stderr still reaches the executor.",
+      "tool": "",
+      "command": "set -euo pipefail; IDX=$(cat raw_data/hg19_index_prefix.txt); T=results/atac_corces2016/trimmed; A=results/atac_corces2016/align; for srr in SRR2920475 SRR2920476; do if ls $T/${srr}_1.trim.fastq.gz $T/${srr}_2.trim.fastq.gz >/dev/null 2>&1; then bowtie2 --very-sensitive -X 2000 --no-mixed --no-discordant -p 8 -x $IDX -1 $T/${srr}_1.trim.fastq.gz -2 $T/${srr}_2.trim.fastq.gz 2> >(tee $A/${srr}.bowtie2.log >&2) | samtools sort -@ 4 -o $A/${srr}.sorted.bam -; elif [ -f $T/${srr}.trim.fastq.gz ]; then bowtie2 --very-sensitive -p 8 -x $IDX -U $T/${srr}.trim.fastq.gz 2> >(tee $A/${srr}.bowtie2.log >&2) | samtools sort -@ 4 -o $A/${srr}.sorted.bam -; else echo \"FAIL: no trimmed FASTQ for ${srr}\"; exit 1; fi; samtools index $A/${srr}.sorted.bam; done",
+      "args": {},
+      "dependencies": [
+        "trim_fastp",
+        "download_hg19_bowtie2_index"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "filter_mito_dedup",
+      "description": "Remove chrM and non-canonical contigs, MAPQ<30 reads, unmapped/secondary/QC-fail reads and improper pairs. Orphans are cleaned with fixmate, and PCR/optical duplicates are removed with samtools markdup. flagstat, idxstats and markdup stats are kept for MultiQC.",
+      "tool": "",
+      "command": "set -euo pipefail; A=results/atac_corces2016/align; F=results/atac_corces2016/filtered; S=results/atac_corces2016/qc/align_stats; for srr in SRR2920475 SRR2920476; do in=$A/${srr}.sorted.bam; [ -s $in ] || { echo \"FAIL: missing $in\"; exit 1; }; samtools flagstat $in > $S/${srr}.raw.flagstat.txt; samtools idxstats $in > $S/${srr}.raw.idxstats.txt; CHROMS=$(cut -f1 $S/${srr}.raw.idxstats.txt | grep -E '^chr([0-9]+|X|Y)$' | tr '\\n' ' '); [ -n \"$CHROMS\" ] || { echo 'FAIL: no canonical chromosomes found'; exit 1; }; NPE=$(samtools view -f 1 $in | head -n 1000 | wc -l); if [ \"$NPE\" -gt 0 ]; then samtools view -b -q 30 -f 2 -F 1804 $in $CHROMS | samtools sort -n -@ 4 -o $F/${srr}.nsort.bam -; samtools fixmate -r -m $F/${srr}.nsort.bam $F/${srr}.fixmate.bam; samtools view -b -f 2 -F 1804 $F/${srr}.fixmate.bam | samtools sort -@ 4 -o $F/${srr}.pos.bam -; else samtools view -b -q 30 -F 1804 $in $CHROMS | samtools sort -@ 4 -o $F/${srr}.pos.bam -; fi; samtools markdup -r -s -f $S/${srr}.markdup.stats.txt $F/${srr}.pos.bam $F/${srr}.final.bam; samtools index $F/${srr}.final.bam; samtools flagstat $F/${srr}.final.bam > $S/${srr}.final.flagstat.txt; rm -f $F/${srr}.nsort.bam $F/${srr}.fixmate.bam $F/${srr}.pos.bam; [ $(samtools view -c $F/${srr}.final.bam chrM 2>/dev/null || echo 0) -eq 0 ] || { echo 'FAIL: chrM reads remain'; exit 1; }; done",
+      "args": {},
+      "dependencies": [
+        "bowtie2_align"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "macs3_replicate_broad_peaks",
+      "description": "Call broad peaks on each replicate separately, used later for the replicate-consistency filter. MACS3 is used instead of the requested MACS2: it has the same CLI and output format, and MACS2 is broken on glibc>=2.31.",
+      "tool": "",
+      "command": "set -euo pipefail; F=results/atac_corces2016/filtered; P=results/atac_corces2016/peaks/replicates; for srr in SRR2920475 SRR2920476; do bam=$F/${srr}.final.bam; [ -s $bam ] || { echo \"FAIL: missing $bam\"; exit 1; }; if [ $(samtools view -f 1 $bam | head -n 100 | wc -l) -gt 0 ]; then macs3 callpeak -t $bam -f BAMPE -g hs -n ${srr} --outdir $P --broad --broad-cutoff 0.1 -q 0.05 --keep-dup all; else macs3 callpeak -t $bam -f BAM -g hs -n ${srr} --outdir $P --broad --broad-cutoff 0.1 -q 0.05 --keep-dup all --nomodel --shift -100 --extsize 200; fi; [ -s $P/${srr}_peaks.broadPeak ] || { echo \"FAIL: no peaks for ${srr}\"; exit 1; }; done",
+      "args": {},
+      "dependencies": [
+        "filter_mito_dedup"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "macs3_pooled_broad_peaks",
+      "description": "Call broad peaks with MACS3 on both monocyte replicates pooled together as treatment, as requested.",
+      "tool": "",
+      "command": "set -euo pipefail; F=results/atac_corces2016/filtered; P=results/atac_corces2016/peaks/pooled; ls $F/SRR2920475.final.bam $F/SRR2920476.final.bam > /dev/null || { echo 'FAIL: filtered BAMs missing'; exit 1; }; if [ $(samtools view -f 1 $F/SRR2920475.final.bam | head -n 100 | wc -l) -gt 0 ]; then FMT='-f BAMPE'; else FMT='-f BAM --nomodel --shift -100 --extsize 200'; fi; macs3 callpeak -t $F/SRR2920475.final.bam $F/SRR2920476.final.bam $FMT -g hs -n pooled_monocyte --outdir $P --broad --broad-cutoff 0.1 -q 0.05 --keep-dup all; [ -s $P/pooled_monocyte_peaks.broadPeak ] || { echo 'FAIL: no pooled peaks'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "filter_mito_dedup"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "high_confidence_peaks",
+      "description": "Build the high-confidence set from the pooled broad peaks without IDR. Peaks are kept only if they have -log10(q) > 5, do not touch blacklist regions, and overlap a peak called independently in each of the two replicates. A merged BED and peak counts are also written.",
+      "tool": "",
+      "command": "set -euo pipefail; R=results/atac_corces2016/peaks/replicates; P=results/atac_corces2016/peaks/pooled/pooled_monocyte_peaks.broadPeak; H=results/atac_corces2016/peaks/high_confidence; [ -s $P ] && [ -s $R/SRR2920475_peaks.broadPeak ] && [ -s $R/SRR2920476_peaks.broadPeak ] || { echo 'FAIL: missing peak files'; exit 1; }; awk 'BEGIN{OFS=\"\\t\"} $9 > 5' $P | bedtools intersect -v -a stdin -b raw_data/hg19-blacklist.v2.bed.gz | bedtools intersect -u -a stdin -b $R/SRR2920475_peaks.broadPeak | bedtools intersect -u -a stdin -b $R/SRR2920476_peaks.broadPeak | sort -k1,1 -k2,2n > $H/monocyte_high_confidence.broadPeak; [ -s $H/monocyte_high_confidence.broadPeak ] || { echo 'FAIL: empty high-confidence set'; exit 1; }; cut -f1-3 $H/monocyte_high_confidence.broadPeak | bedtools merge -i stdin > $H/monocyte_high_confidence.merged.bed; echo -e \"pooled_total\\t$(wc -l < $P)\\nhigh_confidence\\t$(wc -l < $H/monocyte_high_confidence.broadPeak)\\nmerged_regions\\t$(wc -l < $H/monocyte_high_confidence.merged.bed)\" > $H/peak_counts.tsv; cat $H/peak_counts.tsv",
+      "args": {},
+      "dependencies": [
+        "macs3_replicate_broad_peaks",
+        "macs3_pooled_broad_peaks",
+        "download_blacklist"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "multiqc",
+      "description": "Aggregate the FastQC, fastp, bowtie2, samtools flagstat/idxstats/markdup and MACS3 reports into one MultiQC report.",
+      "tool": "",
+      "command": "multiqc -f -o results/atac_corces2016/multiqc results/atac_corces2016/qc results/atac_corces2016/align results/atac_corces2016/peaks",
+      "args": {},
+      "dependencies": [
+        "fastqc_raw",
+        "trim_fastp",
+        "filter_mito_dedup",
+        "high_confidence_peaks"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    }
+  ]
+}

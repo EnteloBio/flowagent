@@ -43,10 +43,11 @@ The inputs are the same each time. The differences come from analysis choices th
 model makes when it writes the plan:
 
 - **SUZ12.** Rep 0 removed duplicates and blacklisted regions; rep 1 removed duplicates
-  and kept `--keep-dup all`; rep 2 pooled the BAMs first and let MACS3 remove
-  duplicates. All three used q < 0.05 and the same matched control (ENCFF000WUW).
-- **ER.** Rep 0 called at q < 0.05 without removing duplicates; reps 1 and 2 removed
-  duplicates and called at q < 0.01, and produced identical peak files.
+  and kept `--keep-dup all`; rep 2 removed duplicates, pooled the BAMs, and
+  called with MACS3's default duplicate setting. All three used q < 0.05 and the same matched control (ENCFF000WUW).
+- **ER.** Rep 0 called at q < 0.05 on the sorted alignments, leaving duplicate handling
+  to MACS3's default; reps 1 and 2 removed duplicates from the alignments first and
+  called at q < 0.01, and produced identical peak files.
 - **ATAC.** "High-confidence" was defined each time as pooled peaks above a q-value
   cutoff that overlap a peak in both replicates, but the cutoffs differed
   (-log10 q > 5 with broad-cutoff 0.1 in rep 0; > 2 with broad-cutoff 0.05 in rep 1).
@@ -75,6 +76,14 @@ peaks score precision 0.998 and recall 0.054 (`rep2/metrics_partial_input.json`)
 they are not counted as a result because one input was incomplete. The raw file was
 deleted by the runner's cleanup before I could run `gzip -t` on it, so the damage is
 inferred from the read count and the FastQC abort.
+
+## Re-run of the ATAC case on later code
+
+The ATAC case was run three more times on a640fd6, which adds a check on the files
+each step writes. Those runs are reported separately in
+`../fidelity_nonrna_a640fd6_claude-opus-5-5/REPLICATES.md` and are not pooled with the
+runs above. HG002 was also run once on a separate CPU node; see
+`giab_hg002_chr20_10_15mb/CPUNODE_NOTES.md`.
 
 ## Limits
 
