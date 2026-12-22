@@ -168,3 +168,67 @@ def test_failed_step_is_reported_with_the_steps_that_did_not_run():
     assert out["status"] == "failed" and out["failed_step"] == "b" and ran == ["a", "b"]
     assert out["results"]["a"]["status"] == "completed" and out["results"]["b"]["status"] == "failed"
     assert out["results"]["c"]["status"] == "cancelled" and "'b' failed" in out["results"]["c"]["error"]
+
+
+class _SlowExec:
+    """Two steps that overlap in time: one finishes while the other is still writing its file."""
+
+    def __init__(self, tmp_path):
+        self.tmp, self.calls = tmp_path, []
+
+    async def execute_step(self, step):
+        self.calls.append(step["name"])
+        if step["name"] == "download_b":
+            full = _gz(self.tmp / "full_b.gz").read_bytes()
+            target = self.tmp / "raw" / "b.fastq.gz"
+            target.write_bytes(full[: len(full) // 2])          # part-way through the transfer
+            await asyncio.sleep(2.5)
+            target.write_bytes(full)
+        else:
+            _gz(self.tmp / "raw" / "a.fastq.gz")
+        return {"status": "completed", "stdout": "", "stderr": "", "step_name": step["name"]}
+
+
+def _parallel(tmp_path, monkeypatch, cmd_a, cmd_b):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "raw").mkdir()
+    m = _manager({})
+    m._step_executor = _SlowExec(tmp_path)
+
+    async def run():
+        b = asyncio.create_task(m._execute_step_checked({"name": "download_b", "command": cmd_b}))
+        await asyncio.sleep(0.3)
+        a = await m._execute_step_checked({"name": "download_a", "command": cmd_a})
+        return a, await b
+
+    return m, asyncio.run(run())
+
+
+def test_file_another_step_is_still_writing_is_left_alone(tmp_path, monkeypatch):
+    m, (a, b) = _parallel(tmp_path, monkeypatch, "fetch -o raw/a.fastq.gz", "fetch -o raw/b.fastq.gz")
+    assert a["status"] == "completed" and b["status"] == "completed"
+    assert m._step_executor.calls == ["download_b", "download_a"]            # nothing was run again
+    assert integrity.file_problem(tmp_path / "raw" / "b.fastq.gz") is None   # and nothing was removed
+    assert not m._damaged_files
+
+
+def test_parallel_steps_that_do_not_name_their_files(tmp_path, monkeypatch):
+    """Commands built from variables: files cannot be attributed while both run, so none is touched."""
+    m, (a, b) = _parallel(tmp_path, monkeypatch, 'fetch "$A"', 'fetch "$B"')
+    assert a["status"] == "completed" and b["status"] == "completed"
+    assert m._step_executor.calls == ["download_b", "download_a"]
+    assert integrity.file_problem(tmp_path / "raw" / "b.fastq.gz") is None and not m._damaged_files
+
+
+def test_file_set_aside_is_examined_later_and_blocks_its_readers(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "raw").mkdir()
+    ran = []
+    m = _manager({"later": lambda n: ran.append("later"), "align": lambda n: ran.append("align")})
+    bad = _truncate(_gz(tmp_path / "raw" / "c.fastq.gz"))
+    m._integrity_pending = {str(bad)}                           # set aside while other steps were running
+    later = asyncio.run(m._execute_step_checked({"name": "later", "command": "echo ok > note.txt"}))
+    assert later["status"] == "completed"                        # not this step's file: the step stands
+    assert bad.exists() and str(bad) in m._damaged_files         # not removed, but recorded
+    blocked = asyncio.run(m._execute_step_checked({"name": "align", "command": "aligner -U raw/c.fastq.gz"}))
+    assert blocked["status"] == "failed" and ran == ["later"]
