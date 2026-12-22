@@ -14,7 +14,8 @@ set -uo pipefail
 cd "$(dirname "$0")"
 
 MODEL="$1"; shift
-CASES="giab_hg002_chr20_10_15mb er_chip_gsm798425_runs atac_monocyte_runs encsr000euq_suz12_h1"
+# Set CASES in the environment to run a subset, e.g. CASES=atac_monocyte_runs.
+CASES="${CASES:-giab_hg002_chr20_10_15mb er_chip_gsm798425_runs atac_monocyte_runs encsr000euq_suz12_h1}"
 export MAMBA_ROOT_PREFIX="$HOME/micromamba"
 MM="$HOME/bin/micromamba"
 
@@ -43,6 +44,15 @@ for round in "$@"; do
            -o -name "frip.tsv" \) -print0 2>/dev/null \
         | xargs -0 -r cp --parents -t "$OLDPWD/$dest" )
     grep -v OPENAI "$work/run.log" | grep -E "Workflow (completed|failed)|answers the request|NOT MET|does not answer" | tail -3 | cut -c1-200
+
+    # Test every downloaded FASTQ before it is deleted, so input integrity is
+    # measured and not inferred afterwards.
+    ( cd "$work" && find . -name "*.fastq.gz" -not -path "./results/*" -print0 2>/dev/null \
+        | while IFS= read -r -d '' f; do
+            if gzip -t "$f" 2>/dev/null; then s=ok; else s=DAMAGED; fi
+            printf '%s\t%s\t%s\n' "$s" "$(stat -c %s "$f")" "$f"
+          done ) > "$dest/run/gzip_test.tsv"
+    cat "$dest/run/gzip_test.tsv"
 
     # Keep the small variant-calling directory in case a resume is needed.
     if [ "$case" != "giab_hg002_chr20_10_15mb" ]; then rm -rf "$work/raw_data" "$work/results" "$work/data"; fi

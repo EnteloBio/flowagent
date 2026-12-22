@@ -14,7 +14,8 @@ cd "$(dirname "$0")"
 case_id="$1"; rep="$2"; peaks="$3"; ref="$4"; wall="$5"; assay="$6"; manual="${7:-0}"
 export MAMBA_ROOT_PREFIX="$HOME/micromamba"
 MM="$HOME/bin/micromamba"
-commit="$(cat results/fidelity_nonrna_*_claude-opus-5-5/"$case_id"/rep"$rep"/run/commit.txt)"
+# Set COMMIT when the same replicate number exists under more than one commit.
+commit="${COMMIT:-$(cat results/fidelity_nonrna_*_claude-opus-5-5/"$case_id"/rep"$rep"/run/commit.txt)}"
 base="results/fidelity_nonrna_${commit}_claude-opus-5-5"
 dir="$base/$case_id/rep$rep"
 

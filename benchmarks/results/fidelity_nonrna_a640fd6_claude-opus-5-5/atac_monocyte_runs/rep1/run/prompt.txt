@@ -1,0 +1,6 @@
+Run a standard ATAC-seq pipeline on two monocyte replicates from
+Corces et al. 2016: runs SRR2920475 and SRR2920476, both
+paired-end. Download the FASTQ files for these two runs from ENA,
+align them to hg19 with bowtie2, remove mitochondrial and
+duplicate reads, and call broad peaks with MACS2 on the pooled
+replicates, producing a high-confidence peak set.
