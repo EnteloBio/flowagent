@@ -131,7 +131,7 @@ def main():
             k = sum(meta[q] == sk for q in qs)
             if not k: continue
             if b: axD.axvline(b - .5, color="#111827", lw=1.0)
-            axD.text(b + k / 2 - .5, -0.9, ({"file-artefact": "artefact", "file-format": "format", "cross-output": "cross-file", "qc-reasoning": "QC", "design": "design", "next-analysis": "next"}.get(sk, sk.replace("-", " "))), ha="center", va="bottom", fontsize=7.2, fontweight="bold"); b += k
+            axD.text(b + k / 2 - .5, -1.75 if sk == "next-analysis" else -0.9, ({"file-artefact": "artefact", "file-format": "format", "cross-output": "cross-file", "qc-reasoning": "QC", "design": "design", "next-analysis": "next"}.get(sk, sk.replace("-", " "))), ha="center", va="bottom", fontsize=7.2, fontweight="bold"); b += k
         for s_ in axD.spines.values(): s_.set_visible(False)
         axD.set_title("E  Reasoning questions, by question and model", loc="left", pad=20, fontsize=10)
         fig.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c, label=n) for n, c in

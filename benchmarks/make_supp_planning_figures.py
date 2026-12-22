@@ -58,9 +58,12 @@ def main():
             ax.scatter(S[m]["wall_med"], S[m]["pass_pct"], s=46, color=PROV[prov[m]], zorder=3, edgecolors="white", linewidths=0.6)
         ax.set_xscale("log"); ax.set_ylim(min(S[m]["pass_pct"] for m in models) - 1.5, 101.8); ax.figure.canvas.draw()
         placed = []; rend = ax.figure.canvas.get_renderer()
-        cands = [(5, 3, "left", "bottom"), (5, -3, "left", "top"), (-5, 3, "right", "bottom"), (-5, -3, "right", "top"), (0, 7, "center", "bottom"),
-                 (0, -7, "center", "top"), (14, 10, "left", "bottom"), (-14, 10, "right", "bottom"), (14, -10, "left", "top"), (-14, -10, "right", "top"),
-                 (26, 0, "left", "center"), (-26, 0, "right", "center"), (0, 18, "center", "bottom"), (0, -18, "center", "top"), (30, 16, "left", "bottom"), (-30, 16, "right", "bottom")]
+        # label positions tried in turn: close to the point first, then further out on a leader line
+        cands = []
+        for r in (6, 11, 18, 27, 38, 52, 68):
+            for deg in (20, -20, 160, 200, 90, 270, 55, -55, 125, 235, 0, 180):
+                dx, dy = r * np.cos(np.radians(deg)), r * np.sin(np.radians(deg))
+                cands.append((round(dx, 1), round(dy, 1), "left" if dx > 1 else "right" if dx < -1 else "center", "bottom" if dy > 1 else "top" if dy < -1 else "center"))
         pts = [ax.transData.transform((S[m]["wall_med"], S[m]["pass_pct"])) for m in models]
         for m in sorted(models, key=lambda m: (-S[m]["pass_pct"], S[m]["wall_med"])):
             for dx, dy, ha, va in cands:
@@ -96,7 +99,7 @@ def main():
     # S3 replicate consistency
     order = sorted(models, key=lambda m: -S[m]["consistent"])
     fig, ax = plt.subplots(figsize=(7.2, 6.6), layout="constrained"); hbar(ax, "consistent", order, "Prompts with identical outcome in all three replicates (%)", fmt="{:.0f}")
-    ax.set_xlim(0, 108); legend(ax, loc="lower left", fontsize=8.5); save(fig, "Supplementary_Figure_3_replicate_consistency")
+    ax.set_xlim(0, 108); legend(fig, loc="outside lower center", ncol=3, fontsize=8.5); save(fig, "Supplementary_Figure_3_replicate_consistency")
     # S4 latency
     order = sorted(models, key=lambda m: -S[m]["wall_med"])
     fig, (a, b) = plt.subplots(1, 2, figsize=(13.2, 6.4), layout="constrained")
