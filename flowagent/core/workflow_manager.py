@@ -177,6 +177,108 @@ class WorkflowManager:
             executables.append(os.path.basename(first))
         return list(dict.fromkeys(executables))  # dedupe, preserve order
 
+    # ── Integrity of the files a step writes ─────────────────────
+    async def _damaged_outputs(self, step: Dict[str, Any], started: float) -> Dict[str, str]:
+        """Files written by *step* since *started* that are damaged, with the reason."""
+        import asyncio as _asyncio
+        from . import integrity
+        from .live_catalog import url_content_length
+        root = Path(os.getcwd())
+        # A file is examined once per version: one already examined, and not
+        # rewritten since, belongs to the step that wrote it, not to this one.
+        seen = self.__dict__.setdefault("_integrity_seen", {})
+
+        def _fresh(paths):
+            out = []
+            for p in paths:
+                try:
+                    stamp = (os.stat(p).st_mtime, os.stat(p).st_size)
+                except OSError:
+                    continue
+                if seen.get(str(p)) != stamp:
+                    seen[str(p)] = stamp
+                    out.append(p)
+            return out
+
+        bad = await _asyncio.to_thread(lambda: integrity.damaged_files(_fresh(integrity.written_since(root, started))))
+        urls = self.llm._static_urls(step.get("command", "")) if hasattr(self.llm, "_static_urls") else []
+        if urls:
+            lengths = await _asyncio.gather(*[url_content_length(u) for u in urls])
+            short = await _asyncio.to_thread(integrity.short_downloads, urls, dict(zip(urls, lengths)), root, started)
+            known = self.__dict__.get("_damaged_files", {})
+            for path, reason in short.items():
+                if path not in known:
+                    bad.setdefault(path, reason)
+        return bad
+
+    async def _execute_step_checked(self, step: Dict[str, Any]) -> Dict[str, Any]:
+        """Run a step, then make sure the files it wrote are complete.
+
+        A step that exits successfully but leaves a truncated or corrupt
+        file is run once more with the damaged files removed, which is
+        enough for an interrupted transfer. If a file is still damaged the
+        step is reported as failed, with the file and the reason, so that
+        it goes through recovery like any other failure. A later step whose
+        command reads a file known to be damaged is not run.
+        """
+        import time as _time
+        from . import integrity
+        if not integrity.is_enabled():
+            return await self._step_executor.execute_step(step)
+        damaged = self.__dict__.setdefault("_damaged_files", {})
+        name = step.get("name", "?")
+        for path in list(damaged):                      # forget files that are gone or have been rewritten
+            try:
+                if os.stat(path).st_mtime != damaged[path][1]:
+                    del damaged[path]
+            except OSError:
+                del damaged[path]
+        used = integrity.command_uses(step.get("command", ""), damaged, Path(os.getcwd()))
+        if used:
+            msg = ("Not run: this step reads files that an earlier step left damaged: "
+                   + "; ".join(f"{p} {damaged[p][0]}" for p in used))
+            self.logger.error("Step '%s' %s", name, msg[0].lower() + msg[1:])
+            return {"status": "failed", "step_name": name, "error": msg, "stderr": msg, "stdout": "",
+                    "blocked_by_damaged_input": used}
+        started = _time.time()
+        result = await self._step_executor.execute_step(step)
+        if not isinstance(result, dict) or not step_status_succeeded(result.get("status")):
+            return result
+        try:
+            bad = await self._damaged_outputs(step, started)
+            if bad:
+                self.logger.warning("Step '%s' finished but left damaged files; removing them and running it once more: %s",
+                                    name, "; ".join(f"{p} {r}" for p, r in bad.items()))
+                for p in bad:
+                    try:
+                        os.remove(p)
+                    except OSError:
+                        pass
+                started = _time.time()
+                result = await self._step_executor.execute_step(step)
+                if not isinstance(result, dict) or not step_status_succeeded(result.get("status")):
+                    return result
+                result["integrity_retry"] = sorted(bad)
+                bad = await self._damaged_outputs(step, started)
+        except Exception as exc:                        # the check must never break a run
+            self.logger.warning("Integrity check skipped for step '%s': %s", name, exc)
+            return result
+        if not bad:
+            return result
+        for p, reason in bad.items():
+            try:
+                damaged[p] = (reason, os.stat(p).st_mtime)
+            except OSError:
+                continue
+        msg = ("The command exited successfully but left damaged files: "
+               + "; ".join(f"{p} {r}" for p, r in bad.items())
+               + ". The files must be produced again in full; do not continue with them or work around them.")
+        self.logger.error("Step '%s': %s", name, msg)
+        failed = dict(result)
+        failed.update({"status": "failed", "error": msg, "integrity_failure": bad,
+                       "stderr": ((result.get("stderr") or "") + "\n" + msg).strip()})
+        return failed
+
     @staticmethod
     def _resolve_output_path(out_path: str, output_dir: Optional[str]) -> Path:
         """Resolve a declared output path against the workflow output directory."""
@@ -725,7 +827,7 @@ class WorkflowManager:
 
             # Build a patched step and re-execute
             fixed_step = {**step, "command": fixed_command}
-            new_result = await self._step_executor.execute_step(fixed_step)
+            new_result = await self._execute_step_checked(fixed_step)
             new_result["step_name"] = step.get("name", "unknown")
             new_result["recovery_attempt"] = attempt
             new_result["recovery_diagnosis"] = diagnosis
@@ -995,11 +1097,21 @@ class WorkflowManager:
                         return await self._attempt_error_recovery(step, result, output_dir)
 
                     dag_results = await dag.execute_parallel(
-                        self._step_executor.execute_step,
+                        self._execute_step_checked,
                         recovery_fn=_dag_recovery,
                     )
 
-                    if isinstance(dag_results, dict) and dag_results.get("status") == "failed":
+                    # A step that ran and failed ends the run. Only a DAG that could
+                    # not start at all falls back to running the steps in order:
+                    # running everything again after a real failure repeats finished
+                    # work and carries on past the failure with whatever files exist.
+                    step_failed = (isinstance(dag_results, dict) and dag_results.get("status") == "failed"
+                                   and dag_results.get("failed_step") and dag_results.get("results"))
+                    if step_failed:
+                        self.logger.error(
+                            "Step '%s' failed and could not be recovered; the steps after it were not run.",
+                            dag_results.get("failed_step"))
+                    elif isinstance(dag_results, dict) and dag_results.get("status") == "failed":
                         raise RuntimeError(
                             dag_results.get("error") or "DAG-parallel execution failed"
                         )
@@ -1107,7 +1219,7 @@ class WorkflowManager:
                     self.logger.warning(f"Attempting to execute step anyway...")
                 
                 # Execute step
-                step_result = await self._step_executor.execute_step(step)
+                step_result = await self._execute_step_checked(step)
                 
                 # Add step name to the result for easier reference
                 step_result["step_name"] = step_name
