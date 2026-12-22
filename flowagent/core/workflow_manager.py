@@ -178,38 +178,77 @@ class WorkflowManager:
         return list(dict.fromkeys(executables))  # dedupe, preserve order
 
     # ── Integrity of the files a step writes ─────────────────────
-    async def _damaged_outputs(self, step: Dict[str, Any], started: float) -> Dict[str, str]:
-        """Files written by *step* since *started* that are damaged, with the reason."""
+    async def _damaged_outputs(self, step: Dict[str, Any], started: float,
+                               other_commands: Optional[List[str]] = None):
+        """Damaged files among those written since *started*.
+
+        Returns ``(own, foreign)``, each mapping a path to the reason.
+        ``own`` are files this step wrote. ``foreign`` are files that were
+        left unexamined earlier, because other steps were running, and
+        that this step does not name.
+
+        Steps of one batch run at the same time, so a file that is new and
+        incomplete may simply still be being written by another step. While
+        other steps are running, a file is examined only if this step's
+        command or declared outputs name it, no running step names it, and
+        it is not changing. Every other new file is set aside and examined
+        the next time a check runs with nothing else running.
+        """
         import asyncio as _asyncio
         from . import integrity
         from .live_catalog import url_content_length
         root = Path(os.getcwd())
-        # A file is examined once per version: one already examined, and not
-        # rewritten since, belongs to the step that wrote it, not to this one.
+        others = [c for c in (other_commands or []) if c]
         seen = self.__dict__.setdefault("_integrity_seen", {})
+        pending = self.__dict__.setdefault("_integrity_pending", set())
+        known = self.__dict__.get("_damaged_files", {})
+        mine_text = " ".join([str(step.get("command", ""))] + [str(o) for o in (step.get("outputs") or [])])
 
-        def _fresh(paths):
-            out = []
-            for p in paths:
-                try:
-                    stamp = (os.stat(p).st_mtime, os.stat(p).st_size)
-                except OSError:
-                    continue
-                if seen.get(str(p)) != stamp:
-                    seen[str(p)] = stamp
-                    out.append(p)
-            return out
+        def _stamp(p):
+            try:
+                st = os.stat(p)
+                return (st.st_mtime, st.st_size)
+            except OSError:
+                return None
 
-        bad = await _asyncio.to_thread(lambda: integrity.damaged_files(_fresh(integrity.written_since(root, started))))
+        def _named_by(text, p):
+            return bool(integrity.command_uses(text, [str(p)], root))
+
+        was_pending = set(pending)
+        candidates = {str(p) for p in await _asyncio.to_thread(integrity.written_since, root, started)} | was_pending
+        before = {p: _stamp(p) for p in candidates}
+        if others and candidates:
+            await _asyncio.sleep(1.0)                  # a file still being written changes in this time
+        examine, own_paths = [], set()
+        for p in sorted(candidates):
+            stamp = _stamp(p)
+            if stamp is None:
+                pending.discard(p)
+                continue
+            if seen.get(p) == stamp:
+                pending.discard(p)
+                continue
+            mine = _named_by(mine_text, p)
+            if others and (stamp != before[p] or not mine or any(_named_by(c, p) for c in others)):
+                pending.add(p)                         # may belong to a step that is still running
+                continue
+            seen[p] = stamp
+            pending.discard(p)
+            examine.append(p)
+            if mine or p not in was_pending:
+                own_paths.add(p)
+        bad = await _asyncio.to_thread(integrity.damaged_files, examine)
+        own = {p: r for p, r in bad.items() if p in own_paths}
+        foreign = {p: r for p, r in bad.items() if p not in own_paths}
         urls = self.llm._static_urls(step.get("command", "")) if hasattr(self.llm, "_static_urls") else []
         if urls:
             lengths = await _asyncio.gather(*[url_content_length(u) for u in urls])
             short = await _asyncio.to_thread(integrity.short_downloads, urls, dict(zip(urls, lengths)), root, started)
-            known = self.__dict__.get("_damaged_files", {})
             for path, reason in short.items():
-                if path not in known:
-                    bad.setdefault(path, reason)
-        return bad
+                if path in known or path in pending or any(_named_by(c, path) for c in others):
+                    continue
+                own.setdefault(path, reason)
+        return own, foreign
 
     async def _execute_step_checked(self, step: Dict[str, Any]) -> Dict[str, Any]:
         """Run a step, then make sure the files it wrote are complete.
@@ -220,12 +259,17 @@ class WorkflowManager:
         step is reported as failed, with the file and the reason, so that
         it goes through recovery like any other failure. A later step whose
         command reads a file known to be damaged is not run.
+
+        Only files this step wrote are ever removed, and a file that
+        another running step may still be writing is not examined at all
+        (see :meth:`_damaged_outputs`).
         """
         import time as _time
         from . import integrity
         if not integrity.is_enabled():
             return await self._step_executor.execute_step(step)
         damaged = self.__dict__.setdefault("_damaged_files", {})
+        running = self.__dict__.setdefault("_running_steps", {})
         name = step.get("name", "?")
         for path in list(damaged):                      # forget files that are gone or have been rewritten
             try:
@@ -240,44 +284,63 @@ class WorkflowManager:
             self.logger.error("Step '%s' %s", name, msg[0].lower() + msg[1:])
             return {"status": "failed", "step_name": name, "error": msg, "stderr": msg, "stdout": "",
                     "blocked_by_damaged_input": used}
-        started = _time.time()
-        result = await self._step_executor.execute_step(step)
-        if not isinstance(result, dict) or not step_status_succeeded(result.get("status")):
-            return result
+
+        token = object()
+        running[token] = str(step.get("command", ""))
+
+        def _others():
+            return [c for t, c in running.items() if t is not token]
+
+        def _register(found):
+            for p, reason in found.items():
+                try:
+                    damaged[p] = (reason, os.stat(p).st_mtime)
+                except OSError:
+                    continue
+
         try:
-            bad = await self._damaged_outputs(step, started)
-            if bad:
-                self.logger.warning("Step '%s' finished but left damaged files; removing them and running it once more: %s",
-                                    name, "; ".join(f"{p} {r}" for p, r in bad.items()))
-                for p in bad:
-                    try:
-                        os.remove(p)
-                    except OSError:
-                        pass
-                started = _time.time()
-                result = await self._step_executor.execute_step(step)
-                if not isinstance(result, dict) or not step_status_succeeded(result.get("status")):
-                    return result
-                result["integrity_retry"] = sorted(bad)
-                bad = await self._damaged_outputs(step, started)
-        except Exception as exc:                        # the check must never break a run
-            self.logger.warning("Integrity check skipped for step '%s': %s", name, exc)
-            return result
-        if not bad:
-            return result
-        for p, reason in bad.items():
+            started = _time.time()
+            result = await self._step_executor.execute_step(step)
+            if not isinstance(result, dict) or not step_status_succeeded(result.get("status")):
+                return result
             try:
-                damaged[p] = (reason, os.stat(p).st_mtime)
-            except OSError:
-                continue
-        msg = ("The command exited successfully but left damaged files: "
-               + "; ".join(f"{p} {r}" for p, r in bad.items())
-               + ". The files must be produced again in full; do not continue with them or work around them.")
-        self.logger.error("Step '%s': %s", name, msg)
-        failed = dict(result)
-        failed.update({"status": "failed", "error": msg, "integrity_failure": bad,
-                       "stderr": ((result.get("stderr") or "") + "\n" + msg).strip()})
-        return failed
+                bad, foreign = await self._damaged_outputs(step, started, _others())
+                if bad:
+                    self.logger.warning(
+                        "Step '%s' finished but left damaged files; removing them and running it once more: %s",
+                        name, "; ".join(f"{p} {r}" for p, r in bad.items()))
+                    for p in bad:
+                        try:
+                            os.remove(p)
+                        except OSError as exc:      # the re-run overwrites it; the check below still catches a damaged file
+                            self.logger.debug("Could not remove damaged output '%s' before re-running step '%s': %s", p, name, exc)
+                    started = _time.time()
+                    result = await self._step_executor.execute_step(step)
+                    if not isinstance(result, dict) or not step_status_succeeded(result.get("status")):
+                        return result
+                    result["integrity_retry"] = sorted(bad)
+                    bad, more = await self._damaged_outputs(step, started, _others())
+                    foreign.update(more)
+            except Exception as exc:                    # the check must never break a run
+                self.logger.warning("Integrity check skipped for step '%s': %s", name, exc)
+                return result
+            if foreign:                                 # written by an earlier step: block its readers, leave this step alone
+                _register(foreign)
+                self.logger.error("Damaged files left by an earlier step; steps that read them will not run: %s",
+                                  "; ".join(f"{p} {r}" for p, r in foreign.items()))
+            if not bad:
+                return result
+            _register(bad)
+            msg = ("The command exited successfully but left damaged files: "
+                   + "; ".join(f"{p} {r}" for p, r in bad.items())
+                   + ". The files must be produced again in full; do not continue with them or work around them.")
+            self.logger.error("Step '%s': %s", name, msg)
+            failed = dict(result)
+            failed.update({"status": "failed", "error": msg, "integrity_failure": bad,
+                           "stderr": ((result.get("stderr") or "") + "\n" + msg).strip()})
+            return failed
+        finally:
+            running.pop(token, None)
 
     @staticmethod
     def _resolve_output_path(out_path: str, output_dir: Optional[str]) -> Path:
