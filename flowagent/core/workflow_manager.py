@@ -312,8 +312,8 @@ class WorkflowManager:
                     for p in bad:
                         try:
                             os.remove(p)
-                        except OSError:
-                            pass
+                        except OSError as exc:      # the re-run overwrites it; the check below still catches a damaged file
+                            self.logger.debug("Could not remove damaged output '%s' before re-running step '%s': %s", p, name, exc)
                     started = _time.time()
                     result = await self._step_executor.execute_step(step)
                     if not isinstance(result, dict) or not step_status_succeeded(result.get("status")):
