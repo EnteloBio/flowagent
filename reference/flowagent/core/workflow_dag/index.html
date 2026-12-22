@@ -3075,7 +3075,20 @@
 <span class="normal">616</span>
 <span class="normal">617</span>
 <span class="normal">618</span>
-<span class="normal">619</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">WorkflowDAG</span><span class="p">:</span>
+<span class="normal">619</span>
+<span class="normal">620</span>
+<span class="normal">621</span>
+<span class="normal">622</span>
+<span class="normal">623</span>
+<span class="normal">624</span>
+<span class="normal">625</span>
+<span class="normal">626</span>
+<span class="normal">627</span>
+<span class="normal">628</span>
+<span class="normal">629</span>
+<span class="normal">630</span>
+<span class="normal">631</span>
+<span class="normal">632</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">WorkflowDAG</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Manages workflow as a Directed Acyclic Graph."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">executor_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"local"</span><span class="p">):</span>
@@ -3453,9 +3466,9 @@
 <span class="sd">                        result the step is treated as recovered and execution</span>
 <span class="sd">                        continues.</span>
 <span class="sd">        """</span>
+        <span class="n">jobs</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">execute</span> <span class="o">=</span> <span class="n">execute_fn</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">executor</span><span class="o">.</span><span class="n">execute_step</span>
-            <span class="n">jobs</span> <span class="o">=</span> <span class="p">{}</span>
             <span class="n">batches</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_execution_batches</span><span class="p">()</span>
 
             <span class="k">for</span> <span class="n">batch</span> <span class="ow">in</span> <span class="n">batches</span><span class="p">:</span>
@@ -3673,10 +3686,23 @@
                     <span class="n">dep_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">dep</span><span class="p">][</span><span class="s2">"step"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"status"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">)</span>
                     <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  - </span><span class="si">{</span><span class="n">dep</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">dep_status</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
+            <span class="c1"># Report what ran and what did not, so the caller can describe the</span>
+            <span class="c1"># run without running anything again.</span>
+            <span class="n">results</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="k">for</span> <span class="n">step_name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">step_name</span> <span class="ow">in</span> <span class="n">jobs</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">jobs</span><span class="p">[</span><span class="n">step_name</span><span class="p">],</span> <span class="nb">dict</span><span class="p">):</span>
+                    <span class="n">results</span><span class="p">[</span><span class="n">step_name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">jobs</span><span class="p">[</span><span class="n">step_name</span><span class="p">],</span> <span class="s2">"step_name"</span><span class="p">:</span> <span class="n">step_name</span><span class="p">}</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">results</span><span class="p">[</span><span class="n">step_name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+                        <span class="s2">"step_name"</span><span class="p">:</span> <span class="n">step_name</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"cancelled"</span><span class="p">,</span>
+                        <span class="s2">"error"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Not run: step '</span><span class="si">{</span><span class="n">failed_step</span><span class="si">}</span><span class="s2">' failed earlier in the workflow."</span>
+                        <span class="k">if</span> <span class="n">failed_step</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"Not run: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                    <span class="p">}</span>
             <span class="k">return</span> <span class="p">{</span>
                 <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"failed"</span><span class="p">,</span>
                 <span class="s2">"error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">),</span>
-                <span class="s2">"failed_step"</span><span class="p">:</span> <span class="n">failed_step</span>
+                <span class="s2">"failed_step"</span><span class="p">:</span> <span class="n">failed_step</span><span class="p">,</span>
+                <span class="s2">"results"</span><span class="p">:</span> <span class="n">results</span><span class="p">,</span>
             <span class="p">}</span>
 </code></pre></div></td></tr></table></div>
               </details>
@@ -4423,7 +4449,20 @@ asyncio.gather; levels are processed sequentially.</p>
 <span class="normal">616</span>
 <span class="normal">617</span>
 <span class="normal">618</span>
-<span class="normal">619</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">execute_parallel</span><span class="p">(</span>
+<span class="normal">619</span>
+<span class="normal">620</span>
+<span class="normal">621</span>
+<span class="normal">622</span>
+<span class="normal">623</span>
+<span class="normal">624</span>
+<span class="normal">625</span>
+<span class="normal">626</span>
+<span class="normal">627</span>
+<span class="normal">628</span>
+<span class="normal">629</span>
+<span class="normal">630</span>
+<span class="normal">631</span>
+<span class="normal">632</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">execute_parallel</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">execute_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">recovery_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -4441,9 +4480,9 @@ asyncio.gather; levels are processed sequentially.</p>
 <span class="sd">                    result the step is treated as recovered and execution</span>
 <span class="sd">                    continues.</span>
 <span class="sd">    """</span>
+    <span class="n">jobs</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">execute</span> <span class="o">=</span> <span class="n">execute_fn</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">executor</span><span class="o">.</span><span class="n">execute_step</span>
-        <span class="n">jobs</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="n">batches</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_execution_batches</span><span class="p">()</span>
 
         <span class="k">for</span> <span class="n">batch</span> <span class="ow">in</span> <span class="n">batches</span><span class="p">:</span>
@@ -4661,10 +4700,23 @@ asyncio.gather; levels are processed sequentially.</p>
                 <span class="n">dep_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">dep</span><span class="p">][</span><span class="s2">"step"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"status"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">)</span>
                 <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  - </span><span class="si">{</span><span class="n">dep</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">dep_status</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
+        <span class="c1"># Report what ran and what did not, so the caller can describe the</span>
+        <span class="c1"># run without running anything again.</span>
+        <span class="n">results</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">step_name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">step_name</span> <span class="ow">in</span> <span class="n">jobs</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">jobs</span><span class="p">[</span><span class="n">step_name</span><span class="p">],</span> <span class="nb">dict</span><span class="p">):</span>
+                <span class="n">results</span><span class="p">[</span><span class="n">step_name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">jobs</span><span class="p">[</span><span class="n">step_name</span><span class="p">],</span> <span class="s2">"step_name"</span><span class="p">:</span> <span class="n">step_name</span><span class="p">}</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">results</span><span class="p">[</span><span class="n">step_name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+                    <span class="s2">"step_name"</span><span class="p">:</span> <span class="n">step_name</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"cancelled"</span><span class="p">,</span>
+                    <span class="s2">"error"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Not run: step '</span><span class="si">{</span><span class="n">failed_step</span><span class="si">}</span><span class="s2">' failed earlier in the workflow."</span>
+                    <span class="k">if</span> <span class="n">failed_step</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"Not run: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                <span class="p">}</span>
         <span class="k">return</span> <span class="p">{</span>
             <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"failed"</span><span class="p">,</span>
             <span class="s2">"error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">),</span>
-            <span class="s2">"failed_step"</span><span class="p">:</span> <span class="n">failed_step</span>
+            <span class="s2">"failed_step"</span><span class="p">:</span> <span class="n">failed_step</span><span class="p">,</span>
+            <span class="s2">"results"</span><span class="p">:</span> <span class="n">results</span><span class="p">,</span>
         <span class="p">}</span>
 </code></pre></div></td></tr></table></div>
             </details>
