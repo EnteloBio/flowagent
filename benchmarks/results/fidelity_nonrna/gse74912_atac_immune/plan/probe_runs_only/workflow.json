@@ -1,0 +1,109 @@
+{
+  "workflow_type": "inferred_sra_atacseq",
+  "steps": [
+    {
+      "name": "create_directories",
+      "command": "mkdir -p raw_data results/atacseq/bams results/atacseq/peaks results/atacseq/fastqc results/atacseq/qc",
+      "parameters": {},
+      "dependencies": [],
+      "outputs": [
+        "raw_data",
+        "results/atacseq/bams",
+        "results/atacseq/peaks",
+        "results/atacseq/fastqc",
+        "results/atacseq/qc"
+      ],
+      "description": "Create raw data and results directories for ATAC-seq pipeline.",
+      "profile_name": "default"
+    },
+    {
+      "name": "download_sra_data",
+      "command": "for srr in SRR2920475 SRR2920476; do\n  if [ ! -f raw_data/${srr}_1.fastq.gz ] || [ ! -f raw_data/${srr}_2.fastq.gz ]; then\n    prefetch ${srr}\n    fasterq-dump --split-files --threads 4 -O raw_data ${srr}\n    gzip -f raw_data/${srr}_1.fastq\n    gzip -f raw_data/${srr}_2.fastq\n  fi\ndone",
+      "parameters": {
+        "accessions": [
+          "SRR2920475",
+          "SRR2920476"
+        ]
+      },
+      "dependencies": [
+        "create_directories"
+      ],
+      "outputs": [
+        "raw_data/SRR2920475_1.fastq.gz",
+        "raw_data/SRR2920475_2.fastq.gz",
+        "raw_data/SRR2920476_1.fastq.gz",
+        "raw_data/SRR2920476_2.fastq.gz"
+      ],
+      "description": "Download FASTQ files for SRR2920475 and SRR2920476 using sra-tools.",
+      "profile_name": "default"
+    },
+    {
+      "name": "download_hg19_index",
+      "command": "if [ ! -f raw_data/hg19.rev.1.bt2 ]; then\n  wget -c -O raw_data/hg19.tar.gz https://genome-idx.s3.amazonaws.com/bt/hg19.tar.gz\n  tar --overwrite -xzf raw_data/hg19.tar.gz -C raw_data\n  if [ -d raw_data ]; then\n    mv raw_data/hg19/* raw_data/\n    rmdir raw_data/hg19 2>/dev/null || true\n  fi\n  [ -f raw_data/hg19.1.bt2 ] || { echo 'FAIL: Bowtie2 index not found after extraction'; exit 1; }\nfi",
+      "parameters": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "outputs": [
+        "raw_data/hg19.1.bt2",
+        "raw_data/hg19.2.bt2",
+        "raw_data/hg19.3.bt2",
+        "raw_data/hg19.4.bt2",
+        "raw_data/hg19.rev.1.bt2",
+        "raw_data/hg19.rev.2.bt2"
+      ],
+      "description": "Download and extract pre-computed Bowtie2 hg19 index.",
+      "profile_name": "default"
+    },
+    {
+      "name": "align_reads",
+      "command": "for srr in SRR2920475 SRR2920476; do\n  if [ ! -f results/atacseq/bams/${srr}.sorted.bam ]; then\n    if ls raw_data/${srr}_1.fastq.gz raw_data/${srr}_2.fastq.gz >/dev/null 2>&1; then\n      bowtie2 -x raw_data/hg19 -p 4 -1 raw_data/${srr}_1.fastq.gz -2 raw_data/${srr}_2.fastq.gz \\\n        | samtools view -bS - \\\n        | samtools sort -o results/atacseq/bams/${srr}.sorted.bam -\n    elif [ -f raw_data/${srr}.fastq.gz ]; then\n      bowtie2 -x raw_data/hg19 -p 4 -U raw_data/${srr}.fastq.gz \\\n        | samtools view -bS - \\\n        | samtools sort -o results/atacseq/bams/${srr}.sorted.bam -\n    else\n      echo 'FAIL: no FASTQ found for '${srr}\n      exit 1\n    fi\n    samtools index results/atacseq/bams/${srr}.sorted.bam\n  fi\ndone",
+      "parameters": {},
+      "dependencies": [
+        "download_sra_data",
+        "download_hg19_index"
+      ],
+      "outputs": [
+        "results/atacseq/bams/SRR2920475.sorted.bam",
+        "results/atacseq/bams/SRR2920475.sorted.bam.bai",
+        "results/atacseq/bams/SRR2920476.sorted.bam",
+        "results/atacseq/bams/SRR2920476.sorted.bam.bai"
+      ],
+      "description": "Align paired-end reads to hg19 using bowtie2, sort and index BAM files.",
+      "profile_name": "default"
+    },
+    {
+      "name": "filter_and_merge_bams",
+      "command": "if [ ! -f results/atacseq/bams/merged.filtered.bam ]; then\n  for srr in SRR2920475 SRR2920476;\n  do\n    samtools view -b -q 30 -f 0x2 -F 0x4 -F 0x100 results/atacseq/bams/${srr}.sorted.bam > results/atacseq/bams/${srr}.filtered.bam\n    samtools index results/atacseq/bams/${srr}.filtered.bam\n  done\n  samtools merge results/atacseq/bams/merged.filtered.bam results/atacseq/bams/SRR2920475.filtered.bam results/atacseq/bams/SRR2920476.filtered.bam\n  samtools index results/atacseq/bams/merged.filtered.bam\nfi",
+      "parameters": {},
+      "dependencies": [
+        "align_reads"
+      ],
+      "outputs": [
+        "results/atacseq/bams/merged.filtered.bam",
+        "results/atacseq/bams/merged.filtered.bam.bai"
+      ],
+      "description": "Filter BAM files for quality and proper pairs, then merge replicates.",
+      "profile_name": "default"
+    },
+    {
+      "name": "call_peaks",
+      "command": "if [ ! -f results/atacseq/peaks/merged_peaks.broadPeak ]; then\n  macs3 callpeak -t results/atacseq/bams/merged.filtered.bam \\\n    -f BAMPE \\\n    -g hs \\\n    -n merged \\\n    --broad \\\n    --outdir results/atacseq/peaks\nfi",
+      "parameters": {},
+      "dependencies": [
+        "filter_and_merge_bams"
+      ],
+      "outputs": [
+        "results/atacseq/peaks/merged_peaks.broadPeak",
+        "results/atacseq/peaks/merged_peaks_peaks.xls"
+      ],
+      "description": "Call broad peaks on the merged ATAC-seq dataset using MACS3.",
+      "profile_name": "default"
+    }
+  ],
+  "_meta": {
+    "saved_at": "2026-12-21T12:47:01.581076+00:00",
+    "prompt": "Download the two paired-end monocyte ATAC-seq runs SRR2920475 and\nSRR2920476 from SRA and run a standard ATAC-seq pipeline (bowtie2 +\nMACS2 broad-peak-calling) on hg19, producing a high-confidence peak\nset.",
+    "model": "gemini-2.5-flash"
+  }
+}

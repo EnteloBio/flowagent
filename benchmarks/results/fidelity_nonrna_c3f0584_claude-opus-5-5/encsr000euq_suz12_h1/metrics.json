@@ -1,0 +1,14 @@
+{
+  "n_candidate": 8573,
+  "n_reference": 4299,
+  "n_matched_reciprocal": 2067,
+  "jaccard": 0.1913003239241092,
+  "n_candidate_overlapping_reference": 3071,
+  "n_reference_overlapped": 3431,
+  "precision": 0.35821766009564915,
+  "recall": 0.7980925796696906,
+  "f1": 0.49448815135805657,
+  "median_width_candidate": 207.0,
+  "median_width_reference": 270.0,
+  "n_shared_chromosomes": 28
+}

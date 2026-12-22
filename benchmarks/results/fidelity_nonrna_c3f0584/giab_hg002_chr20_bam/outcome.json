@@ -1,0 +1,1 @@
+{"assay": "Germline variant calling (BAM source named in prompt)", "model": "gemini-2.5-flash @ AC-openmodels c3f0584", "run_status": "failed", "failed_step": "download_hg002_bam_subset", "n_steps_planned": 7, "n_steps_fixed_builder": 0, "n_steps_llm_generated": 7, "n_steps_succeeded": 1, "n_manual_interventions": 0, "wall_hours": 0.3771}

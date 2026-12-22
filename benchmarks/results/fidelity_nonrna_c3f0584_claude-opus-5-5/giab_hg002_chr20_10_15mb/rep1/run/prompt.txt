@@ -1,0 +1,10 @@
+Call germline small variants for the Genome in a Bottle sample
+HG002 (NA24385) in the region chr20:10,000,000-15,000,000 of
+GRCh38. The reads are in the public indexed GIAB Illumina 60x BAM
+at
+https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/AshkenazimTrio/HG002_NA24385_son/NIST_HiSeq_HG002_Homogeneity-10953946/NHGRI_Illumina300X_AJtrio_novoalign_bams/HG002.GRCh38.60x.1.bam
+The BAM is 126 GB, so do not download it: fetch only the reads in
+that region by querying the remote file with samtools view.
+Convert them to paired FASTQ, re-align them to GRCh38 chromosome
+20 with bwa mem, mark duplicates, and call variants in the region
+with GATK HaplotypeCaller, producing a VCF of SNPs and indels.

@@ -1,0 +1,194 @@
+{
+  "flowagent_version": "0.2.0",
+  "prompt": null,
+  "llm_provider": "google",
+  "llm_model": "gemini-2.5-flash",
+  "executor_type": "local",
+  "workflow_plan": {
+    "name": "Unnamed Workflow",
+    "steps": [
+      {
+        "name": "create_directories",
+        "description": "Create working directories for raw data and results.",
+        "tool": "",
+        "command": "mkdir -p raw_data results/hg002_chr20",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "download_hg002_bam_subset",
+        "description": "Download the GIAB HG002 Illumina 60x BAM and index it.",
+        "tool": "",
+        "command": "curl -fSL -C - -o raw_data/HG002.GRCh38.60x.chr20.bam https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/AshkenazimTrio/HG002_NA24385_son/NIST_HiSeq_HG002_Homogeneity-10953946/NHGRI_Illumina300X_AJtrio_novoalign_bams/HG002.GRCh38.60x.1.bam && samtools index raw_data/HG002.GRCh38.60x.chr20.bam",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "failed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "extract_chr20_and_fastq",
+        "description": "Extract chromosome 20 reads and convert to paired-end FASTQ.",
+        "tool": "",
+        "command": "samtools view -b raw_data/HG002.GRCh38.60x.chr20.bam chr20 > raw_data/HG002.chr20.bam && samtools collate -u -O raw_data/HG002.chr20.bam | samtools fastq -1 raw_data/HG002_chr20_1.fastq.gz -2 raw_data/HG002_chr20_2.fastq.gz -0 /dev/null -s /dev/null -",
+        "args": {},
+        "dependencies": [
+          "download_hg002_bam_subset"
+        ],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "pending",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "prepare_reference",
+        "description": "Obtain GRCh38 chromosome 20 reference sequence and create BWA, samtools, and GATK indexes.",
+        "tool": "",
+        "command": "curl -fSL -o raw_data/chr20.fa.gz https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr20.fa.gz\ngunzip -f raw_data/chr20.fa.gz\nbwa index raw_data/chr20.fa\nsamtools faidx raw_data/chr20.fa\ngatk CreateSequenceDictionary -R raw_data/chr20.fa -O raw_data/chr20.dict",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "pending",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "align_reads",
+        "description": "Align paired FASTQ reads to GRCh38 chr20 using BWA-MEM and sort.",
+        "tool": "",
+        "command": "bwa mem -t 4 -R '@RG\\tID:HG002_chr20\\tSM:HG002\\tPL:ILLUMINA' raw_data/chr20.fa raw_data/HG002_chr20_1.fastq.gz raw_data/HG002_chr20_2.fastq.gz | samtools sort -O bam -o results/hg002_chr20/HG002.sorted.bam && samtools index results/hg002_chr20/HG002.sorted.bam",
+        "args": {},
+        "dependencies": [
+          "extract_chr20_and_fastq",
+          "prepare_reference"
+        ],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "pending",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "mark_duplicates",
+        "description": "Mark duplicate reads using GATK MarkDuplicates.",
+        "tool": "",
+        "command": "gatk MarkDuplicates -I results/hg002_chr20/HG002.sorted.bam -O results/hg002_chr20/HG002.markdup.bam -M results/hg002_chr20/metric_file.txt && samtools index results/hg002_chr20/HG002.markdup.bam",
+        "args": {},
+        "dependencies": [
+          "align_reads"
+        ],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "pending",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "call_variants",
+        "description": "Call germline SNPs and indels on chromosome 20 using GATK HaplotypeCaller.",
+        "tool": "",
+        "command": "gatk HaplotypeCaller -R raw_data/chr20.fa -I results/hg002_chr20/HG002.markdup.bam -O results/hg002_chr20/HG002.chr20.vcf.gz",
+        "args": {},
+        "dependencies": [
+          "mark_duplicates",
+          "prepare_reference"
+        ],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "pending",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      }
+    ]
+  },
+  "step_results": [
+    {
+      "name": "create_directories",
+      "status": "completed"
+    },
+    {
+      "name": "download_hg002_bam_subset",
+      "status": "failed"
+    },
+    {
+      "name": "extract_chr20_and_fastq",
+      "status": "failed"
+    },
+    {
+      "name": "prepare_reference",
+      "status": "failed"
+    },
+    {
+      "name": "align_reads",
+      "status": "failed"
+    },
+    {
+      "name": "mark_duplicates",
+      "status": "failed"
+    },
+    {
+      "name": "call_variants",
+      "status": "failed"
+    }
+  ],
+  "output_checksums": {},
+  "timestamp": "2026-12-21T15:14:31.358601+00:00"
+}

@@ -1,0 +1,98 @@
+{
+  "workflow_type": "inferred_giab_hg002_chr20",
+  "steps": [
+    {
+      "name": "create_directories",
+      "command": "mkdir -p raw_data results/hg002_chr20",
+      "parameters": {},
+      "dependencies": [],
+      "outputs": [
+        "raw_data",
+        "results/hg002_chr20"
+      ],
+      "description": "Create required working directories for raw data and workflow results.",
+      "profile_name": "default"
+    },
+    {
+      "name": "download_hg002_data_and_reference",
+      "command": "wget -c -O raw_data/HG002_chr20_R1.fastq.gz https://ftp-trace.ncbi.nlm.nih.gov/giab/ftp/data/AshkenazimTrio/HG002_NA24385_son/NIST_Illumina_2x150bps/reads/HG002_chr20_R1.fastq.gz && wget -c -O raw_data/HG002_chr20_R2.fastq.gz https://ftp-trace.ncbi.nlm.nih.gov/giab/ftp/data/AshkenazimTrio/HG002_NA24385_son/NIST_Illumina_2x150bps/reads/HG002_chr20_R2.fastq.gz && wget -c -O raw_data/chr20.fa.gz https://api.gdc.cancer.gov/data/00000000-0000-0000-0000-000000000000 || { echo 'Using UCSC/NCBI mirror for reference'; python3 -c 'import urllib.request; urllib.request.urlretrieve(\"https://hgdownload.cse.ucsc.edu/goldenpath/hg38/chromosomes/chr20.fa.gz\", \"raw_data/chr20.fa.gz\")'; }",
+      "parameters": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "outputs": [
+        "raw_data/HG002_chr20_R1.fastq.gz",
+        "raw_data/HG002_chr20_R2.fastq.gz",
+        "raw_data/chr20.fa.gz"
+      ],
+      "description": "Download HG002 chr20 paired-end FASTQ reads and human reference chromosome 20.",
+      "profile_name": "default"
+    },
+    {
+      "name": "prepare_reference",
+      "command": "gunzip -f raw_data/chr20.fa.gz && bwa index raw_data/chr20.fa && samtools faidx raw_data/chr20.fa && picard CreateSequenceDictionary -R raw_data/chr20.fa -O raw_data/chr20.dict",
+      "parameters": {},
+      "dependencies": [
+        "download_hg002_data_and_reference"
+      ],
+      "outputs": [
+        "raw_data/chr20.fa",
+        "raw_data/chr20.fa.bwt",
+        "raw_data/chr20.fa.fai",
+        "raw_data/chr20.dict"
+      ],
+      "description": "Decompress reference FASTA and build BWA, samtools, and Picard sequence dictionary indices.",
+      "profile_name": "default"
+    },
+    {
+      "name": "align_reads",
+      "command": "bwa mem -t 4 -R '@RG\\tID:HG002\\tSM:HG002\\tPL:ILLUMINA\\tLB:lib1' raw_data/chr20.fa raw_data/HG002_chr20_R1.fastq.gz raw_data/HG002_chr20_R2.fastq.gz | samtools sort -O bam -o results/hg002_chr20/HG002_sorted.bam && samtools index results/hg002_chr20/HG002_sorted.bam",
+      "parameters": {
+        "threads": 4
+      },
+      "dependencies": [
+        "prepare_reference"
+      ],
+      "outputs": [
+        "results/hg002_chr20/HG002_sorted.bam",
+        "results/hg002_chr20/HG002_sorted.bam.bai"
+      ],
+      "description": "Align paired-end reads to chromosome 20 using bwa mem and sort with samtools.",
+      "profile_name": "default"
+    },
+    {
+      "name": "mark_duplicates",
+      "command": "picard MarkDuplicates I=results/hg002_chr20/HG002_sorted.bam O=results/hg002_chr20/HG002_dedup.bam M=results/hg002_chr20/marked_dup_metrics.txt VALIDATION_STRINGENCY=SILENT && samtools index results/hg002_chr20/HG002_dedup.bam",
+      "parameters": {},
+      "dependencies": [
+        "align_reads"
+      ],
+      "outputs": [
+        "results/hg002_chr20/HG002_dedup.bam",
+        "results/hg002_chr20/HG002_dedup.bam.bai",
+        "results/hg002_chr20/marked_dup_metrics.txt"
+      ],
+      "description": "Mark PCR and optical duplicates using Picard MarkDuplicates.",
+      "profile_name": "default"
+    },
+    {
+      "name": "call_variants",
+      "command": "gatk HaplotypeCaller -R raw_data/chr20.fa -I results/hg002_chr20/HG002_dedup.bam -O results/hg002_chr20/HG002_chr20.vcf.gz",
+      "parameters": {},
+      "dependencies": [
+        "mark_duplicates"
+      ],
+      "outputs": [
+        "results/hg002_chr20/HG002_chr20.vcf.gz",
+        "results/hg002_chr20/HG002_chr20.vcf.gz.tbi"
+      ],
+      "description": "Call germline SNPs and indels using GATK HaplotypeCaller.",
+      "profile_name": "default"
+    }
+  ],
+  "_meta": {
+    "saved_at": "2026-12-21T12:45:03.950352+00:00",
+    "prompt": "Call germline small variants for the Genome in a Bottle sample\nHG002 (NA24385) on chromosome 20 of GRCh38: download Illumina\npaired-end reads for HG002 restricted to chr20, align them with\nbwa mem, mark duplicates, and call variants with GATK\nHaplotypeCaller, producing a VCF of SNPs and indels on chr20.",
+    "model": "gemini-2.5-flash"
+  }
+}

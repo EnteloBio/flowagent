@@ -1,0 +1,14 @@
+{
+ "assay": "ATAC-seq (2 monocyte runs named in prompt)",
+ "model": "claude-opus-5-5 @ AC-openmodels c3f0584",
+ "run_status": "completed_after_flowagent_recovery",
+ "failed_step": null,
+ "n_steps_planned": 13,
+ "n_steps_fixed_builder": 0,
+ "n_steps_llm_generated": 13,
+ "n_steps_succeeded": 13,
+ "n_manual_interventions": 0,
+ "wall_hours": 1.4231,
+ "n_steps_recovered_by_flowagent": 2,
+ "n_unrecovered_messages": 0
+}

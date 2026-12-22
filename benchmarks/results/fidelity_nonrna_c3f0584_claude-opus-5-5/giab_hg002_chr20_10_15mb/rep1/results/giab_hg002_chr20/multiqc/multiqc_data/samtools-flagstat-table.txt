@@ -1,0 +1,2 @@
+Sample	Total Reads	Total Passed QC	Mapped	Supplementary Alignments	Duplicates	Paired in Sequencing	Properly Paired	Self and mate mapped	Singletons	Mate mapped to diff chr	Diff chr (mapQ >= 5)
+HG002_chr20	2.138429	2.138429	2.1329219999999998	0.002219	0.020307	2.1362099999999997	2.120306	2.1251979999999997	0.0055049999999999995	0.0	0.0

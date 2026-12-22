@@ -1,0 +1,229 @@
+{
+  "name": "Unnamed Workflow",
+  "description": "",
+  "steps": [
+    {
+      "name": "create_directories",
+      "description": "Create directory structure",
+      "tool": "",
+      "command": "mkdir -p raw_data results results/chip_seq/fastqc results/chip_seq/bowtie2_index results/chip_seq/bowtie2_align results/chip_seq/peaks results/chip_seq/qc",
+      "args": {},
+      "dependencies": [],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_geo_metadata",
+      "description": "Fetch SRA runinfo via GDS\u2192SRA elink (one query, no fan-out)",
+      "tool": "",
+      "command": "cd raw_data && set -e -o pipefail 2>/dev/null || set -e && esearch -db gds -query 'GSE32222[Accession]' | elink -target sra | efetch -format runinfo > GSE32222_runinfo.csv && [ $(wc -l < GSE32222_runinfo.csv) -gt 1 ] || { echo 'FAIL: runinfo has no data rows for GSE32222'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "extract_srr_ids",
+      "description": "Extract SRR IDs from runinfo (deduped; fails loudly if empty)",
+      "tool": "",
+      "command": "cd raw_data && set -e -o pipefail 2>/dev/null || set -e && ( if head -1 GSE32222_runinfo.csv | grep -q '^Run,'; then tail -n +2 GSE32222_runinfo.csv; else cat GSE32222_runinfo.csv; fi ) | cut -d',' -f1 | grep -E '^(SRR|ERR|DRR)[0-9]+$' | sort -u > GSE32222_srr_ids.txt && [ -s GSE32222_srr_ids.txt ] || { echo 'FAIL: no SRR/ERR/DRR ids extracted from runinfo'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "download_geo_metadata"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_fastq_files",
+      "description": "Download and convert SRA files to FASTQ",
+      "tool": "",
+      "command": "cd raw_data && cat GSE32222_srr_ids.txt | xargs -I{} sh -c 'prefetch {} && fasterq-dump {} --split-files && gzip {}*.fastq'",
+      "args": {},
+      "dependencies": [
+        "extract_srr_ids"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "run_fastqc",
+      "description": "Run FastQC quality control on all downloaded FASTQ files",
+      "tool": "",
+      "command": "[ -s raw_data/GSE32222_srr_ids.txt ] || { echo 'FAIL: missing srr list'; exit 1; }\nexport FLOWAGENT_FASTQC_THREADS=\"${FLOWAGENT_FASTQC_THREADS:-2}\"\nPARALLEL=\"${FLOWAGENT_PARALLEL_SAMPLES:-4}\"\nmkdir -p results/chip_seq/fastqc\nxargs -P \"$PARALLEL\" -I {} bash -c '\n  set -e; srr={}\n  if [ -f raw_data/${srr}_1.fastq.gz ] && [ -f raw_data/${srr}_2.fastq.gz ]; then\n    fastqc -t \"$FLOWAGENT_FASTQC_THREADS\" raw_data/${srr}_1.fastq.gz raw_data/${srr}_2.fastq.gz -o results/chip_seq/fastqc\n  elif [ -f raw_data/${srr}.fastq.gz ]; then\n    fastqc -t \"$FLOWAGENT_FASTQC_THREADS\" raw_data/${srr}.fastq.gz -o results/chip_seq/fastqc\n  elif [ -f raw_data/${srr}_1.fastq.gz ]; then\n    fastqc -t \"$FLOWAGENT_FASTQC_THREADS\" raw_data/${srr}_1.fastq.gz -o results/chip_seq/fastqc\n  else echo \"FAIL: no FASTQ for $srr\"; exit 1; fi\n' < raw_data/GSE32222_srr_ids.txt",
+      "args": {},
+      "dependencies": [
+        "download_fastq_files"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_reference_genome",
+      "description": "Download human reference genome hg19 FASTA from UCSC",
+      "tool": "",
+      "command": "mkdir -p results/chip_seq/reference\nwget -c -O results/chip_seq/reference/hg19.fa.gz https://hgdownload.cse.ucsc.edu/goldenpath/hg19/bigZips/hg19.fa.gz\ngunzip -f results/chip_seq/reference/hg19.fa.gz\n[ -s results/chip_seq/reference/hg19.fa ] || { echo 'FAIL: hg19.fa missing or empty'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "build_bowtie2_index",
+      "description": "Build Bowtie2 index for hg19 reference genome",
+      "tool": "",
+      "command": "mkdir -p results/chip_seq/bowtie2_index\nexport FLOWAGENT_BOWTIE2_THREADS=\"${FLOWAGENT_BOWTIE2_THREADS:-4}\"\nbowtie2-build --threads \"$FLOWAGENT_BOWTIE2_THREADS\" results/chip_seq/reference/hg19.fa results/chip_seq/bowtie2_index/genome\n[ -f results/chip_seq/bowtie2_index/genome.1.bt2 ] || { echo 'FAIL: bowtie2 index build failed'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "download_reference_genome"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "align_and_process_bam",
+      "description": "Align reads with Bowtie2, convert to BAM, sort, and index for all SRRs",
+      "tool": "",
+      "command": "[ -s raw_data/GSE32222_srr_ids.txt ] || { echo 'FAIL: missing srr list'; exit 1; }\nexport FLOWAGENT_BOWTIE2_THREADS=\"${FLOWAGENT_BOWTIE2_THREADS:-4}\"\nPARALLEL=\"${FLOWAGENT_PARALLEL_SAMPLES:-2}\"\nmkdir -p results/chip_seq/bowtie2_align\nxargs -P \"$PARALLEL\" -I {} bash -c '\n  set -e; srr={}\n  if [ -f raw_data/${srr}_1.fastq.gz ] && [ -f raw_data/${srr}_2.fastq.gz ]; then\n    bowtie2 -p \"$FLOWAGENT_BOWTIE2_THREADS\" -x results/chip_seq/bowtie2_index/genome \\\n      -1 raw_data/${srr}_1.fastq.gz -2 raw_data/${srr}_2.fastq.gz \\\n      2> >(tee -a results/chip_seq/bowtie2_align/${srr}_bowtie2.log >&2) \\\n      | samtools view -bS - \\\n      | samtools sort -o results/chip_seq/bowtie2_align/${srr}.sorted.bam -\n  elif [ -f raw_data/${srr}.fastq.gz ]; then\n    bowtie2 -p \"$FLOWAGENT_BOWTIE2_THREADS\" -x results/chip_seq/bowtie2_index/genome \\\n      -U raw_data/${srr}.fastq.gz \\\n      2> >(tee -a results/chip_seq/bowtie2_align/${srr}_bowtie2.log >&2) \\\n      | samtools view -bS - \\\n      | samtools sort -o results/chip_seq/bowtie2_align/${srr}.sorted.bam -\n  elif [ -f raw_data/${srr}_1.fastq.gz ]; then\n    bowtie2 -p \"$FLOWAGENT_BOWTIE2_THREADS\" -x results/chip_seq/bowtie2_index/genome \\\n      -U raw_data/${srr}_1.fastq.gz \\\n      2> >(tee -a results/chip_seq/bowtie2_align/${srr}_bowtie2.log >&2) \\\n      | samtools view -bS - \\\n      | samtools sort -o results/chip_seq/bowtie2_align/${srr}.sorted.bam -\n  else echo \"FAIL: no FASTQ for $srr\"; exit 1; fi\n  samtools index results/chip_seq/bowtie2_align/${srr}.sorted.bam\n' < raw_data/GSE32222_srr_ids.txt",
+      "args": {},
+      "dependencies": [
+        "build_bowtie2_index",
+        "download_fastq_files"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "call_peaks_macs3",
+      "description": "Call narrow peaks using MACS3 for ChIP samples against input control",
+      "tool": "",
+      "command": "[ -s raw_data/GSE32222_srr_ids.txt ] || { echo 'FAIL: missing srr list'; exit 1; }\nmkdir -p results/chip_seq/peaks\n# GSE32222 typically contains ER-alpha ChIP samples and input controls.\n# Identify matching input control and treatment BAMs based on runinfo or standard heuristic.\n# Here we assign the first available input control as control and others as treatments if applicable,\nor run MACS3 on each non-control sample against the matched/fallback control.\nCONTROL_SRR=$(grep -i 'input' raw_data/GSE32222_runinfo.csv | head -n1 | cut -d',' -f1 | tr -d '\"')\nif [ -z \"$CONTROL_SRR\" ]; then\n  CONTROL_SRR=$(head -n1 raw_data/GSE32222_srr_ids.txt)\nfi\n[ -f results/chip_seq/bowtie2_align/${CONTROL_SRR}.sorted.bam ] || { echo 'FAIL: control BAM missing'; exit 1; }\nwhile read -r srr; do\n  [ -n \"$srr\" ] || continue\n  if [ \"$srr\" != \"$CONTROL_SRR\" ] && [ -f results/chip_seq/bowtie2_align/${srr}.sorted.bam ]; then\n    macs3 callpeak \\\n      -t results/chip_seq/bowtie2_align/${srr}.sorted.bam \\\n      -c results/chip_seq/bowtie2_align/${CONTROL_SRR}.sorted.bam \\\n      -f BAM -g hs -n \"${srr}\" --outdir results/chip_seq/peaks\n  fi\ndone < raw_data/GSE32222_srr_ids.txt",
+      "args": {},
+      "dependencies": [
+        "align_and_process_bam",
+        "download_geo_metadata",
+        "extract_srr_ids"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "multiqc",
+      "description": "Aggregate QC metrics across FastQC, Bowtie2 alignment, and MACS3 peak calling using MultiQC",
+      "tool": "",
+      "command": "mkdir -p results/chip_seq/qc\nmultiqc results/chip_seq/fastqc results/chip_seq/bowtie2_align results/chip_seq/peaks -o results/chip_seq/qc\n[ -f results/chip_seq/qc/multiqc_report.html ] || { echo 'FAIL: multiqc report not generated'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "run_fastqc",
+        "align_and_process_bam",
+        "call_peaks_macs3"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    }
+  ]
+}

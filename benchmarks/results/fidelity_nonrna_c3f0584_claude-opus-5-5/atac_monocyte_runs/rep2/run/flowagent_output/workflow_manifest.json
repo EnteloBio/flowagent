@@ -1,0 +1,347 @@
+{
+  "flowagent_version": "0.2.0",
+  "prompt": null,
+  "llm_provider": "anthropic",
+  "llm_model": "claude-opus-5-5",
+  "executor_type": "local",
+  "workflow_plan": {
+    "name": "Unnamed Workflow",
+    "steps": [
+      {
+        "name": "create_directories",
+        "description": "Create the input directory and the output directories for each pipeline stage.",
+        "tool": "",
+        "command": "mkdir -p raw_data results/atac/fastqc_raw results/atac/trimmed results/atac/align results/atac/filtered results/atac/qc results/atac/peaks/replicates results/atac/peaks/pooled results/atac/peaks/high_confidence results/atac/multiqc",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "download_fastq",
+        "description": "Resolve the ENA FASTQ URLs for both monocyte ATAC-seq runs and download them. The -C - option makes downloads resumable, and the fixed -o paths make re-runs safe.",
+        "tool": "",
+        "command": "set -euo pipefail; mkdir -p raw_data; for srr in SRR2920475 SRR2920476; do ok=0; for attempt in 1 2 3 4 5; do if curl -fsSL --retry 3 --retry-delay 5 -o raw_data/${srr}_report.tsv \"https://www.ebi.ac.uk/ena/portal/api/filereport?accession=${srr}&result=read_run&fields=fastq_ftp&format=tsv\"; then ok=1; break; fi; echo \"WARN: ENA query for ${srr} failed (attempt ${attempt}), retrying\" >&2; sleep 15; done; [ \"$ok\" = 1 ] || { echo \"FAIL: could not query ENA for ${srr}\"; exit 1; }; tail -n +2 raw_data/${srr}_report.tsv | cut -f2 | sed 's/;/ /g' > raw_data/${srr}_urls.txt; [ -s raw_data/${srr}_urls.txt ] || { echo \"FAIL: ENA returned no FASTQ URLs for ${srr}\"; exit 1; }; for path in $(cat raw_data/${srr}_urls.txt); do f=\"raw_data/$(basename \"$path\")\"; ok=0; for attempt in 1 2 3 4 5; do if curl -fSL --retry 3 --retry-delay 10 -C - -o \"$f\" \"https://${path}\" || curl -fSL --retry 3 --retry-delay 10 -C - -o \"$f\" \"ftp://${path}\"; then ok=1; break; fi; echo \"WARN: download of ${path} failed (attempt ${attempt}), retrying\" >&2; sleep 30; done; [ \"$ok\" = 1 ] || { echo \"FAIL: could not download ${path}\"; exit 1; }; done; done; ls raw_data/SRR2920475*.fastq.gz raw_data/SRR2920476*.fastq.gz > /dev/null || { echo 'FAIL: FASTQ files missing after download'; exit 1; }",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "download_bowtie2_index",
+        "description": "Download the prebuilt bowtie2 hg19 index and extract it into the parent directory. The step then normalises the layout to raw_data/hg19/hg19.*.bt2 and fails if the index files are not there.",
+        "tool": "",
+        "command": "set -euo pipefail; curl -fSL -C - -o raw_data/hg19.zip https://genome-idx.s3.amazonaws.com/bt/hg19.zip; unzip -o -d raw_data raw_data/hg19.zip; mkdir -p raw_data/hg19; if [ -d raw_data/hg19/hg19 ]; then mv raw_data/hg19/hg19/* raw_data/hg19/ && rmdir raw_data/hg19/hg19; fi; for f in raw_data/hg19*.bt2; do if [ -e \"$f\" ]; then mv \"$f\" raw_data/hg19/; fi; done; ls raw_data/hg19/hg19.1.bt2 raw_data/hg19/hg19.rev.1.bt2 > /dev/null || { echo 'FAIL: hg19 bowtie2 index files not at raw_data/hg19/hg19.*.bt2'; exit 1; }",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "download_blacklist",
+        "description": "Download the hg19 v2 blacklist from Boyle-Lab, used to remove artefact regions from the final peak set.",
+        "tool": "",
+        "command": "set -euo pipefail; curl -fSL -o raw_data/hg19-blacklist.v2.bed.gz https://github.com/Boyle-Lab/Blacklist/raw/master/lists/hg19-blacklist.v2.bed.gz; gzip -dc raw_data/hg19-blacklist.v2.bed.gz > raw_data/hg19-blacklist.v2.bed; [ -s raw_data/hg19-blacklist.v2.bed ] || { echo 'FAIL: empty blacklist'; exit 1; }",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "fastqc_raw",
+        "description": "Run FastQC on the raw reads.",
+        "tool": "",
+        "command": "set -euo pipefail; shopt -s nullglob 2>/dev/null || true; files=(raw_data/SRR29204*.fastq.gz); [ ${#files[@]} -gt 0 ] || { echo 'FAIL: no raw FASTQ files'; exit 1; }; fastqc -t 4 -o results/atac/fastqc_raw \"${files[@]}\"",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "failed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "trim_fastp",
+        "description": "Trim Nextera adapters with fastp. The step detects paired-end vs single-end layout per run.",
+        "tool": "",
+        "command": "set -euo pipefail; for srr in SRR2920475 SRR2920476; do if ls raw_data/${srr}_1.fastq.gz raw_data/${srr}_2.fastq.gz >/dev/null 2>&1; then fastp -w 8 --detect_adapter_for_pe -i raw_data/${srr}_1.fastq.gz -I raw_data/${srr}_2.fastq.gz -o results/atac/trimmed/${srr}_1.trim.fastq.gz -O results/atac/trimmed/${srr}_2.trim.fastq.gz -j results/atac/trimmed/${srr}.fastp.json -h results/atac/trimmed/${srr}.fastp.html; elif [ -f raw_data/${srr}.fastq.gz ]; then fastp -w 8 -i raw_data/${srr}.fastq.gz -o results/atac/trimmed/${srr}.trim.fastq.gz -j results/atac/trimmed/${srr}.fastp.json -h results/atac/trimmed/${srr}.fastp.html; elif [ -f raw_data/${srr}_1.fastq.gz ]; then fastp -w 8 -i raw_data/${srr}_1.fastq.gz -o results/atac/trimmed/${srr}.trim.fastq.gz -j results/atac/trimmed/${srr}.fastp.json -h results/atac/trimmed/${srr}.fastp.html; else echo \"FAIL: no FASTQ for ${srr}\"; exit 1; fi; done",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "bowtie2_align",
+        "description": "Align reads to hg19 with bowtie2, auto-detecting paired-end vs single-end input. Paired data goes through samtools fixmate -m for markdup; output is coordinate-sorted and indexed. Stderr is tee'd so the executor still sees it.",
+        "tool": "",
+        "command": "set -euo pipefail; for srr in SRR2920475 SRR2920476; do if ls results/atac/trimmed/${srr}_1.trim.fastq.gz results/atac/trimmed/${srr}_2.trim.fastq.gz >/dev/null 2>&1; then bowtie2 --very-sensitive -X 2000 -p 8 -x raw_data/hg19/hg19 -1 results/atac/trimmed/${srr}_1.trim.fastq.gz -2 results/atac/trimmed/${srr}_2.trim.fastq.gz 2> >(tee results/atac/qc/${srr}.bowtie2.log >&2) | samtools fixmate -m - - | samtools sort -@ 4 -o results/atac/align/${srr}.sorted.bam -; elif [ -f results/atac/trimmed/${srr}.trim.fastq.gz ]; then bowtie2 --very-sensitive -p 8 -x raw_data/hg19/hg19 -U results/atac/trimmed/${srr}.trim.fastq.gz 2> >(tee results/atac/qc/${srr}.bowtie2.log >&2) | samtools sort -@ 4 -o results/atac/align/${srr}.sorted.bam -; else echo \"FAIL: no trimmed FASTQ for ${srr}\"; exit 1; fi; samtools index results/atac/align/${srr}.sorted.bam; done",
+        "args": {},
+        "dependencies": [
+          "trim_fastp",
+          "download_bowtie2_index"
+        ],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "pending",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "filter_chrM_and_dedup",
+        "description": "Filter the alignments in four ways: (1) remove PCR duplicates with samtools markdup -r; (2) drop chrM reads; (3) keep MAPQ >= 30; (4) keep proper pairs only for paired-end data. Unmapped, secondary, QC-fail and duplicate flags are excluded (-F 1804).",
+        "tool": "",
+        "command": "set -euo pipefail; for srr in SRR2920475 SRR2920476; do in=results/atac/align/${srr}.sorted.bam; [ -s $in ] || { echo \"FAIL: missing $in\"; exit 1; }; samtools markdup -r -s -@ 4 $in results/atac/filtered/${srr}.dedup.bam 2> >(tee results/atac/qc/${srr}.markdup.txt >&2); samtools index results/atac/filtered/${srr}.dedup.bam; regions=$(samtools idxstats results/atac/filtered/${srr}.dedup.bam | cut -f1 | grep -v -x -e chrM -e '*'); if [ \"$(samtools view -c -f 1 results/atac/filtered/${srr}.dedup.bam)\" -gt 0 ]; then samtools view -@ 4 -b -q 30 -f 2 -F 1804 -o results/atac/filtered/${srr}.final.bam results/atac/filtered/${srr}.dedup.bam $regions; else samtools view -@ 4 -b -q 30 -F 1804 -o results/atac/filtered/${srr}.final.bam results/atac/filtered/${srr}.dedup.bam $regions; fi; samtools sort -@ 4 -o results/atac/filtered/${srr}.final.sorted.bam results/atac/filtered/${srr}.final.bam; mv results/atac/filtered/${srr}.final.sorted.bam results/atac/filtered/${srr}.final.bam; samtools index results/atac/filtered/${srr}.final.bam; done",
+        "args": {},
+        "dependencies": [
+          "bowtie2_align"
+        ],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "pending",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "alignment_qc",
+        "description": "Collect alignment statistics before and after filtering. The idxstats output shows the mitochondrial read fraction.",
+        "tool": "",
+        "command": "set -euo pipefail; for srr in SRR2920475 SRR2920476; do samtools flagstat results/atac/align/${srr}.sorted.bam > results/atac/qc/${srr}.raw.flagstat.txt; samtools idxstats results/atac/align/${srr}.sorted.bam > results/atac/qc/${srr}.raw.idxstats.txt; samtools flagstat results/atac/filtered/${srr}.final.bam > results/atac/qc/${srr}.final.flagstat.txt; done",
+        "args": {},
+        "dependencies": [
+          "filter_chrM_and_dedup"
+        ],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "pending",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "macs3_replicates",
+        "description": "Call broad peaks on each replicate separately. MACS3 replaces the requested MACS2, which fails on modern glibc but has the same CLI and output formats. These calls are used to check reproducibility.",
+        "tool": "",
+        "command": "set -euo pipefail; for srr in SRR2920475 SRR2920476; do bam=results/atac/filtered/${srr}.final.bam; [ -s $bam ] || { echo \"FAIL: missing $bam\"; exit 1; }; if [ \"$(samtools view -c -f 1 $bam)\" -gt 0 ]; then fmt=BAMPE; else fmt=BAM; fi; macs3 callpeak -t $bam -f $fmt -g hs -n ${srr} --outdir results/atac/peaks/replicates --broad --broad-cutoff 0.1 --keep-dup all; done",
+        "args": {},
+        "dependencies": [
+          "filter_chrM_and_dedup"
+        ],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "pending",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "macs3_pooled",
+        "description": "Call broad peaks with MACS3 on the pooled replicates, using paired-end fragment mode (BAMPE).",
+        "tool": "",
+        "command": "set -euo pipefail; b1=results/atac/filtered/SRR2920475.final.bam; b2=results/atac/filtered/SRR2920476.final.bam; [ -s $b1 ] && [ -s $b2 ] || { echo 'FAIL: filtered BAMs missing'; exit 1; }; if [ \"$(samtools view -c -f 1 $b1)\" -gt 0 ] && [ \"$(samtools view -c -f 1 $b2)\" -gt 0 ]; then fmt=BAMPE; else fmt=BAM; fi; macs3 callpeak -t $b1 $b2 -f $fmt -g hs -n monocyte_pooled --outdir results/atac/peaks/pooled --broad --broad-cutoff 0.1 --keep-dup all",
+        "args": {},
+        "dependencies": [
+          "filter_chrM_and_dedup"
+        ],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "pending",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "high_confidence_peaks",
+        "description": "Build the high-confidence peak set without IDR. Pooled broad peaks are kept only if they meet all three conditions: (1) -log10(q) > 2; (2) they overlap peaks in both individual replicates; (3) they fall outside the hg19 blacklist.",
+        "tool": "",
+        "command": "set -euo pipefail; pooled=results/atac/peaks/pooled/monocyte_pooled_peaks.broadPeak; r1=results/atac/peaks/replicates/SRR2920475_peaks.broadPeak; r2=results/atac/peaks/replicates/SRR2920476_peaks.broadPeak; for f in $pooled $r1 $r2; do [ -s $f ] || { echo \"FAIL: missing $f\"; exit 1; }; done; awk 'BEGIN{OFS=\"\\t\"} $9 > 2' $pooled > results/atac/peaks/high_confidence/pooled_q01.broadPeak; bedtools intersect -u -a results/atac/peaks/high_confidence/pooled_q01.broadPeak -b $r1 | bedtools intersect -u -a - -b $r2 | bedtools intersect -v -a - -b raw_data/hg19-blacklist.v2.bed | sort -k1,1 -k2,2n > results/atac/peaks/high_confidence/monocyte_high_confidence.broadPeak; [ -s results/atac/peaks/high_confidence/monocyte_high_confidence.broadPeak ] || { echo 'FAIL: empty high-confidence peak set'; exit 1; }; wc -l results/atac/peaks/high_confidence/*.broadPeak",
+        "args": {},
+        "dependencies": [
+          "macs3_pooled",
+          "macs3_replicates",
+          "download_blacklist"
+        ],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "pending",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "multiqc",
+        "description": "Combine the FastQC, fastp, bowtie2, samtools and MACS3 QC outputs into a single MultiQC report.",
+        "tool": "",
+        "command": "multiqc -f -o results/atac/multiqc results/atac/fastqc_raw results/atac/trimmed results/atac/qc results/atac/peaks",
+        "args": {},
+        "dependencies": [
+          "fastqc_raw",
+          "alignment_qc",
+          "high_confidence_peaks"
+        ],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "pending",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      }
+    ]
+  },
+  "step_results": [
+    {
+      "name": "create_directories",
+      "status": "completed"
+    },
+    {
+      "name": "download_fastq",
+      "status": "completed"
+    },
+    {
+      "name": "download_bowtie2_index",
+      "status": "completed"
+    },
+    {
+      "name": "download_blacklist",
+      "status": "completed"
+    },
+    {
+      "name": "fastqc_raw",
+      "status": "failed"
+    },
+    {
+      "name": "trim_fastp",
+      "status": "completed"
+    },
+    {
+      "name": "bowtie2_align",
+      "status": "completed"
+    },
+    {
+      "name": "filter_chrM_and_dedup",
+      "status": "completed"
+    },
+    {
+      "name": "alignment_qc",
+      "status": "completed"
+    },
+    {
+      "name": "macs3_replicates",
+      "status": "completed"
+    },
+    {
+      "name": "macs3_pooled",
+      "status": "completed"
+    },
+    {
+      "name": "high_confidence_peaks",
+      "status": "completed"
+    },
+    {
+      "name": "multiqc",
+      "status": "completed"
+    }
+  ],
+  "output_checksums": {},
+  "timestamp": "2026-12-22T12:25:27.122365+00:00"
+}

@@ -1,0 +1,1 @@
+results/encode_suz12/peaks/SUZ12_ENCSR000EUQ_q0.05.narrowPeak

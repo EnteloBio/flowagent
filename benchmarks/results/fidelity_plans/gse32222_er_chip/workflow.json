@@ -1,0 +1,142 @@
+{
+  "workflow_type": "geo_download_and_chip_seq",
+  "steps": [
+    {
+      "name": "create_directories",
+      "command": "mkdir -p raw_data results results/chip_seq/fastqc results/chip_seq/bowtie2_index results/chip_seq/bowtie2_align results/chip_seq/peaks results/chip_seq/qc",
+      "parameters": {},
+      "dependencies": [],
+      "outputs": [
+        "raw_data"
+      ],
+      "description": "Create directory structure",
+      "profile_name": "minimal"
+    },
+    {
+      "name": "download_geo_metadata",
+      "command": "cd raw_data && set -e -o pipefail 2>/dev/null || set -e && esearch -db gds -query 'GSE32222[Accession]' | elink -target sra | efetch -format runinfo > GSE32222_runinfo.csv && [ $(wc -l < GSE32222_runinfo.csv) -gt 1 ] || { echo 'FAIL: runinfo has no data rows for GSE32222'; exit 1; }",
+      "parameters": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "outputs": [
+        "raw_data/GSE32222_runinfo.csv"
+      ],
+      "description": "Fetch SRA runinfo via GDS\u2192SRA elink (one query, no fan-out)",
+      "profile_name": "minimal"
+    },
+    {
+      "name": "extract_srr_ids",
+      "command": "cd raw_data && set -e -o pipefail 2>/dev/null || set -e && ( if head -1 GSE32222_runinfo.csv | grep -q '^Run,'; then tail -n +2 GSE32222_runinfo.csv; else cat GSE32222_runinfo.csv; fi ) | cut -d',' -f1 | grep -E '^(SRR|ERR|DRR)[0-9]+$' | sort -u > GSE32222_srr_ids.txt && [ -s GSE32222_srr_ids.txt ] || { echo 'FAIL: no SRR/ERR/DRR ids extracted from runinfo'; exit 1; }",
+      "parameters": {},
+      "dependencies": [
+        "download_geo_metadata"
+      ],
+      "outputs": [
+        "raw_data/GSE32222_srr_ids.txt"
+      ],
+      "description": "Extract SRR IDs from runinfo (deduped; fails loudly if empty)",
+      "profile_name": "minimal"
+    },
+    {
+      "name": "download_fastq_files",
+      "command": "cd raw_data && cat GSE32222_srr_ids.txt | xargs -I{} sh -c 'prefetch {} && fasterq-dump {} --split-files && gzip {}*.fastq'",
+      "parameters": {},
+      "dependencies": [
+        "extract_srr_ids"
+      ],
+      "outputs": [
+        "raw_data/*.fastq.gz"
+      ],
+      "description": "Download and convert SRA files to FASTQ",
+      "profile_name": "minimal"
+    },
+    {
+      "name": "run_fastqc",
+      "command": "[ -s raw_data/GSE32222_srr_ids.txt ] || { echo 'FAIL: missing srr list'; exit 1; }\nmkdir -p results/chip_seq/fastqc\nexport FLOWAGENT_FASTQC_THREADS=\"${FLOWAGENT_FASTQC_THREADS:-2}\"\nPARALLEL=\"${FLOWAGENT_PARALLEL_SAMPLES:-4}\"\nxargs -P \"$PARALLEL\" -I {} bash -c '\n  set -e; srr={}\n  if [ -f raw_data/${srr}_1.fastq.gz ] && [ -f raw_data/${srr}_2.fastq.gz ]; then\n    fastqc -t \"$FLOWAGENT_FASTQC_THREADS\" -o results/chip_seq/fastqc raw_data/${srr}_1.fastq.gz raw_data/${srr}_2.fastq.gz\n  elif [ -f raw_data/${srr}.fastq.gz ]; then\n    fastqc -t \"$FLOWAGENT_FASTQC_THREADS\" -o results/chip_seq/fastqc raw_data/${srr}.fastq.gz\n  elif [ -f raw_data/${srr}_1.fastq.gz ]; then\n    fastqc -t \"$FLOWAGENT_FASTQC_THREADS\" -o results/chip_seq/fastqc raw_data/${srr}_1.fastq.gz\n  else echo \"FAIL: no FASTQ for $srr\"; exit 1; fi\n' < raw_data/GSE32222_srr_ids.txt",
+      "parameters": {},
+      "dependencies": [
+        "download_fastq_files"
+      ],
+      "outputs": [
+        "results/chip_seq/fastqc"
+      ],
+      "description": "Run FastQC quality control on all downloaded FASTQ files in parallel.",
+      "profile_name": "standard"
+    },
+    {
+      "name": "download_reference_genome",
+      "command": "mkdir -p results/chip_seq/reference\nwget -c -O results/chip_seq/reference/hg19.fa.gz https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.fa.gz\ngunzip -f results/chip_seq/reference/hg19.fa.gz\n[ -s results/chip_seq/reference/hg19.fa ] || { echo 'FAIL: reference FASTA missing'; exit 1; }",
+      "parameters": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "outputs": [
+        "results/chip_seq/reference/hg19.fa"
+      ],
+      "description": "Download the human hg19 reference genome FASTA from UCSC.",
+      "profile_name": "standard"
+    },
+    {
+      "name": "build_bowtie2_index",
+      "command": "mkdir -p results/chip_seq/bowtie2_index\n[ -s results/chip_seq/reference/hg19.fa ] || { echo 'FAIL: reference FASTA missing'; exit 1; }\nbowtie2-build results/chip_seq/reference/hg19.fa results/chip_seq/bowtie2_index/hg19\n[ -f results/chip_seq/bowtie2_index/hg19.1.bt2 ] || { echo 'FAIL: bowtie2 index generation failed'; exit 1; }",
+      "parameters": {},
+      "dependencies": [
+        "download_reference_genome"
+      ],
+      "outputs": [
+        "results/chip_seq/bowtie2_index/hg19.1.bt2",
+        "results/chip_seq/bowtie2_index/hg19.2.bt2"
+      ],
+      "description": "Build Bowtie2 index for the hg19 reference genome.",
+      "profile_name": "standard"
+    },
+    {
+      "name": "align_and_process_bam",
+      "command": "[ -s raw_data/GSE32222_srr_ids.txt ] || { echo 'FAIL: missing srr list'; exit 1; }\nmkdir -p results/chip_seq/bowtie2_align\nexport FLOWAGENT_BOWTIE2_THREADS=\"${FLOWAGENT_BOWTIE2_THREADS:-4}\"\nPARALLEL=\"${FLOWAGENT_PARALLEL_SAMPLES:-2}\"\nxargs -P \"$PARALLEL\" -I {} bash -c '\n  set -e; srr={}\n  if [ -f raw_data/${srr}_1.fastq.gz ] && [ -f raw_data/${srr}_2.fastq.gz ]; then\n    bowtie2 -p \"$FLOWAGENT_BOWTIE2_THREADS\" -x results/chip_seq/bowtie2_index/hg19 -1 raw_data/${srr}_1.fastq.gz -2 raw_data/${srr}_2.fastq.gz 2> >(tee -a results/chip_seq/bowtie2_align/${srr}.bowtie2.log >&2) \\\n      | samtools view -bS - \\\n      | samtools sort -o results/chip_seq/bowtie2_align/${srr}.sorted.bam -\n  elif [ -f raw_data/${srr}.fastq.gz ]; then\n    bowtie2 -p \"$FLOWAGENT_BOWTIE2_THREADS\" -x results/chip_seq/bowtie2_index/hg19 -U raw_data/${srr}.fastq.gz 2> >(tee -a results/chip_seq/bowtie2_align/${srr}.bowtie2.log >&2) \\\n      | samtools view -bS - \\\n      | samtools sort -o results/chip_seq/bowtie2_align/${srr}.sorted.bam -\n  elif [ -f raw_data/${srr}_1.fastq.gz ]; then\n    bowtie2 -p \"$FLOWAGENT_BOWTIE2_THREADS\" -x results/chip_seq/bowtie2_index/hg19 -U raw_data/${srr}_1.fastq.gz 2> >(tee -a results/chip_seq/bowtie2_align/${srr}.bowtie2.log >&2) \\\n      | samtools view -bS - \\\n      | samtools sort -o results/chip_seq/bowtie2_align/${srr}.sorted.bam -\n  else echo \"FAIL: no FASTQ for $srr\"; exit 1; fi\n  samtools index results/chip_seq/bowtie2_align/${srr}.sorted.bam\n' < raw_data/GSE32222_srr_ids.txt",
+      "parameters": {},
+      "dependencies": [
+        "build_bowtie2_index",
+        "download_fastq_files"
+      ],
+      "outputs": [
+        "results/chip_seq/bowtie2_align"
+      ],
+      "description": "Align reads with Bowtie2, convert to BAM, sort, and index in parallel for all SRRs.",
+      "profile_name": "standard"
+    },
+    {
+      "name": "call_peaks_macs3",
+      "command": "[ -s raw_data/GSE32222_runinfo.csv ] || { echo 'FAIL: missing runinfo csv'; exit 1; }\nmkdir -p results/chip_seq/peaks\npython3 -c '\nimport csv, os\nruninfo_path = \"raw_data/GSE32222_runinfo.csv\"\nif not os.path.exists(runinfo_path):\n    exit(0)\nwith open(runinfo_path) as f:\n    reader = csv.DictReader(f)\n    treatments = []\n    controls = []\n    for row in reader:\n        run_id = row.get(\"Run\") or row.get(\"Run_s\") or row.get(\"acc\")\n        title = (row.get(\"Library Name\") or row.get(\"Title\") or row.get(\"experiment_title\") or \"\").lower()\n        if not run_id:\n            continue\n        bam = f\"results/chip_seq/bowtie2_align/{run_id}.sorted.bam\"\n        if not os.path.exists(bam):\n            continue\n        if \"input\" in title or \"control\" in title or \"gfp\" in title:\n            controls.append(bam)\n        else:\n            treatments.append(bam)\n\n    # Fallback if no explicit controls identified or all grouped as treatments\n    if not controls and len(treatments) > 1:\n        controls = [treatments[-1]]\n        treatments = treatments[:-1]\n    elif not controls and treatments:\n        # If only one or all treatments, call peaks without control if necessary or use the same\n        controls = []\n\n    print(f\"Treatments: {treatments}\")\n    print(f\"Controls: {controls}\")\n    \n    import subprocess\n    for t in treatments:\n        name = os.path.basename(t).split(\".\")[0]\n        outdir = \"results/chip_seq/peaks\"\n        cmd = [\"macs3\", \"callpeak\", \"-t\", t, \"-f\", \"BAM\", \"-g\", \"hs\", \"-n\", name, \"--outdir\", outdir]\n        if controls:\n            cmd.extend([\"-c\", controls[0]])\n        print(f\"Running: {\" \".join(cmd)}\")\n        subprocess.run(cmd, check=True)\n\n    if not treatments:\n        # Fallback if text classification failed: treat first as control, rest as treatment\n        all_bams = [os.path.join(\"results/chip_seq/bowtie2_align\", x) for x in os.listdir(\"results/chip_seq/bowtie2_align\") if x.endswith(\".sorted.bam\")]\n        all_bams.sort()\n        if len(all_bams] >= 2:\n            ctrl = all_bams[0]\n            for t in all_bams[1:]:\n                name = os.path.basename(t).split(\".\")[0]\n                cmd = [\"macs3\", \"callpeak\", \"-t\", t, \"-c\", ctrl, \"-f\", \"BAM\", \"-g\", \"hs\", \"-n\", name, \"--outdir\", \"results/chip_seq/peaks\"]\n                subprocess.run(cmd, check=True)\n'\n[ -d results/chip_seq/peaks ] || { echo 'FAIL: MACS3 peak calling directory not created'; exit 1; }",
+      "parameters": {},
+      "dependencies": [
+        "align_and_process_bam"
+      ],
+      "outputs": [
+        "results/chip_seq/peaks"
+      ],
+      "description": "Identify peaks using MACS3 by classifying ChIP and control samples from runinfo metadata.",
+      "profile_name": "standard"
+    },
+    {
+      "name": "run_multiqc",
+      "command": "mkdir -p results/chip_seq/qc\nmultiqc results/chip_seq/fastqc results/chip_seq/bowtie2_align results/chip_seq/peaks -o results/chip_seq/qc\n[ -f results/chip_seq/qc/multiqc_report.html ] || { echo 'FAIL: MultiQC report not generated'; exit 1; }",
+      "parameters": {},
+      "dependencies": [
+        "run_fastqc",
+        "align_and_process_bam",
+        "call_peaks_macs3"
+      ],
+      "outputs": [
+        "results/chip_seq/qc/multiqc_report.html"
+      ],
+      "description": "Aggregate FastQC, Bowtie2 alignment logs, and MACS3 peak calling outputs into a MultiQC report.",
+      "profile_name": "standard"
+    }
+  ],
+  "_meta": {
+    "saved_at": "2026-12-21T12:34:33.489512+00:00",
+    "prompt": "Download the MCF7 ER-\u03b1 ChIP-seq dataset GSE32222 and run a bowtie2 + MACS2 narrow-peak-calling pipeline against the matched input controls.",
+    "model": "gemini-2.5-flash"
+  }
+}

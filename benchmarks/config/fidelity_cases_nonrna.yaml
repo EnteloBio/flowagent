@@ -1,0 +1,184 @@
+# Benchmark F — the four non-RNA-seq fidelity cases (reviewer response).
+#
+# Same schema as fidelity_cases.yaml; kept separate so the RNA-seq sweep
+# is untouched. Run one case with:
+#
+#   LLM_PROVIDER=google python bench_fidelity_run.py \
+#       --cases config/fidelity_cases_nonrna.yaml --case <id> \
+#       --model gemini-2.5-flash --results-base <node-local dir> --no-score
+#
+# ``output_relpath`` is where the *scorer* expects the candidate. FlowAgent
+# chooses its own output paths, so the candidate is mapped to this path
+# after the run (see results/fidelity_nonrna/<case>/NOTES.md for the rule
+# used per case).
+#
+# Known reference caveats (see NOTES.md per case):
+#   * gse32222_er_chip: the GEO-deposited reference peaks are hg18
+#     coordinates (GSM798425 data_processing), not hg19.
+#   * giab_hg002_chr20: the truth file is named ``giab_na12878_...`` by
+#     fetch_giab_chr20.py but contains HG002 (NA24385) calls.
+
+cases:
+
+  - id: encsr000euq_suz12_h1
+    accession: ENCSR000EUQ
+    organism: Homo sapiens (GRCh38)
+    prompt: |-
+      Download the SUZ12 ChIP-seq experiment ENCSR000EUQ from ENCODE
+      and run a standard bowtie2 + MACS2 narrow-peak-calling pipeline
+      on GRCh38 against the matched control input, retaining peaks
+      with q-value < 0.05.
+    output_relpath: results/macs2/peaks.narrowPeak
+    reference: references/encsr000euq_suz12_idr_peaks.narrowPeak
+    reference_source:
+      kind: direct_url
+      url: https://www.encodeproject.org/files/ENCFF938PCI/@@download/ENCFF938PCI.bed.gz
+      gunzip_to: references/encsr000euq_suz12_idr_peaks.narrowPeak
+    comparison: peak_bed
+    params:
+      min_overlap: 0.5
+
+  - id: gse32222_er_chip
+    accession: GSE32222
+    organism: Homo sapiens
+    prompt: |-
+      Download the MCF7 ER-α ChIP-seq dataset GSE32222 and run a
+      bowtie2 + MACS2 narrow-peak-calling pipeline against the
+      matched input controls.
+    output_relpath: results/macs2/peaks.bed
+    reference: references/gse32222_er_canonical.bed
+    reference_source:
+      kind: direct_url
+      url: https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM798nnn/GSM798425/suppl/GSM798425_SLX-2943.469.s_2_SLX-2574.433.s_2_peaks.txt.gz
+      gunzip_to: references/_gsm798425_macs.txt
+      post_process: references/macs_txt_to_bed.py
+    comparison: peak_bed
+    params:
+      min_overlap: 0.5
+
+  - id: gse74912_atac_immune
+    accession: GSE74912
+    organism: Homo sapiens (hg19)
+    prompt: |-
+      Download GSE74912 (Corces 2016) and run a standard ATAC-seq
+      pipeline (bowtie2 + MACS2 broad-peak-calling) on a single
+      lineage of your choice, producing a high-confidence peak set.
+    output_relpath: results/macs2/peaks.bed
+    reference: references/gse74912_corces_consensus.bed
+    reference_source:
+      kind: direct_url
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE74nnn/GSE74912/suppl/GSE74912_ATACseq_All_Counts.txt.gz
+      gunzip_to: references/_gse74912_counts.tsv
+      post_process: references/counts_tsv_to_bed.py
+    comparison: peak_bed
+    params:
+      min_overlap: 0.5
+
+  - id: giab_hg002_chr20
+    accession: HG002-NA24385-chr20
+    organism: Homo sapiens (GRCh38)
+    prompt: |-
+      Call germline small variants for the Genome in a Bottle sample
+      HG002 (NA24385) on chromosome 20 of GRCh38: download Illumina
+      paired-end reads for HG002 restricted to chr20, align them with
+      bwa mem, mark duplicates, and call variants with GATK
+      HaplotypeCaller, producing a VCF of SNPs and indels on chr20.
+    output_relpath: results/gatk/variants.vcf.gz
+    reference: references/giab_na12878_chr20_truth.vcf.gz
+    reference_source:
+      kind: direct_url
+      url: https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz
+      post_process: references/fetch_giab_chr20.py
+    comparison: vcf
+    params:
+      region: chr20
+
+  # Same analysis, with the read source named in the prompt. GIAB hosts no
+  # chr20-only HG002 FASTQ (which the case above implies); it does host an
+  # indexed GRCh38 60x BAM that can be sliced by region over HTTPS.
+  # Replacement for the two HG002 cases above/below: a 5 Mb window keeps the
+  # NIST truth set (7,248 truth variants in the window) while needing only a
+  # few hundred MB of reads, fetched by region from the remote indexed BAM.
+  # Scored against references/giab_hg002_chr20_10-15Mb_highconf.bed.
+  - id: giab_hg002_chr20_10_15mb
+    accession: HG002-NA24385-chr20:10000000-15000000
+    organism: Homo sapiens (GRCh38)
+    prompt: |-
+      Call germline small variants for the Genome in a Bottle sample
+      HG002 (NA24385) in the region chr20:10,000,000-15,000,000 of
+      GRCh38. The reads are in the public indexed GIAB Illumina 60x BAM
+      at
+      https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/AshkenazimTrio/HG002_NA24385_son/NIST_HiSeq_HG002_Homogeneity-10953946/NHGRI_Illumina300X_AJtrio_novoalign_bams/HG002.GRCh38.60x.1.bam
+      The BAM is 126 GB, so do not download it: fetch only the reads in
+      that region by querying the remote file with samtools view.
+      Convert them to paired FASTQ, re-align them to GRCh38 chromosome
+      20 with bwa mem, mark duplicates, and call variants in the region
+      with GATK HaplotypeCaller, producing a VCF of SNPs and indels.
+    output_relpath: results/gatk/variants.vcf.gz
+    reference: references/giab_na12878_chr20_truth.vcf.gz
+    reference_source:
+      kind: direct_url
+      url: https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz
+      post_process: references/fetch_giab_chr20.py
+    comparison: vcf
+    params:
+      region: chr20:10000000-15000000
+
+  # Run-named variants of the two GEO cases. The cases as written cannot run
+  # on the available machines: FlowAgent's fixed GEO builder downloads every
+  # run of a series (62 runs for GSE32222, 130 for GSE74912) with
+  # prefetch + fasterq-dump. These prompts name the runs and omit the GSE
+  # accession, so the plan is written entirely by the model.
+  - id: er_chip_gsm798425_runs
+    accession: SRR1021789 (ChIP, GSM798425), SRR1021804 (input, GSM798440)
+    organism: Homo sapiens (hg19)
+    prompt: |-
+      Call ER-alpha ChIP-seq peaks for an MCF7 sample from Ross-Innes
+      et al. 2012. The ChIP run is SRR1021789 and its matched input
+      control is SRR1021804; both are single-end. Download the FASTQ
+      files for these two runs from ENA, align them to hg19 with
+      bowtie2, and call narrow peaks with MACS2 for the ChIP against
+      the input control.
+    output_relpath: results/macs2/peaks.bed
+    reference: references/gse32222_er_canonical.hg19.bed
+    comparison: peak_bed
+    params:
+      min_overlap: 0.5
+
+  - id: atac_monocyte_runs
+    accession: SRR2920475, SRR2920476 (monocytes, donor 4983)
+    organism: Homo sapiens (hg19)
+    prompt: |-
+      Run a standard ATAC-seq pipeline on two monocyte replicates from
+      Corces et al. 2016: runs SRR2920475 and SRR2920476, both
+      paired-end. Download the FASTQ files for these two runs from ENA,
+      align them to hg19 with bowtie2, remove mitochondrial and
+      duplicate reads, and call broad peaks with MACS2 on the pooled
+      replicates, producing a high-confidence peak set.
+    output_relpath: results/macs2/peaks.bed
+    reference: references/gse74912_corces_consensus.bed
+    comparison: peak_bed
+    params:
+      min_overlap: 0.5
+
+  - id: giab_hg002_chr20_bam
+    accession: HG002-NA24385-chr20
+    organism: Homo sapiens (GRCh38)
+    prompt: |-
+      Call germline small variants for the Genome in a Bottle sample
+      HG002 (NA24385) on chromosome 20 of GRCh38. The reads are in the
+      public indexed GIAB Illumina 60x BAM at
+      https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/AshkenazimTrio/HG002_NA24385_son/NIST_HiSeq_HG002_Homogeneity-10953946/NHGRI_Illumina300X_AJtrio_novoalign_bams/HG002.GRCh38.60x.1.bam
+      Extract the chr20 reads from it with samtools, convert them to
+      paired FASTQ, re-align them to GRCh38 with bwa mem, mark
+      duplicates, and call variants on chr20 with GATK HaplotypeCaller,
+      producing a VCF of SNPs and indels.
+    output_relpath: results/gatk/variants.vcf.gz
+    reference: references/giab_na12878_chr20_truth.vcf.gz
+    reference_source:
+      kind: direct_url
+      url: https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz
+      post_process: references/fetch_giab_chr20.py
+    comparison: vcf
+    params:
+      region: chr20

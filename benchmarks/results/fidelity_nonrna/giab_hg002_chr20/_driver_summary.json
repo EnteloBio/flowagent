@@ -1,0 +1,14 @@
+{
+  "ran_at": "2026-12-21T12:46:06.764653+00:00",
+  "wall_seconds": 42.0,
+  "results": [
+    {
+      "cell": "giab_hg002_chr20__gemini-2.5-flash__rep0",
+      "status": "fail",
+      "returncode": 1,
+      "wall_seconds": 42.0,
+      "produced_output": false,
+      "bytes_freed": 0
+    }
+  ]
+}
