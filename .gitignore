@@ -122,3 +122,4 @@ workflow_state/
 .flowagent_state/
 
 .env_tmp
+.lesshst
