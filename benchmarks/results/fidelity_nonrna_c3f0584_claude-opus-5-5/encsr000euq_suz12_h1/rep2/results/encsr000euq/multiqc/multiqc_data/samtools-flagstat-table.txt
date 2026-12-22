@@ -1,0 +1,4 @@
+Sample	Total Reads	Total Passed QC	Mapped	Duplicates	Paired in Sequencing	Properly Paired	Self and mate mapped	Singletons	Mate mapped to diff chr	Diff chr (mapQ >= 5)
+chip_ENCFF000WVS.filt	11.027716999999999	11.027716999999999	11.027716999999999	0.0	0.0	0.0	0.0	0.0	0.0	0.0
+chip_ENCFF000WVX.filt	9.516193	9.516193	9.516193	0.0	0.0	0.0	0.0	0.0	0.0	0.0
+control_ENCFF000WUW.filt	22.601369	22.601369	22.601369	0.0	0.0	0.0	0.0	0.0	0.0	0.0

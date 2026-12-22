@@ -1,0 +1,8 @@
+Call germline small variants for the Genome in a Bottle sample
+HG002 (NA24385) on chromosome 20 of GRCh38. The reads are in the
+public indexed GIAB Illumina 60x BAM at
+https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/AshkenazimTrio/HG002_NA24385_son/NIST_HiSeq_HG002_Homogeneity-10953946/NHGRI_Illumina300X_AJtrio_novoalign_bams/HG002.GRCh38.60x.1.bam
+Extract the chr20 reads from it with samtools, convert them to
+paired FASTQ, re-align them to GRCh38 with bwa mem, mark
+duplicates, and call variants on chr20 with GATK HaplotypeCaller,
+producing a VCF of SNPs and indels.

@@ -1,0 +1,97 @@
+{
+  "workflow_name": "Unnamed Workflow",
+  "workflow_description": "",
+  "execution_summary": {
+    "total_steps": 7,
+    "successful_steps": 0,
+    "failed_steps": 0,
+    "skipped_steps": 0,
+    "total_execution_time": 0
+  },
+  "dependency_summary": {
+    "total_tools": 0,
+    "available_tools": [],
+    "missing_tools": [],
+    "availability_percentage": 100
+  },
+  "steps": [
+    {
+      "name": "create_directories",
+      "status": "completed",
+      "execution_time": 0,
+      "command": "mkdir -p raw_data results/hg002_chr20",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "",
+      "critical": true
+    },
+    {
+      "name": "download_reference_genome",
+      "status": "failed",
+      "execution_time": 0,
+      "command": "wget -c -O raw_data/GRCh38_full_analysis_set_plus_decoy_hla.fa.gz https://ftp-trace.ncbi.nlm.nih.gov/giab/ftp/data/AshkenazimTrio/analysis/NIST_Illumina_2x150bp_bwa_mem_GRCh38_noALT_0.05percent_mismatch_12032015/GRCh38_full_analysis_set_plus_decoy_hla.fa.gz || wget -c -O raw_data/GRCh38_full_analysis_set_plus_decoy_hla.fa.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.15_GRCh38/seqs/for_ucsc_browsers/hg38.fa.gz",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "Will not apply HSTS. The HSTS database must be a regular and non-world-writable file.\nERROR: could not open HSTS store at '/home/user/.wget-hsts'. HSTS will be disabled.\n--2026-12-21 12:45:40--  https://ftp-trace.ncbi.nlm.nih.gov/giab/ftp/data/AshkenazimTrio/analysis/NIST_Illumina_2x150bp_bwa_mem_GRCh38_noALT_0.05percent_mismatch_12032015/GRCh38_full_analysis_set_plus_decoy_hla.fa.gz\nResolving ftp-trace.ncbi.nlm.nih.gov (ftp-trace.ncbi.nlm.nih.gov)... 130.14.250.10, 130.14.250.7, 2607:f220:41e:250::31, ...\nConnecting to ftp-trace.ncbi.nlm.nih.gov (ftp-trace.ncbi.nlm.nih.gov)|130.14.250.10|:443... connected.\nHTTP request sent, awaiting response... 404 Not Found\n2026-12-21 12:45:40 ERROR 404: Not Found.\n\nWill not apply HSTS. The HSTS database must be a regular and non-world-writable file.\nERROR: could not open HSTS store at '/home/user/.wget-hsts'. HSTS will be disabled.\n--2026-12-21 12:45:40--  https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.15_GRCh38/seqs/for_ucsc_browsers/hg38.fa.gz\nResolving ftp.ncbi.nlm.nih.gov (ftp.ncbi.nlm.nih.gov)... 130.14.250.12, 130.14.250.11, 2607:f220:41e:250::10, ...\nConnecting to ftp.ncbi.nlm.nih.gov (ftp.ncbi.nlm.nih.gov)|130.14.250.12|:443... connected.\nHTTP request sent, awaiting response... 404 Not Found\n2026-12-21 12:45:40 ERROR 404: Not Found.\n\n",
+      "critical": true
+    },
+    {
+      "name": "download_hg002_chr20_fastqs",
+      "status": "failed",
+      "execution_time": 0,
+      "command": "wget -c -O raw_data/HG002_chr20_R1.fastq.gz https://ftp-trace.ncbi.nlm.nih.gov/giab/ftp/data/AshkenazimTrio/HG002_NA24385_son/NIST_Illumina_2x150bp_121220/fastqs/HG002_S1_L001_R1_001.fastq.gz || wget -c -O raw_data/HG002_chr20_R1.fastq.gz https://ftp-trace.ncbi.nlm.nih.gov/giab/ftp/data/AshkenazimTrio/HG002_NA24385_son/NIST_HighConfidence_Illumina_2x150bp/chains/GIAB_HG002_chr20_R1.fastq.gz && wget -c -O raw_data/HG002_chr20_R2.fastq.gz https://ftp-trace.ncbi.nlm.nih.gov/giab/ftp/data/AshkenazimTrio/HG002_NA24385_son/NIST_HighConfidence_Illumina_2x150bp/chains/GIAB_HG002_chr20_R2.fastq.gz",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "Will not apply HSTS. The HSTS database must be a regular and non-world-writable file.\nERROR: could not open HSTS store at '/home/user/.wget-hsts'. HSTS will be disabled.\n--2026-12-21 12:45:41--  https://ftp-trace.ncbi.nlm.nih.gov/giab/ftp/data/AshkenazimTrio/HG002_NA24385_son/NIST_Illumina_2x150bp_121220/fastqs/HG002_S1_L001_R1_001.fastq.gz\nResolving ftp-trace.ncbi.nlm.nih.gov (ftp-trace.ncbi.nlm.nih.gov)... 130.14.250.12, 130.14.250.13, 2607:f220:41e:250::13, ...\nConnecting to ftp-trace.ncbi.nlm.nih.gov (ftp-trace.ncbi.nlm.nih.gov)|130.14.250.12|:443... connected.\nHTTP request sent, awaiting response... 404 Not Found\n2026-12-21 12:45:41 ERROR 404: Not Found.\n\nWill not apply HSTS. The HSTS database must be a regular and non-world-writable file.\nERROR: could not open HSTS store at '/home/user/.wget-hsts'. HSTS will be disabled.\n--2026-12-21 12:45:41--  https://ftp-trace.ncbi.nlm.nih.gov/giab/ftp/data/AshkenazimTrio/HG002_NA24385_son/NIST_HighConfidence_Illumina_2x150bp/chains/GIAB_HG002_chr20_R1.fastq.gz\nResolving ftp-trace.ncbi.nlm.nih.gov (ftp-trace.ncbi.nlm.nih.gov)... 130.14.250.13, 130.14.250.12, 2607:f220:41e:250::10, ...\nConnecting to ftp-trace.ncbi.nlm.nih.gov (ftp-trace.ncbi.nlm.nih.gov)|130.14.250.13|:443... connected.\nHTTP request sent, awaiting response... 404 Not Found\n2026-12-21 12:45:41 ERROR 404: Not Found.\n\n",
+      "critical": true
+    },
+    {
+      "name": "prepare_reference",
+      "status": "failed",
+      "execution_time": 0,
+      "command": "gunzip -c raw_data/GRCh38_full_analysis_set_plus_decoy_hla.fa.gz > raw_data/GRCh38.fa && samtools faidx raw_data/GRCh38.fa && bwa index raw_data/GRCh38.fa",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "\ngzip: raw_data/GRCh38_full_analysis_set_plus_decoy_hla.fa.gz: unexpected end of file\n",
+      "critical": true
+    },
+    {
+      "name": "align_reads",
+      "status": "failed",
+      "execution_time": 0,
+      "command": "bwa mem -t 4 -R '@RG\\tID:HG002\\tSM:HG002\\tPL:ILLUMINA' raw_data/GRCh38.fa raw_data/HG002_chr20_R1.fastq.gz raw_data/HG002_chr20_R2.fastq.gz | samtools view -b -o results/hg002_chr20/hg002_raw.bam",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "[E::bwa_idx_load_from_disk] fail to locate the index files\n[main_samview] fail to read the header from \"-\".\n",
+      "critical": true
+    },
+    {
+      "name": "sort_and_mark_duplicates",
+      "status": "failed",
+      "execution_time": 0,
+      "command": "gatk SortSam -I results/hg002_chr20/hg002_raw.bam -O results/hg002_chr20/hg002_sorted.bam -SORT_ORDER coordinate && gatk MarkDuplicates -I results/hg002_chr20/hg002_sorted.bam -O results/hg002_chr20/hg002_dedup.bam -M results/hg002_chr20/metrics.txt && samtools index results/hg002_chr20/hg002_dedup.bam",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "Using GATK jar /home/user/micromamba/envs/fidelity/share/gatk4-4.6.2.0-0/gatk-package-4.6.2.0-local.jar\nRunning:\n    java -Dsamjdk.use_async_io_read_samtools=false -Dsamjdk.use_async_io_write_samtools=true -Dsamjdk.use_async_io_write_tribble=false -Dsamjdk.compression_level=2 -jar /home/user/micromamba/envs/fidelity/share/gatk4-4.6.2.0-0/gatk-package-4.6.2.0-local.jar SortSam -I results/hg002_chr20/hg002_raw.bam -O results/hg002_chr20/hg002_sorted.bam -SORT_ORDER coordinate\n12:45:45.823 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/home/user/micromamba/envs/fidelity/share/gatk4-4.6.2.0-0/gatk-package-4.6.2.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n[Mon Dec 21 12:45:45 UTC 2026] SortSam --INPUT results/hg002_chr20/hg002_raw.bam --OUTPUT results/hg002_chr20/hg002_sorted.bam --SORT_ORDER coordinate --VERBOSITY INFO --QUIET false --VALIDATION_STRINGENCY STRICT --COMPRESSION_LEVEL 2 --MAX_RECORDS_IN_RAM 500000 --CREATE_INDEX false --CREATE_MD5_FILE false --help false --version false --showHidden false --USE_JDK_DEFLATER false --USE_JDK_INFLATER false\n[Mon Dec 21 12:45:45 UTC 2026] Executing as user@qualia-sandbox on Linux 4.19.0-gvisor amd64; OpenJDK 64-Bit Server VM 17.0.14-internal+0-adhoc..src; Deflater: Intel; Inflater: Intel; Provider GCS is available; Picard version: Version:4.6.2.0\n[Mon Dec 21 12:45:45 UTC 2026] picard.sam.SortSam done. Elapsed time: 0.00 minutes.\nRuntime.totalMemory()=125829120\nTo get help, see http://broadinstitute.github.io/picard/index.html#GettingHelp\nhtsjdk.samtools.SAMException: Cannot read non-existent file: file:///home/user/fidelity/fidelity_runs/giab_hg002_chr20__gemini-2.5-flash__rep0/results/hg002_chr20/hg002_raw.bam\n\tat htsjdk.samtools.util.IOUtil.assertFileIsReadable(IOUtil.java:498)\n\tat htsjdk.samtools.util.IOUtil.assertFileIsReadable(IOUtil.java:485)\n\tat picard.sam.SortSam.doWork(SortSam.java:152)\n\tat picard.cmdline.CommandLineProgram.instanceMain(CommandLineProgram.java:281)\n\tat org.broadinstitute.hellbender.cmdline.PicardCommandLineProgramExecutor.instanceMain(PicardCommandLineProgramExecutor.java:37)\n\tat org.broadinstitute.hellbender.Main.runCommandLineProgram(Main.java:166)\n\tat org.broadinstitute.hellbender.Main.mainEntry(Main.java:209)\n\tat org.broadinstitute.hellbender.Main.main(Main.java:306)\n",
+      "critical": true
+    },
+    {
+      "name": "call_variants",
+      "status": "failed",
+      "execution_time": 0,
+      "command": "gatk CreateSequenceDictionary -R raw_data/GRCh38.fa && gatk HaplotypeCaller -R raw_data/GRCh38.fa -I results/hg002_chr20/hg002_dedup.bam -L chr20 -O results/hg002_chr20/hg002_chr20.vcf.gz",
+      "tools": [],
+      "missing_tools": [],
+      "output": "Tool returned:\n0\n",
+      "error": "Using GATK jar /home/user/micromamba/envs/fidelity/share/gatk4-4.6.2.0-0/gatk-package-4.6.2.0-local.jar\nRunning:\n    java -Dsamjdk.use_async_io_read_samtools=false -Dsamjdk.use_async_io_write_samtools=true -Dsamjdk.use_async_io_write_tribble=false -Dsamjdk.compression_level=2 -jar /home/user/micromamba/envs/fidelity/share/gatk4-4.6.2.0-0/gatk-package-4.6.2.0-local.jar CreateSequenceDictionary -R raw_data/GRCh38.fa\nINFO\t2026-12-21 12:45:48\tCreateSequenceDictionary\tOutput dictionary will be written in /home/user/fidelity/fidelity_runs/giab_hg002_chr20__gemini-2.5-flash__rep0/raw_data/GRCh38.dict\n12:45:48.781 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/home/user/micromamba/envs/fidelity/share/gatk4-4.6.2.0-0/gatk-package-4.6.2.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n[Mon Dec 21 12:45:48 UTC 2026] CreateSequenceDictionary --REFERENCE raw_data/GRCh38.fa --TRUNCATE_NAMES_AT_WHITESPACE true --NUM_SEQUENCES 2147483647 --VERBOSITY INFO --QUIET false --VALIDATION_STRINGENCY STRICT --COMPRESSION_LEVEL 2 --MAX_RECORDS_IN_RAM 500000 --CREATE_INDEX false --CREATE_MD5_FILE false --help false --version false --showHidden false --USE_JDK_DEFLATER false --USE_JDK_INFLATER false\n[Mon Dec 21 12:45:48 UTC 2026] Executing as user@qualia-sandbox on Linux 4.19.0-gvisor amd64; OpenJDK 64-Bit Server VM 17.0.14-internal+0-adhoc..src; Deflater: Intel; Inflater: Intel; Provider GCS is available; Picard version: Version:4.6.2.0\n[Mon Dec 21 12:45:48 UTC 2026] picard.sam.CreateSequenceDictionary done. Elapsed time: 0.00 minutes.\nRuntime.totalMemory()=125829120\nUsing GATK jar /home/user/micromamba/envs/fidelity/share/gatk4-4.6.2.0-0/gatk-package-4.6.2.0-local.jar\nRunning:\n    java -Dsamjdk.use_async_io_read_samtools=false -Dsamjdk.use_async_io_write_samtools=true -Dsamjdk.use_async_io_write_tribble=false -Dsamjdk.compression_level=2 -jar /home/user/micromamba/envs/fidelity/share/gatk4-4.6.2.0-0/gatk-package-4.6.2.0-local.jar HaplotypeCaller -R raw_data/GRCh38.fa -I results/hg002_chr20/hg002_dedup.bam -L chr20 -O results/hg002_chr20/hg002_chr20.vcf.gz\n12:45:51.110 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/home/user/micromamba/envs/fidelity/share/gatk4-4.6.2.0-0/gatk-package-4.6.2.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n12:45:51.239 INFO  HaplotypeCaller - ------------------------------------------------------------\n12:45:51.242 INFO  HaplotypeCaller - The Genome Analysis Toolkit (GATK) v4.6.2.0\n12:45:51.242 INFO  HaplotypeCaller - For support and documentation go to https://software.broadinstitute.org/gatk/\n12:45:51.242 INFO  HaplotypeCaller - Executing as user@qualia-sandbox on Linux v4.19.0-gvisor amd64\n12:45:51.242 INFO  HaplotypeCaller - Java runtime: OpenJDK 64-Bit Server VM v17.0.14-internal+0-adhoc..src\n12:45:51.242 INFO  HaplotypeCaller - Start Date/Time: December 21, 2026 at 12:45:51 PM UTC\n12:45:51.242 INFO  HaplotypeCaller - ------------------------------------------------------------\n12:45:51.243 INFO  HaplotypeCaller - ------------------------------------------------------------\n12:45:51.243 INFO  HaplotypeCaller - HTSJDK Version: 4.2.0\n12:45:51.243 INFO  HaplotypeCaller - Picard Version: 3.4.0\n12:45:51.244 INFO  HaplotypeCaller - Built for Spark Version: 3.5.0\n12:45:51.246 INFO  HaplotypeCaller - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n12:45:51.246 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n12:45:51.246 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n12:45:51.246 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n12:45:51.247 INFO  HaplotypeCaller - Deflater: IntelDeflater\n12:45:51.247 INFO  HaplotypeCaller - Inflater: IntelInflater\n12:45:51.247 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n12:45:51.247 INFO  HaplotypeCaller - Requester pays: disabled\n12:45:51.247 INFO  HaplotypeCaller - Initializing engine\n12:45:51.249 INFO  HaplotypeCaller - Shutting down engine\n[December 21, 2026 at 12:45:51 PM UTC] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.00 minutes.\nRuntime.totalMemory()=125829120\n***********************************************************************\n\nA USER ERROR has occurred: Fasta index file file:///home/user/fidelity/fidelity_runs/giab_hg002_chr20__gemini-2.5-flash__rep0/raw_data/GRCh38.fa.fai for reference file:///home/user/fidelity/fidelity_runs/giab_hg002_chr20__gemini-2.5-flash__rep0/raw_data/GRCh38.fa does not exist. Please see https://gatk.broadinstitute.org/hc/articles/360035531652-FASTA-Reference-genome-format for help creating it.\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n",
+      "critical": true
+    }
+  ],
+  "output_directory": "/home/user/fidelity/fidelity_runs/giab_hg002_chr20__gemini-2.5-flash__rep0/flowagent_output/Unnamed_Workflow"
+}

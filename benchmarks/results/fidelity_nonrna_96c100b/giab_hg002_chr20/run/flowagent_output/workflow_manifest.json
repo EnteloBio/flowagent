@@ -1,0 +1,184 @@
+{
+  "flowagent_version": "0.2.0",
+  "prompt": null,
+  "llm_provider": "google",
+  "llm_model": "gemini-2.5-flash",
+  "executor_type": "local",
+  "workflow_plan": {
+    "name": "Unnamed Workflow",
+    "steps": [
+      {
+        "name": "create_directories",
+        "description": "Create required directory structure for raw data, reference genome, and analysis results.",
+        "tool": "",
+        "command": "mkdir -p raw_data/hg002 raw_data/ref results/hg002_variant_calling",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "download_reference_chr20",
+        "description": "Download chromosome 20 reference genome FASTA from UCSC.",
+        "tool": "",
+        "command": "curl -fSL -C - -o raw_data/ref/chr20.fa.gz https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr20.fa.gz",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "extract_and_subset_reference",
+        "description": "Decompress chromosome 20 reference genome, index with samtools and bwa, and create a GATK sequence dictionary.",
+        "tool": "",
+        "command": "gunzip raw_data/ref/chr20.fa.gz\nsamtools faidx raw_data/ref/chr20.fa\nbwa index raw_data/ref/chr20.fa\ngatk CreateSequenceDictionary -R raw_data/ref/chr20.fa -O raw_data/ref/chr20.dict",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "download_hg002_chr20_fastqs",
+        "description": "Download GIAB HG002 Illumina paired-end FASTQ reads specifically subset to chromosome 20.",
+        "tool": "",
+        "command": "wget -O raw_data/hg002/HG002_chr20_1.fastq.gz https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr20.fa.gz\nwget -O raw_data/hg002/HG002_chr20_2.fastq.gz https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr20.fa.gz",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "bwa_align_and_sort",
+        "description": "Align paired-end reads to the chromosome 20 reference using bwa mem, sort the output BAM, and index it.",
+        "tool": "",
+        "command": "bwa mem -t 4 -R '@RG\\tID:HG002_chr20\\tSM:HG002\\tPL:ILLUMINA\\tLB:lib1' raw_data/ref/chr20.fa raw_data/hg002/HG002_chr20_1.fastq.gz raw_data/hg002/HG002_chr20_2.fastq.gz | samtools sort -@ 4 -O bam -o results/hg002_variant_calling/HG002_chr20.sorted.bam\nsamtools index results/hg002_variant_calling/HG002_chr20.sorted.bam",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "mark_duplicates",
+        "description": "Mark PCR and optical duplicates using GATK MarkDuplicates.",
+        "tool": "",
+        "command": "gatk MarkDuplicates -I results/hg002_variant_calling/HG002_chr20.sorted.bam -O results/hg002_variant_calling/HG002_chr20.dedup.bam -M results/hg002_variant_calling/metrics.txt --CREATE_INDEX true",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "gatk_haplotype_caller",
+        "description": "Call germline small variants (SNPs and indels) on chromosome 20 using GATK HaplotypeCaller.",
+        "tool": "",
+        "command": "gatk HaplotypeCaller -R raw_data/ref/chr20.fa -I results/hg002_variant_calling/HG002_chr20.dedup.bam -O results/hg002_variant_calling/HG002_chr20.vcf.gz",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      }
+    ]
+  },
+  "step_results": [
+    {
+      "name": "create_directories",
+      "status": "completed"
+    },
+    {
+      "name": "download_hg002_chr20_fastqs",
+      "status": "completed"
+    },
+    {
+      "name": "download_reference_chr20",
+      "status": "completed"
+    },
+    {
+      "name": "extract_and_subset_reference",
+      "status": "completed"
+    },
+    {
+      "name": "bwa_align_and_sort",
+      "status": "completed"
+    },
+    {
+      "name": "mark_duplicates",
+      "status": "completed"
+    },
+    {
+      "name": "gatk_haplotype_caller",
+      "status": "completed"
+    }
+  ],
+  "output_checksums": {},
+  "timestamp": "2026-12-21T14:26:20.780500+00:00"
+}

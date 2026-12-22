@@ -1,0 +1,75 @@
+{
+  "workflow_name": "Unnamed Workflow",
+  "workflow_description": "",
+  "execution_summary": {
+    "total_steps": 5,
+    "successful_steps": 0,
+    "failed_steps": 0,
+    "skipped_steps": 0,
+    "total_execution_time": 0
+  },
+  "dependency_summary": {
+    "total_tools": 0,
+    "available_tools": [],
+    "missing_tools": [],
+    "availability_percentage": 100
+  },
+  "steps": [
+    {
+      "name": "create_directories",
+      "status": "completed",
+      "execution_time": 0,
+      "command": "mkdir -p raw_data results/encode_suz12/logs",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "",
+      "critical": true
+    },
+    {
+      "name": "download_encode_metadata_and_fastqs",
+      "status": "completed",
+      "execution_time": 0,
+      "command": "python3 -c '\nimport urllib.request, json, os\nurl = \"https://www.encodeproject.org/experiments/ENCSR000EUQ/?format=json\"\nreq = urllib.request.Request(url, headers={\"Accept\": \"application/json\"})\nwith urllib.request.urlopen(req) as resp:\n    data = json.loads(resp.read().decode())\n\nos.makedirs(\"raw_data\", exist_ok=True)\nmeta = {\"target\": \"SUZ12\", \"files\": []}\n\nfor f in data.get(\"files\", []):\n    if f.get(\"file_format\") == \"fastq\" and f.get(\"output_category\") == \"raw data\" and f.get(\"status\") == \"released\":\n        href = \"https://www.encodeproject.org\" + f[\"href\"]\n        acc = f[\"accession\"]\n        rep = f.get(\"biological_replicates\", [1])[0]\n        paired = f.get(\"paired_end\")\n        is_control = \"control\" in f.get(\"dataset\", \"\").lower() or \"control\" in str(f.get(\"lab\", \"\")).lower() or any(\"control\" in desc.lower() for desc in f.get(\"replicate\", {}).get(\"library\", {}).get(\"biosample\", {}).get(\"description\", \"\").split())\n        # For ENCSR000EUQ specifically, check file biological properties or descriptions\n        desc = f.get(\"description\", \"\")\n        meta[\"files\"].append({\n            \"accession\": acc,\n            \"url\": href,\n            \"paired_end\": paired,\n            \"replicate\": rep,\n            \"filename\": os.path.basename(href)\n        })\n\nwith open(\"raw_data/metadata.json\", \"w\") as out:\n    json.dump(meta, out, indent=2)\nprint(\"Metadata saved with\", len(meta[\"files\"]), \"FASTQ files\")\n'\nwhile read -r url; do\n  [ -n \"$url\" ] && curl -fSL -C - -o \"raw_data/$(basename \"$url\")\" \"$url\"\ndone < <(python3 -c '\nimport json\nwith open(\"raw_data/metadata.json\") as f:\n    d = json.load(f)\nprint(\"\\n\".join(x[\"url\"] for x in d[\"files\"]))\n')",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "Traceback (most recent call last):\n  File \"<string>\", line 17, in <module>\nAttributeError: 'str' object has no attribute 'get'\nTraceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nFileNotFoundError: [Errno 2] No such file or directory: 'raw_data/metadata.json'\n",
+      "critical": true
+    },
+    {
+      "name": "download_reference_genome",
+      "status": "completed",
+      "execution_time": 0,
+      "command": "curl -fSL -C - -o raw_data/GRCh38_noalt_as.zip https://genome-idx.s3.amazonaws.com/bt/GRCh38_noalt_as.zip\nunzip -o raw_data/GRCh38_noalt_as.zip -d raw_data/\nls raw_data/GRCh38_noalt_as*.1.bt2 > /dev/null || { echo 'FAIL: Bowtie2 index files not found'; exit 1; }",
+      "tools": [],
+      "missing_tools": [],
+      "output": "Archive:  raw_data/GRCh38_noalt_as.zip\n  inflating: raw_data/GRCh38_noalt_as.1.bt2  \n  inflating: raw_data/GRCh38_noalt_as.2.bt2  \n  inflating: raw_data/GRCh38_noalt_as.3.bt2  \n  inflating: raw_data/GRCh38_noalt_as.4.bt2  \n  inflating: raw_data/GRCh38_noalt_as.rev.1.bt2  \n  inflating: raw_data/GRCh38_noalt_as.rev.2.bt2  \n  inflating: raw_data/GRCh38_noalt_as.dict  \n  inflating: raw_data/GRCh38_noalt_as.manifest.json  \n",
+      "error": "** Resuming transfer from byte position 3749245718\n  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current\n                                 Dload  Upload  Total   Spent   Left   Speed\n\r  0      0   0      0   0      0      0      0                              0\r100    385   0    385   0      0   3906      0                              0\r100    385   0    385   0      0   3887      0                              0\r100    385   0    385   0      0   3883      0                              0\n",
+      "critical": true
+    },
+    {
+      "name": "align_reads",
+      "status": "completed",
+      "execution_time": 0,
+      "command": "mkdir -p results/encode_suz12 raw_data && python3 -c '\nimport json, subprocess, os\n\nif os.path.exists(\"raw_data/metadata.json\"):\n    with open(\"raw_data/metadata.json\") as f:\n        meta = json.load(f)\n    for item in meta.get(\"files\", []):\n        acc = item[\"accession\"]\n        url = item[\"url\"]\n        fn = item[\"filename\"]\n        path = os.path.join(\"raw_data\", fn)\nelse:\n    print(\"metadata.json not found, skipping python metadata parsing.\")\n'\n\nfor fq in raw_data/*.fastq.gz; do\n  if [ -f \"$fq\" ]; then\n    base=$(basename \"$fq\" .fastq.gz)\n    base=$(basename \"$base\" .fastq)\n    if [ ! -f results/encode_suz12/${base}.bam ]; then\n      echo \"Aligning $base...\"\n      bowtie2 -x raw_data/GRCh38_noalt_as -U \"$fq\" --threads 4 | samtools view -bS - | samtools sort -o \"results/encode_suz12/${base}.bam\"\n      samtools index \"results/encode_suz12/${base}.bam\"\n    fi\n  fi\ndone",
+      "tools": [],
+      "missing_tools": [],
+      "output": "metadata.json not found, skipping python metadata parsing.\n",
+      "error": "",
+      "critical": true
+    },
+    {
+      "name": "call_peaks_macs3",
+      "status": "failed",
+      "execution_time": 0,
+      "command": "python3 -c '\nimport glob, os, subprocess\n\nbams = glob.glob(\"results/encode_suz12/*.bam\")\nbams = [b for b in bams if not b.endswith(\".bai\")]\n\n# Separate control vs treatment by inspecting filenames or grouping all controls together\ncontrols = [b for b in bams if \"control\" in b.lower() or \"input\" in b.lower() or \"vzb\" in b.lower()]\ntreatments = [b for b in bams if b not in controls]\n\nprint(\"Treatments:\", treatments)\nprint(\n  \"Controls:\", controls\n)\n\n# If no explicit controls identified by name, use all bams as treatment or split evenly\nif not controls and len(treatments) > 1:\n    controls = [treatments[-1]]\n    treatments = treatments[:-1]\n\nctrl_arg = f\"-c {\",\".join(controls)}\" if controls else \"\"\n\nfor treat in treatments:\n    name = os.path.basename(treat).replace(\".bam\", \"\")\n    cmd = f\"macs3 callpeak -t {treat} {ctrl_arg} -f BAM -g hs -n {name} --outdir results/encode_suz12 -q 0.05\"\n    print(\"Running:\", cmd)\n    subprocess.run(cmd, shell=True, check=True)\n'",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "  File \"<string>\", line 21\n    ctrl_arg = f\"-c {\",\".join(controls)}\" if controls else \"\"\n                      ^\nSyntaxError: f-string: expecting '}'\n",
+      "critical": true
+    }
+  ],
+  "output_directory": "/home/user/fidelity_c3f0584/fidelity_runs/encsr000euq_suz12_h1__gemini-2.5-flash__rep0/flowagent_output/Unnamed_Workflow"
+}

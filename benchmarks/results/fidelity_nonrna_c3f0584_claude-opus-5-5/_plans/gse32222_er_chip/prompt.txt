@@ -1,0 +1,1 @@
+Download the MCF7 ER-α ChIP-seq dataset GSE32222 and run a bowtie2 + MACS2 narrow-peak-calling pipeline against the matched input controls.

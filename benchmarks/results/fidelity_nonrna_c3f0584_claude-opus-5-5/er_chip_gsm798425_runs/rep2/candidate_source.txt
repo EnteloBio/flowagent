@@ -1,0 +1,1 @@
+results/chipseq/peaks/MCF7_ERa_SRR1021789_peaks.narrowPeak

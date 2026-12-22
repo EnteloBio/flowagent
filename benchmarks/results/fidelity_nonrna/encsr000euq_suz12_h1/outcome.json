@@ -1,0 +1,12 @@
+{
+  "assay": "ChIP-seq (TF, ENCODE)",
+  "model": "gemini-2.5-flash",
+  "run_status": "failed",
+  "failed_step": "download_reference_genome",
+  "n_steps_planned": 8,
+  "n_steps_fixed_builder": 0,
+  "n_steps_llm_generated": 8,
+  "n_steps_succeeded": 6,
+  "n_manual_interventions": 0,
+  "wall_hours": 0.0196
+}

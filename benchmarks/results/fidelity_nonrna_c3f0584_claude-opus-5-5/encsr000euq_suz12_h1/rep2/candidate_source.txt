@@ -1,0 +1,1 @@
+results/encsr000euq/peaks/SUZ12_pooled_chip_peaks.q005.narrowPeak
