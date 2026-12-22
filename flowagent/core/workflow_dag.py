@@ -392,9 +392,9 @@ class WorkflowDAG:
                         result the step is treated as recovered and execution
                         continues.
         """
+        jobs: Dict[str, Any] = {}
         try:
             execute = execute_fn or self.executor.execute_step
-            jobs = {}
             batches = self._get_execution_batches()
 
             for batch in batches:
@@ -612,8 +612,21 @@ class WorkflowDAG:
                     dep_status = self.graph.nodes[dep]["step"].get("status", "unknown")
                     logger.error(f"  - {dep}: {dep_status}")
             
+            # Report what ran and what did not, so the caller can describe the
+            # run without running anything again.
+            results = {}
+            for step_name in self.graph.nodes:
+                if step_name in jobs and isinstance(jobs[step_name], dict):
+                    results[step_name] = {**jobs[step_name], "step_name": step_name}
+                else:
+                    results[step_name] = {
+                        "step_name": step_name, "status": "cancelled",
+                        "error": f"Not run: step '{failed_step}' failed earlier in the workflow."
+                        if failed_step else f"Not run: {e}",
+                    }
             return {
                 "status": "failed",
                 "error": str(e),
-                "failed_step": failed_step
+                "failed_step": failed_step,
+                "results": results,
             }

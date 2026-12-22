@@ -309,3 +309,30 @@ __all__ = [
     "is_enabled",
     "resolve_geo",
 ]
+
+
+async def url_content_length(url: str, *, timeout: Optional[float] = None) -> Optional[int]:
+    """Return the size in bytes the server reports for *url*, or ``None`` if unknown.
+
+    ``None`` is returned when the server does not state a length, applies a
+    content encoding (the length is then not that of the stored file), cannot
+    be reached, or when the live catalog is disabled.
+    """
+    if not is_enabled() or not isinstance(url, str) or not url.lower().startswith(("http://", "https://")):
+        return None
+    if timeout is None:
+        timeout = get_timeout_seconds()
+    try:
+        import aiohttp
+    except ImportError:
+        return None
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=timeout), auto_decompress=False) as session:
+            async with session.head(url, allow_redirects=True, headers={"Accept-Encoding": "identity"}) as resp:
+                if resp.status != 200 or resp.headers.get("Content-Encoding", "identity").lower() not in ("", "identity"):
+                    return None
+                length = resp.headers.get("Content-Length")
+                return int(length) if length and length.isdigit() and int(length) > 0 else None
+    except Exception as e:
+        logger.debug("URL length check failed for %s: %s", url, e)
+        return None
