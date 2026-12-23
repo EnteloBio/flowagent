@@ -1,0 +1,3 @@
+utc	mem_total_mb	mem_used_mb	mem_free_mb	mem_available_mb	shmem_mb	tmp_used_mb	home_used_gb	home_avail_gb	work_gb	load1	n_procs	top_rss_mb	top_rss_cmd	last_step
+2026-12-23T21:00:46Z	58824	175	58648	58648	0	1	7	93	NA	0.00	17	149	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
+2026-12-23T21:01:46Z	58824	339	58484	58484	0	1	7	93	1	0.00	17	219	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_geo_metadata

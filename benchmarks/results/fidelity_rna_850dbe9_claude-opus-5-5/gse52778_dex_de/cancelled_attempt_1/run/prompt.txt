@@ -1,0 +1,4 @@
+Download GSE52778 from GEO and run a human (GRCh38) RNA-seq
+kallisto pipeline on the bulk samples, then run DESeq2 differential
+expression between Dexamethasone and untreated conditions, with
+untreated as the reference.

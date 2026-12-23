@@ -1,0 +1,15 @@
+[start] giab_hg002_chr20_10_15mb run 3 commit e56d07e branch main host qualia-sandbox nproc 16 2026-12-23T06:49:59Z
+06:50:01  INFO     ================================================================
+06:50:01  INFO     Benchmark F driver starting
+06:50:01  INFO       cases:        ['giab_hg002_chr20_10_15mb']
+06:50:01  INFO       bulk dir:     /home/user/clean_giab_hg002_chr20_10_15mb_r3/fidelity_runs
+06:50:01  INFO       driver log:   /home/user/clean_giab_hg002_chr20_10_15mb_r3/fidelity_runs/_driver.log
+06:50:01  INFO       .env loaded:  NOT FOUND — flowagent will fail
+06:50:01  INFO     ================================================================
+06:50:01  INFO     plan: 1 cells (0 already complete; 1 to run)
+06:50:01  INFO     [run]  giab_hg002_chr20_10_15mb__claude-opus-5-5__rep0  (model=claude-opus-5-5, timeout=14400s)
+06:53:33  INFO     [done] giab_hg002_chr20_10_15mb__claude-opus-5-5__rep0  rc=1  produced=False  wall=212.6s
+06:53:33  INFO     ================================================================
+06:53:33  INFO     driver finished in 3.5 min
+06:53:33  INFO       fail          1
+06:53:33  INFO     ================================================================

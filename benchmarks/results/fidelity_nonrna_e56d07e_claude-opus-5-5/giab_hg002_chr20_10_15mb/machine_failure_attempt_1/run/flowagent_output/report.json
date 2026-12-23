@@ -1,0 +1,152 @@
+{
+  "workflow_name": "Unnamed Workflow",
+  "workflow_description": "",
+  "execution_summary": {
+    "total_steps": 12,
+    "successful_steps": 0,
+    "failed_steps": 0,
+    "skipped_steps": 0,
+    "total_execution_time": 0
+  },
+  "dependency_summary": {
+    "total_tools": 0,
+    "available_tools": [],
+    "missing_tools": [],
+    "availability_percentage": 100
+  },
+  "steps": [
+    {
+      "name": "create_directories",
+      "status": "completed",
+      "execution_time": 0,
+      "command": "mkdir -p raw_data/reference results/giab_hg002/qc/fastqc results/giab_hg002/qc/stats results/giab_hg002/alignment results/giab_hg002/variants results/giab_hg002/multiqc results/giab_hg002/tmp",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "",
+      "critical": true
+    },
+    {
+      "name": "download_reference_chr20",
+      "status": "completed",
+      "execution_time": 0,
+      "command": "set -euo pipefail; curl -fSL -C - -o raw_data/reference/chr20.fa.gz https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr20.fa.gz; gunzip -c raw_data/reference/chr20.fa.gz > raw_data/reference/chr20.fa; grep -q '^>chr20' raw_data/reference/chr20.fa || { echo 'FAIL: chr20.fa does not contain a >chr20 header'; exit 1; }",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current\n                                 Dload  Upload  Total   Spent   Left   Speed\n\r  0      0   0      0   0      0      0      0                              0\r100    263 100    263   0      0   1105      0                              0\r100    263 100    263   0      0   1103      0                              0\n\r  0      0   0      0   0      0      0      0                              0\r100 19.40M 100 19.40M   0      0 29.92M      0                              0\r100 19.40M 100 19.40M   0      0 29.91M      0                              0\r100 19.40M 100 19.40M   0      0 29.90M      0                              0\n",
+      "critical": true
+    },
+    {
+      "name": "index_reference",
+      "status": "completed",
+      "execution_time": 0,
+      "command": "set -euo pipefail; samtools faidx raw_data/reference/chr20.fa; rm -f raw_data/reference/chr20.dict; gatk CreateSequenceDictionary -R raw_data/reference/chr20.fa -O raw_data/reference/chr20.dict; bwa index raw_data/reference/chr20.fa; ls raw_data/reference/chr20.fa.bwt raw_data/reference/chr20.fa.fai raw_data/reference/chr20.dict > /dev/null || { echo 'FAIL: reference indexes missing'; exit 1; }",
+      "tools": [],
+      "missing_tools": [],
+      "output": "Tool returned:\n0\n",
+      "error": "Using GATK jar /home/user/micromamba/envs/fidelity/share/gatk4-4.6.2.0-0/gatk-package-4.6.2.0-local.jar\nRunning:\n    java -Dsamjdk.use_async_io_read_samtools=false -Dsamjdk.use_async_io_write_samtools=true -Dsamjdk.use_async_io_write_tribble=false -Dsamjdk.compression_level=2 -jar /home/user/micromamba/envs/fidelity/share/gatk4-4.6.2.0-0/gatk-package-4.6.2.0-local.jar CreateSequenceDictionary -R raw_data/reference/chr20.fa -O raw_data/reference/chr20.dict\n06:51:39.241 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/home/user/micromamba/envs/fidelity/share/gatk4-4.6.2.0-0/gatk-package-4.6.2.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n[Wed Dec 23 06:51:39 UTC 2026] CreateSequenceDictionary --OUTPUT raw_data/reference/chr20.dict --REFERENCE raw_data/reference/chr20.fa --TRUNCATE_NAMES_AT_WHITESPACE true --NUM_SEQUENCES 2147483647 --VERBOSITY INFO --QUIET false --VALIDATION_STRINGENCY STRICT --COMPRESSION_LEVEL 2 --MAX_RECORDS_IN_RAM 500000 --CREATE_INDEX false --CREATE_MD5_FILE false --help false --version false --showHidden false --USE_JDK_DEFLATER false --USE_JDK_INFLATER false\n[Wed Dec 23 06:51:39 UTC 2026] Executing as user@qualia-sandbox on Linux 4.19.0-gvisor amd64; OpenJDK 64-Bit Server VM 17.0.14-internal+0-adhoc..src; Deflater: Intel; Inflater: Intel; Provider GCS is available; Picard version: Version:4.6.2.0\n[Wed Dec 23 06:51:39 UTC 2026] picard.sam.CreateSequenceDictionary done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=201326592\n[bwa_index] Pack FASTA... 0.42 sec\n[bwa_index] Construct BWT for the packed sequence...\n[BWTIncCreate] textLength=128888334, availableWord=21068624\n[BWTIncConstructFromPacked] 10 iterations done. 34753182 characters processed.\n[BWTIncConstructFromPacked] 20 iterations done. 64202446 characters processed.\n[BWTIncConstructFromPacked] 30 iterations done. 90372990 characters processed.\n[BWTIncConstructFromPacked] 40 iterations done. 113629422 characters processed.\n[bwt_gen] Finished constructing BWT in 48 iterations.\n[bwa_index] 20.68 seconds elapse.\n[bwa_index] Update BWT... 0.29 sec\n[bwa_index] Pack forward-only FASTA... 0.27 sec\n[bwa_index] Construct SA from BWT and Occ... 12.42 sec\n[main] Version: 0.7.19-r1273\n[main] CMD: bwa index raw_data/reference/chr20.fa\n[main] Real time: 35.237 sec; CPU: 34.090 sec\n",
+      "critical": true
+    },
+    {
+      "name": "fetch_region_reads_remote",
+      "status": "completed",
+      "execution_time": 0,
+      "command": "set -euo pipefail; URL=https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/AshkenazimTrio/HG002_NA24385_son/NIST_HiSeq_HG002_Homogeneity-10953946/NHGRI_Illumina300X_AJtrio_novoalign_bams/HG002.GRCh38.60x.1.bam; curl -fSL -o raw_data/HG002.GRCh38.60x.1.bam.bai \"${URL}.bai\"; samtools view -H -X \"$URL\" raw_data/HG002.GRCh38.60x.1.bam.bai > raw_data/HG002_remote_header.sam; CTG=$(awk -F'\\t' '$1==\"@SQ\"{for(i=2;i<=NF;i++){if($i==\"SN:chr20\"||$i==\"SN:20\"){sub(\"SN:\",\"\",$i);print $i;exit}}}' raw_data/HG002_remote_header.sam); [ -n \"$CTG\" ] || { echo 'FAIL: could not find chr20/20 contig in remote BAM header'; exit 1; }; echo \"Remote contig name: $CTG\"; samtools view -b -F 0x900 -X -o raw_data/HG002_chr20_10-15Mb.remote.bam \"$URL\" raw_data/HG002.GRCh38.60x.1.bam.bai \"${CTG}:10000000-15000000\"; samtools quickcheck raw_data/HG002_chr20_10-15Mb.remote.bam; N=$(samtools view -c raw_data/HG002_chr20_10-15Mb.remote.bam); [ \"$N\" -gt 0 ] || { echo 'FAIL: no reads retrieved from remote region'; exit 1; }; echo \"Retrieved $N reads\"",
+      "tools": [],
+      "missing_tools": [],
+      "output": "Remote contig name: chr20\nRetrieved 2139981 reads\n",
+      "error": "  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current\n                                 Dload  Upload  Total   Spent   Left   Speed\n\r  0      0   0      0   0      0      0      0                              0\r100  8.83M 100  8.83M   0      0 79.02M      0                              0\r100  8.83M 100  8.83M   0      0 78.89M      0                              0\r100  8.83M 100  8.83M   0      0 78.80M      0                              0\n",
+      "critical": true
+    },
+    {
+      "name": "bam_to_paired_fastq",
+      "status": "completed",
+      "execution_time": 0,
+      "command": "set -euo pipefail; samtools collate -O -u raw_data/HG002_chr20_10-15Mb.remote.bam results/giab_hg002/tmp/collate | samtools fastq -n -1 raw_data/HG002_region_1.fastq.gz -2 raw_data/HG002_region_2.fastq.gz -0 /dev/null -s raw_data/HG002_region_singletons.fastq.gz -; [ -s raw_data/HG002_region_1.fastq.gz ] && [ -s raw_data/HG002_region_2.fastq.gz ] || echo 'WARN: no paired reads produced; downstream alignment will fall back to single-end if possible'",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "[M::bam2fq_mainloop] discarded 4551 singletons\n[M::bam2fq_mainloop] processed 2139981 reads\n",
+      "critical": true
+    },
+    {
+      "name": "fastqc",
+      "status": "completed",
+      "execution_time": 0,
+      "command": "set -euo pipefail; shopt -s nullglob 2>/dev/null || true; files=(raw_data/HG002_region_1.fastq.gz raw_data/HG002_region_2.fastq.gz raw_data/HG002_region.fastq.gz); existing=(); for f in \"${files[@]}\"; do [ -s \"$f\" ] && existing+=(\"$f\"); done; [ ${#existing[@]} -gt 0 ] || { echo 'FAIL: no FASTQ files for FastQC'; exit 1; }; mkdir -p results/giab_hg002/qc/fastqc; fastqc -t 4 --outdir results/giab_hg002/qc/fastqc \"${existing[@]}\"",
+      "tools": [],
+      "missing_tools": [],
+      "output": "Analysis complete for HG002_region_1.fastq.gz\nAnalysis complete for HG002_region_2.fastq.gz\n",
+      "error": "Started analysis of HG002_region_1.fastq.gz\nApprox 5% complete for HG002_region_1.fastq.gz\nApprox 10% complete for HG002_region_1.fastq.gz\nApprox 15% complete for HG002_region_1.fastq.gz\nApprox 20% complete for HG002_region_1.fastq.gz\nApprox 25% complete for HG002_region_1.fastq.gz\nApprox 30% complete for HG002_region_1.fastq.gz\nApprox 35% complete for HG002_region_1.fastq.gz\nApprox 40% complete for HG002_region_1.fastq.gz\nApprox 45% complete for HG002_region_1.fastq.gz\nApprox 50% complete for HG002_region_1.fastq.gz\nApprox 55% complete for HG002_region_1.fastq.gz\nApprox 60% complete for HG002_region_1.fastq.gz\nApprox 65% complete for HG002_region_1.fastq.gz\nApprox 70% complete for HG002_region_1.fastq.gz\nApprox 75% complete for HG002_region_1.fastq.gz\nApprox 80% complete for HG002_region_1.fastq.gz\nApprox 85% complete for HG002_region_1.fastq.gz\nApprox 90% complete for HG002_region_1.fastq.gz\nApprox 95% complete for HG002_region_1.fastq.gz\nStarted analysis of HG002_region_2.fastq.gz\nApprox 5% complete for HG002_region_2.fastq.gz\nApprox 10% complete for HG002_region_2.fastq.gz\nApprox 15% complete for HG002_region_2.fastq.gz\nApprox 20% complete for HG002_region_2.fastq.gz\nApprox 25% complete for HG002_region_2.fastq.gz\nApprox 30% complete for HG002_region_2.fastq.gz\nApprox 35% complete for HG002_region_2.fastq.gz\nApprox 40% complete for HG002_region_2.fastq.gz\nApprox 45% complete for HG002_region_2.fastq.gz\nApprox 50% complete for HG002_region_2.fastq.gz\nApprox 55% complete for HG002_region_2.fastq.gz\nApprox 60% complete for HG002_region_2.fastq.gz\nApprox 65% complete for HG002_region_2.fastq.gz\nApprox 70% complete for HG002_region_2.fastq.gz\nApprox 75% complete for HG002_region_2.fastq.gz\nApprox 80% complete for HG002_region_2.fastq.gz\nApprox 85% complete for HG002_region_2.fastq.gz\nApprox 90% complete for HG002_region_2.fastq.gz\nApprox 95% complete for HG002_region_2.fastq.gz\n",
+      "critical": true
+    },
+    {
+      "name": "bwa_mem_align",
+      "status": "failed",
+      "execution_time": 0,
+      "command": "set -euo pipefail; s=HG002_region; RG='@RG\\tID:HG002\\tSM:HG002\\tPL:ILLUMINA\\tLB:HG002_lib1\\tPU:HG002_unit1'; if ls raw_data/${s}_1.fastq.gz raw_data/${s}_2.fastq.gz >/dev/null 2>&1 && [ -s raw_data/${s}_1.fastq.gz ] && [ -s raw_data/${s}_2.fastq.gz ]; then bwa mem -t 8 -R \"$RG\" raw_data/reference/chr20.fa raw_data/${s}_1.fastq.gz raw_data/${s}_2.fastq.gz | samtools sort -@ 4 -T results/giab_hg002/tmp/sort -o results/giab_hg002/alignment/HG002.chr20.sorted.bam -; elif [ -f raw_data/${s}.fastq.gz ]; then bwa mem -t 8 -R \"$RG\" raw_data/reference/chr20.fa raw_data/${s}.fastq.gz | samtools sort -@ 4 -T results/giab_hg002/tmp/sort -o results/giab_hg002/alignment/HG002.chr20.sorted.bam -; elif [ -s raw_data/${s}_1.fastq.gz ]; then bwa mem -t 8 -R \"$RG\" raw_data/reference/chr20.fa raw_data/${s}_1.fastq.gz | samtools sort -@ 4 -T results/giab_hg002/tmp/sort -o results/giab_hg002/alignment/HG002.chr20.sorted.bam -; else echo 'FAIL: no FASTQ for '${s}; exit 1; fi; samtools index results/giab_hg002/alignment/HG002.chr20.sorted.bam",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "[M::bwa_idx_load_from_disk] read 0 ALT contigs\n[M::process] read 540542 sequences (80000216 bp)...\n[M::process] read 540542 sequences (80000216 bp)...\n[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (24, 260678, 0, 4)\n[M::mem_pestat] analyzing insert size distribution for orientation FF...\n[M::mem_pestat] (25, 50, 75) percentile: (312, 404, 853)\n[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 1935)\n[M::mem_pestat] mean and std.dev: (495.70, 299.95)\n[M::mem_pestat] low and high boundaries for proper pairs: (1, 2476)\n[M::mem_pestat] analyzing insert size distribution for orientation FR...\n[M::mem_pestat] (25, 50, 75) percentile: (464, 555, 642)\n[M::mem_pestat] low and high boundaries for computing mean and std.dev: (108, 998)\n[M::mem_pestat] mean and std.dev: (550.56, 146.16)\n[M::mem_pestat] low and high boundaries for proper pairs: (1, 1176)\n[M::mem_pestat] skip orientation RF as there are not enough pairs\n[M::mem_pestat] skip orientation RR as there are not enough pairs\n[M::mem_pestat] skip orientation FF\n[W::hts_set_opt] Cannot change block size for this format\nsamtools sort: failed to read header from \"-\"\n",
+      "critical": true
+    },
+    {
+      "name": "mark_duplicates",
+      "status": "cancelled",
+      "execution_time": 0,
+      "command": "set -euo pipefail; gatk --java-options '-Xmx8g' MarkDuplicates -I results/giab_hg002/alignment/HG002.chr20.sorted.bam -O results/giab_hg002/alignment/HG002.chr20.markdup.bam -M results/giab_hg002/qc/stats/HG002.markdup_metrics.txt --CREATE_INDEX true --TMP_DIR results/giab_hg002/tmp; samtools flagstat results/giab_hg002/alignment/HG002.chr20.markdup.bam > results/giab_hg002/qc/stats/HG002.markdup.flagstat.txt; samtools stats results/giab_hg002/alignment/HG002.chr20.markdup.bam > results/giab_hg002/qc/stats/HG002.markdup.samtools_stats.txt",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "",
+      "critical": true
+    },
+    {
+      "name": "haplotypecaller",
+      "status": "cancelled",
+      "execution_time": 0,
+      "command": "set -euo pipefail; gatk --java-options '-Xmx8g' HaplotypeCaller -R raw_data/reference/chr20.fa -I results/giab_hg002/alignment/HG002.chr20.markdup.bam -L chr20:10000000-15000000 --native-pair-hmm-threads 4 -O results/giab_hg002/variants/HG002.chr20_10-15Mb.vcf.gz; [ -s results/giab_hg002/variants/HG002.chr20_10-15Mb.vcf.gz.tbi ] || gatk IndexFeatureFile -I results/giab_hg002/variants/HG002.chr20_10-15Mb.vcf.gz",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "",
+      "critical": true
+    },
+    {
+      "name": "split_snps_indels",
+      "status": "cancelled",
+      "execution_time": 0,
+      "command": "set -euo pipefail; gatk SelectVariants -R raw_data/reference/chr20.fa -V results/giab_hg002/variants/HG002.chr20_10-15Mb.vcf.gz --select-type-to-include SNP -O results/giab_hg002/variants/HG002.chr20_10-15Mb.snps.vcf.gz; gatk SelectVariants -R raw_data/reference/chr20.fa -V results/giab_hg002/variants/HG002.chr20_10-15Mb.vcf.gz --select-type-to-include INDEL -O results/giab_hg002/variants/HG002.chr20_10-15Mb.indels.vcf.gz",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "",
+      "critical": true
+    },
+    {
+      "name": "variant_stats",
+      "status": "cancelled",
+      "execution_time": 0,
+      "command": "set -euo pipefail; bcftools stats -F raw_data/reference/chr20.fa results/giab_hg002/variants/HG002.chr20_10-15Mb.vcf.gz > results/giab_hg002/qc/stats/HG002.chr20_10-15Mb.bcftools_stats.txt; grep -E '^SN' results/giab_hg002/qc/stats/HG002.chr20_10-15Mb.bcftools_stats.txt",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "",
+      "critical": true
+    },
+    {
+      "name": "multiqc",
+      "status": "cancelled",
+      "execution_time": 0,
+      "command": "multiqc -f -o results/giab_hg002/multiqc results/giab_hg002/qc",
+      "tools": [],
+      "missing_tools": [],
+      "output": "",
+      "error": "",
+      "critical": true
+    }
+  ],
+  "output_directory": "/home/user/clean_giab_hg002_chr20_10_15mb_r3/fidelity_runs/giab_hg002_chr20_10_15mb__claude-opus-5-5__rep0/flowagent_output/Unnamed_Workflow"
+}

@@ -1,0 +1,250 @@
+{
+  "name": "Unnamed Workflow",
+  "description": "",
+  "steps": [
+    {
+      "name": "create_directories",
+      "description": "Create the input directories and the result subdirectories.",
+      "tool": "",
+      "command": "mkdir -p raw_data/fastq scripts results/encsr000euq_chipseq/qc results/encsr000euq_chipseq/align results/encsr000euq_chipseq/peaks results/encsr000euq_chipseq/multiqc",
+      "args": {},
+      "dependencies": [],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "write_encode_resolver_script",
+      "description": "Write a Python helper that queries the ENCODE JSON API for ENCSR000EUQ and its possible_controls. It collects released raw-data FASTQs and records each file's paired_end and paired_with fields. It then builds alignment units: single-end files stand alone, and each R1 is paired with its R2 mate.",
+      "tool": "",
+      "command": "cat > scripts/resolve_encode.py <<'EOF'\nimport json, sys, urllib.request\nBASE = 'https://www.encodeproject.org'\nTAB = chr(9)\nNL = chr(10)\nBAD = {'revoked', 'deleted', 'replaced'}\n\ndef get(path):\n    req = urllib.request.Request(BASE + path + '?format=json', headers={'Accept': 'application/json'})\n    with urllib.request.urlopen(req) as r:\n        return json.load(r)\n\ndef fastqs(exp, label):\n    out = []\n    for f in exp.get('files', []):\n        if not isinstance(f, dict):\n            continue\n        if f.get('file_format') != 'fastq':\n            continue\n        if f.get('output_category') != 'raw data':\n            continue\n        if f.get('status') in BAD:\n            continue\n        pe = str(f.get('paired_end') or '')\n        pw = f.get('paired_with') or ''\n        pw = pw.rstrip('/').split('/')[-1] if pw else ''\n        out.append((label, f['accession'], pe, pw, BASE + f['href']))\n    return out\n\nexp = get('/experiments/ENCSR000EUQ/')\nrows = fastqs(exp, 'chip')\nctl_ids = []\nfor c in exp.get('possible_controls', []):\n    if isinstance(c, dict):\n        cid = c.get('accession') or c.get('@id', '')\n    else:\n        cid = c\n    cid = cid.rstrip('/').split('/')[-1]\n    if cid and cid not in ctl_ids:\n        ctl_ids.append(cid)\nfor cid in ctl_ids:\n    rows += fastqs(get('/experiments/' + cid + '/'), 'control')\n\nif not any(r[0] == 'chip' for r in rows):\n    sys.exit('FAIL: no ChIP FASTQs resolved for ENCSR000EUQ')\nif not any(r[0] == 'control' for r in rows):\n    sys.exit('FAIL: no control FASTQs resolved (possible_controls=' + ','.join(ctl_ids) + ')')\n\nwith open('raw_data/encode_manifest.tsv', 'w') as fh:\n    for r in rows:\n        fh.write(TAB.join(r) + NL)\nwith open('raw_data/encode_fastq_urls.txt', 'w') as fh:\n    for r in rows:\n        fh.write(r[4] + NL)\n\nunits = []\nseen = set()\nfor label, acc, pe, pw, url in rows:\n    if acc in seen or pe == '2':\n        continue\n    if pe == '1' and pw:\n        units.append((label, acc, 'raw_data/fastq/' + acc + '.fastq.gz', 'raw_data/fastq/' + pw + '.fastq.gz'))\n        seen.update([acc, pw])\n    else:\n        units.append((label, acc, 'raw_data/fastq/' + acc + '.fastq.gz', '-'))\n        seen.add(acc)\nwith open('raw_data/units.tsv', 'w') as fh:\n    for u in units:\n        fh.write(TAB.join(u) + NL)\nprint('controls:', ctl_ids)\nprint('fastq files:', len(rows), 'alignment units:', len(units))\nEOF\nchmod +x scripts/resolve_encode.py",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "resolve_encode_urls",
+      "description": "Resolve ChIP and matched-input FASTQ download URLs from the ENCODE API, without hardcoding any ENCFF IDs, and determine the read layout of each unit.",
+      "tool": "",
+      "command": "python3 scripts/resolve_encode.py && [ -s raw_data/encode_fastq_urls.txt ] && [ -s raw_data/units.tsv ] || { echo 'FAIL: ENCODE URL resolution produced no output'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "write_encode_resolver_script"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_fastqs",
+      "description": "Download all ChIP and control FASTQs with resumable curl. Files that are already complete and pass gzip integrity checks are skipped.",
+      "tool": "",
+      "command": "[ -s raw_data/encode_fastq_urls.txt ] || { echo 'FAIL: empty URL list'; exit 1; }\nwhile read -r url <&3; do\n  [ -n \"$url\" ] || continue\n  out=\"raw_data/fastq/$(basename \"$url\")\"\n  if [ -s \"$out\" ] && gzip -t \"$out\" 2>/dev/null; then echo \"skip $out (complete)\"; continue; fi\n  curl -fSL -C - -o \"$out\" \"$url\" || curl -fSL -o \"$out\" \"$url\"\n  gzip -t \"$out\" || { echo \"FAIL: corrupt download $out\"; exit 1; }\ndone 3< raw_data/encode_fastq_urls.txt\nls raw_data/fastq/*.fastq.gz > /dev/null || { echo 'FAIL: no FASTQs downloaded'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "resolve_encode_urls"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_grch38_bowtie2_index",
+      "description": "Fetch the prebuilt GRCh38 (no-alt, analysis set) bowtie2 index and extract it into the parent directory. A nested wrapper directory is flattened if present, and the step fails if the index files are not where alignment expects them.",
+      "tool": "",
+      "command": "if ! ls raw_data/GRCh38_noalt_as/GRCh38_noalt_as.1.bt2 > /dev/null 2>&1; then\n  curl -fSL -C - -o raw_data/GRCh38_noalt_as.zip https://genome-idx.s3.amazonaws.com/bt/GRCh38_noalt_as.zip\n  unzip -o -d raw_data raw_data/GRCh38_noalt_as.zip\nfi\nif [ -d raw_data ]; then\n  mv raw_data/GRCh38_noalt_as/GRCh38_noalt_as/* raw_data/GRCh38_noalt_as/\n  rmdir raw_data/GRCh38_noalt_as/GRCh38_noalt_as 2>/dev/null || true\nfi\nls raw_data/GRCh38_noalt_as/*.bt2 > /dev/null || { echo 'FAIL: bowtie2 index files not at raw_data/GRCh38_noalt_as/'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "fastqc_raw",
+      "description": "Run FastQC on all raw ChIP and input FASTQs.",
+      "tool": "",
+      "command": "pyopt -s nullglob 2>/dev/null || true\nfiles=(raw_data/fastq/*.fastq.gz)\n[ ${#files[@]} -gt 0 ] || { echo 'FAIL: no FASTQs for FastQC'; exit 1; }\nfastqc -t 4 -o results/encsr000euq_chipseq/qc \"${files[@]}\"",
+      "args": {},
+      "dependencies": [
+        "download_fastqs"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "bowtie2_align",
+      "description": "Align each unit to GRCh38 with bowtie2, choosing -1/-2 or -U per unit from ENCODE's paired_end metadata and the files actually on disk. Reads are filtered to MAPQ>=30, coordinate-sorted and de-duplicated with samtools markdup -r. The bowtie2 summary is tee'd to a log for MultiQC while stderr still reaches the executor.",
+      "tool": "",
+      "command": "[ -s raw_data/units.tsv ] || { echo 'FAIL: raw_data/units.tsv missing or empty'; exit 1; }\nIDX=raw_data/GRCh38_noalt_as/GRCh38_noalt_as\nA=results/encsr000euq_chipseq/align\nwhile IFS=$'\\t' read -r label unit r1 r2 <&3; do\n  [ -n \"$unit\" ] || continue\n  out=\"$A/${label}_${unit}\"\n  if [ -s \"$out.dedup.bam\" ] && [ -s \"$out.dedup.bam.bai\" ]; then echo \"skip $unit\"; continue; fi\n  if [ \"$r2\" != \"-\" ] && [ -f \"$r1\" ] && [ -f \"$r2\" ]; then\n    IN=\"-1 $r1 -2 $r2\"\n  elif [ -f \"$r1\" ]; then\n    IN=\"-U $r1\"\n  else echo \"FAIL: no FASTQ for $unit\"; exit 1; fi\n  bowtie2 -p 8 --very-sensitive -x \"$IDX\" $IN 2> >(tee \"$out.bowtie2.log\" >&2) \\\n    | samtools view -b -q 30 -F 4 - \\\n    | samtools sort -n -@ 4 - \\\n    | samtools fixmate -m - - \\\n    | samtools sort -@ 4 -o \"$out.sorted.bam\" -\n  samtools markdup -r \"$out.sorted.bam\" \"$out.dedup.bam\"\n  samtools index \"$out.dedup.bam\"\n  samtools flagstat \"$out.dedup.bam\" > \"$out.flagstat.txt\"\n  rm -f \"$out.sorted.bam\"\ndone 3< raw_data/units.tsv\nls $A/*.dedup.bam > /dev/null || { echo 'FAIL: no BAMs produced'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "download_fastqs",
+        "download_grch38_bowtie2_index"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "merge_replicates",
+      "description": "Pool the de-duplicated BAMs into one SUZ12 ChIP BAM and one matched-input BAM.",
+      "tool": "",
+      "command": "pyopt -s nullglob 2>/dev/null || true\nA=results/encsr000euq_chipseq/align\nfor label in chip control; do\n  bams=($A/${label}_*.dedup.bam)\n  [ ${#bams[@]} -gt 0 ] || { echo \"FAIL: no $label BAMs\"; exit 1; }\n  samtools merge -f -@ 4 \"$A/${label}.merged.bam\" \"${bams[@]}\"\n  samtools index \"$A/${label}.merged.bam\"\n  samtools flagstat \"$A/${label}.merged.bam\" > \"$A/${label}.merged.flagstat.txt\"\ndone",
+      "args": {},
+      "dependencies": [
+        "bowtie2_align"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "macs3_callpeak",
+      "description": "Call narrow peaks on SUZ12 ChIP against the matched input with MACS3 at q<0.05. MACS3 replaces the requested MACS2 because the bioconda macs2 build breaks on modern glibc; it has the same CLI and the same narrowPeak output. BAMPE is used automatically if the ChIP reads are paired-end.",
+      "tool": "",
+      "command": "FMT=BAM\nif awk -F'\\t' '$1==\"chip\" && $4!=\"-\"' raw_data/units.tsv | grep -q .; then FMT=BAMPE; fi\necho \"MACS3 format: $FMT\"\nmacs3 callpeak -t results/encsr000euq_chipseq/align/chip.merged.bam -c results/encsr000euq_chipseq/align/control.merged.bam -f $FMT -g hs -q 0.05 --keep-dup all -n SUZ12_ENCSR000EUQ --outdir results/encsr000euq_chipseq/peaks\n[ -f results/encsr000euq_chipseq/peaks/SUZ12_ENCSR000EUQ_peaks.narrowPeak ] || { echo 'FAIL: MACS3 produced no narrowPeak'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "merge_replicates"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "filter_peaks_q005",
+      "description": "Explicitly keep only peaks with -log10(q) > 1.30103 (q-value < 0.05) and coordinate-sort them. This is the final peak set.",
+      "tool": "",
+      "command": "P=results/encsr000euq_chipseq/peaks\nawk 'BEGIN{OFS=\"\\t\"} $9 > 1.30103' $P/SUZ12_ENCSR000EUQ_peaks.narrowPeak | sort -k1,1 -k2,2n > $P/SUZ12_ENCSR000EUQ_q0.05.narrowPeak\necho \"peaks retained at q<0.05: $(wc -l < $P/SUZ12_ENCSR000EUQ_q0.05.narrowPeak)\"\n[ -s $P/SUZ12_ENCSR000EUQ_q0.05.narrowPeak ] || { echo 'FAIL: no peaks pass q<0.05'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "macs3_callpeak"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "multiqc",
+      "description": "Aggregate FastQC, bowtie2, samtools flagstat and MACS3 reports into one MultiQC report.",
+      "tool": "",
+      "command": "multiqc -f -o results/encsr000euq_chipseq/multiqc results/encsr000euq_chipseq",
+      "args": {},
+      "dependencies": [
+        "fastqc_raw",
+        "bowtie2_align",
+        "merge_replicates",
+        "filter_peaks_q005"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    }
+  ]
+}

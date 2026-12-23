@@ -1,0 +1,44 @@
+27:7. **Machine-specific failures are not FlowAgent failures** (decision by Adam
+28-   Cribbs, 2026-12-23). An attempt that stops for a cause belonging to this
+29-   platform is not one of the three repeats. Two causes qualify so far:
+30-   `bwa mem` segfaulting at 8 or more threads under the gVisor sandbox, and a
+31-   node with no prebuilt R packages. To qualify, the cause must be shown
+32-   outside FlowAgent on the attempt's own files (for example the same command
+33-   crashing by hand and working with a setting the machine supports).
+34-   - Move the attempt to `<case_id>/machine_failure_attempt_<k>/`, keep all its
+35-     files, and set `run_status` to `"machine_failure"` in its `outcome.json`.
+36-   - Run a fresh repeat in its place, planned from scratch as usual, until the
+37-     case has three repeats that either completed or failed for a reason that
+38-     belongs to FlowAgent. Stop and message the coordinator after three
+39-     machine failures in one case.
+40-   - Every excluded attempt is counted and reported beside the results. A
+41-     failure whose cause is uncertain stays a failed repeat.
+42-
+43-## Setup on a new node
+44-
+45-- Build the tools with `benchmarks/setup_fidelity_env.sh` (micromamba env
+46-  `fidelity` under `$HOME`, FlowAgent installed editable from the workspace root).
+47-- Run as `MAMBA_ROOT_PREFIX=$HOME/micromamba $HOME/bin/micromamba run -n fidelity ...`.
+48-- `ANTHROPIC_API_KEY` is in the environment. Use `LLM_PROVIDER=anthropic
+49-  LLM_MODEL=claude-opus-5-5`.
+50-- Check `df -h $HOME` before large downloads. Large inputs stay under `$HOME`
+51-  and are deleted after each repeat is archived.
+52-- On earlier machines here `fasterq-dump` was broken and long HTTPS transfers
+[start] gse52778_dex_de run 1 commit e56d07e branch main host qualia-sandbox nproc 16 2026-12-23T07:06:23Z
+none             99G   20G   80G  20% /
+1.0K	/home/user/clean_gse52778_dex_de_r1/fidelity_runs/gse52778_dex_de__claude-opus-5-5__rep0/=4.2
+12K	/home/user/clean_gse52778_dex_de_r1/fidelity_runs/gse52778_dex_de__claude-opus-5-5__rep0/flowagent_output
+512	/home/user/clean_gse52778_dex_de_r1/fidelity_runs/gse52778_dex_de__claude-opus-5-5__rep0/prompt.txt
+12G	/home/user/clean_gse52778_dex_de_r1/fidelity_runs/gse52778_dex_de__claude-opus-5-5__rep0/raw_data
+0	/home/user/clean_gse52778_dex_de_r1/fidelity_runs/gse52778_dex_de__claude-opus-5-5__rep0/results
+22K	/home/user/clean_gse52778_dex_de_r1/fidelity_runs/gse52778_dex_de__claude-opus-5-5__rep0/run.log
+512	/home/user/clean_gse52778_dex_de_r1/fidelity_runs/gse52778_dex_de__claude-opus-5-5__rep0/sample_conditions.tsv
+0	/home/user/clean_gse52778_dex_de_r1/fidelity_runs/gse52778_dex_de__claude-opus-5-5__rep0/workflow_state
+[2026-12-23 07:06:49] flowagent.core.workflow_dag - Initialized WorkflowDAG with local executor
+[2026-12-23 07:06:49] flowagent.core.workflow_manager - Using DAG-parallel execution (13 steps)
+[2026-12-23 07:06:49] flowagent.core.workflow_dag - Executing step: create_directories
+[2026-12-23 07:06:49] flowagent.core.workflow_dag - Executing step: download_geo_metadata
+[2026-12-23 07:06:49] flowagent.core.workflow_dag - Executing step: download_reference
+[2026-12-23 07:07:50] flowagent.core.workflow_dag - Executing step: build_sample_sheet
+[2026-12-23 07:07:50] flowagent.core.workflow_dag - Executing step: extract_srr_ids
+[2026-12-23 07:07:51] flowagent.core.workflow_dag - Executing step: download_fastq_files

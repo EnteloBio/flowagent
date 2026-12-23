@@ -1,0 +1,13 @@
+/home/user/clean_gse52778_dex_de_r1/fidelity_runs/gse52778_dex_de__claude-opus-5-5__rep0/raw_data:
+total 8
+drwxrwxrwx 1 user sandbox   80 Dec 23 21:01 .
+drwxrwxrwx 1 user sandbox  200 Dec 23 21:01 ..
+-rw-rw-rw- 1 user sandbox 8038 Dec 23 21:01 GSE52778_runinfo.csv
+drwxrwxrwx 1 user sandbox   80 Dec 23 21:02 reference
+
+/home/user/clean_gse52778_dex_de_r1/fidelity_runs/gse52778_dex_de__claude-opus-5-5__rep0/raw_data/reference:
+total 121234
+drwxrwxrwx 1 user sandbox       80 Dec 23 21:02 .
+drwxrwxrwx 1 user sandbox       80 Dec 23 21:01 ..
+-rw-rw-rw- 1 user sandbox 44707840 Dec 23 21:02 annotation.gtf.gz
+-rw-rw-rw- 1 user sandbox 79435386 Dec 23 21:02 transcriptome.fa.gz

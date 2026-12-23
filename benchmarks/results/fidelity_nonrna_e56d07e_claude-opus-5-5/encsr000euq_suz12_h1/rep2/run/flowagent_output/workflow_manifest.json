@@ -1,0 +1,257 @@
+{
+  "flowagent_version": "0.2.0",
+  "step_provenance": null,
+  "prompt": null,
+  "llm_provider": "anthropic",
+  "llm_model": "claude-opus-5-5",
+  "executor_type": "local",
+  "workflow_plan": {
+    "name": "Unnamed Workflow",
+    "steps": [
+      {
+        "name": "create_directories",
+        "description": "Create input, script and output directory tree.",
+        "tool": "",
+        "command": "mkdir -p raw_data scripts results/suz12_chip/fastqc results/suz12_chip/bam results/suz12_chip/merged results/suz12_chip/macs3 results/suz12_chip/logs results/suz12_chip/qc results/suz12_chip/multiqc",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "resolve_encode_fastqs",
+        "description": "Query the ENCODE JSON API for the SUZ12 ChIP experiment and its possible_controls. Use the paired_end / paired_with fields to name files {acc}_1/_2.fastq.gz for paired-end and {acc}.fastq.gz for single-end, and write a download manifest plus a role/unit table.",
+        "tool": "",
+        "command": "set -euo pipefail\ncat > scripts/resolve_encode.py <<'EOF'\nimport json, sys, urllib.request\nBASE = \"https://www.encodeproject.org\"\nEXP = \"ENCSR000EUQ\"\nBAD = {\"revoked\", \"deleted\", \"replaced\"}\n\ndef get(path):\n    req = urllib.request.Request(BASE + path + \"?format=json\", headers={\"Accept\": \"application/json\"})\n    with urllib.request.urlopen(req, timeout=180) as r:\n        return json.load(r)\n\ndef fastqs(d):\n    out = []\n    for f in d.get(\"files\", []):\n        if isinstance(f, str):\n            f = get(f)\n        if f.get(\"file_format\") == \"fastq\" and f.get(\"output_category\") == \"raw data\" and f.get(\"status\") not in BAD:\n            out.append(f)\n    return out\n\ndownloads = []\nunits = []\n\ndef process(role, files):\n    if not files:\n        sys.exit(\"FAIL: no usable FASTQ files for role \" + role)\n    byid = {f[\"@id\"]: f for f in files}\n    for f in files:\n        pe = str(f.get(\"paired_end\") or \"\")\n        acc = f.get(\"accession\") or f.get(\"title\")\n        url = BASE + f[\"href\"]\n        if pe == \"2\":\n            continue\n        if pe == \"1\":\n            mate = byid.get(f.get(\"paired_with\", \"\"))\n            if mate is None:\n                sys.exit(\"FAIL: R2 mate not found for \" + acc)\n            downloads.append((url, \"raw_data/\" + acc + \"_1.fastq.gz\"))\n            downloads.append((BASE + mate[\"href\"], \"raw_data/\" + acc + \"_2.fastq.gz\"))\n        else:\n            downloads.append((url, \"raw_data/\" + acc + \".fastq.gz\"))\n        units.append((role, acc))\n\nexp = get(\"/experiments/\" + EXP + \"/\")\nprocess(\"chip\", fastqs(exp))\nctrl_ids = []\nfor c in exp.get(\"possible_controls\", []):\n    ctrl_ids.append(c[\"accession\"] if isinstance(c, dict) else c.strip(\"/\").split(\"/\")[-1])\nif not ctrl_ids:\n    sys.exit(\"FAIL: experiment has no possible_controls\")\nctrl_files = []\nfor cid in ctrl_ids:\n    ctrl_files.extend(fastqs(get(\"/experiments/\" + cid + \"/\")))\nprocess(\"control\", ctrl_files)\n\nwith open(\"raw_data/encode_downloads.tsv\", \"w\") as fh:\n    for u, d in downloads:\n        fh.write(u + \"\\t\" + d + \"\\n\")\nwith open(\"raw_data/encode_units.tsv\", \"w\") as fh:\n    for r, a in units:\n        fh.write(r + \"\\t\" + a + \"\\n\")\nprint(\"controls:\", \",\".join(ctrl_ids))\nprint(\"units:\", units)\nEOF\npython3 scripts/resolve_encode.py\n[ -s raw_data/encode_downloads.tsv ] || { echo 'FAIL: no download URLs resolved'; exit 1; }\ngrep -q '^chip' raw_data/encode_units.tsv || { echo 'FAIL: no ChIP units'; exit 1; }\ngrep -q '^control' raw_data/encode_units.tsv || { echo 'FAIL: no control units'; exit 1; }",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "download_fastqs",
+        "description": "Download ChIP and control FASTQs with resumable curl. Files that already pass gzip integrity are skipped.",
+        "tool": "",
+        "command": "set -euo pipefail\n[ -s raw_data/encode_downloads.tsv ] || { echo 'FAIL: empty download list'; exit 1; }\nwhile IFS=$'\\t' read -r url dest <&3; do\n  [ -n \"$url\" ] || continue\n  if [ -s \"$dest\" ] && gzip -t \"$dest\" 2>/dev/null; then echo \"skip $dest (complete)\"; continue; fi\n  curl -fSL -C - -o \"$dest\" \"$url\"\n  gzip -t \"$dest\" || { echo \"FAIL: corrupt download $dest\"; exit 1; }\ndone 3< raw_data/encode_downloads.tsv\nls raw_data/*.fastq.gz > /dev/null || { echo 'FAIL: no FASTQ downloaded'; exit 1; }",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "download_bowtie2_index",
+        "description": "Download the prebuilt GRCh38 no-alt-analysis-set bowtie2 index, extract it into the parent directory, and verify its layout.",
+        "tool": "",
+        "command": "set -euo pipefail\nmkdir -p raw_data/GRCh38_noalt_as\nif [ ! -f raw_data/GRCh38_noalt_as/GRCh38_noalt_as.1.bt2 ]; then\n  if [ ! -f raw_data/GRCh38_noalt_as.zip ] || ! unzip -tq raw_data/GRCh38_noalt_as.zip >/dev/null 2>&1; then\n    curl -fSL -C - -o raw_data/GRCh38_noalt_as.zip https://genome-idx.s3.amazonaws.com/bt/GRCh38_noalt_as.zip\n  fi\n  unzip -o -d raw_data/GRCh38_noalt_as raw_data/GRCh38_noalt_as.zip\nfi\nif [ -d raw_data/GRCh38_noalt_as/GRCh38_noalt_as ]; then\n  mv raw_data/GRCh38_noalt_as/GRCh38_noalt_as/* raw_data/GRCh38_noalt_as/\n  rmdir raw_data/GRCh38_noalt_as/GRCh38_noalt_as\nfi\nfor f in raw_data/GRCh38_noalt_as.*.bt2 raw_data/GRCh38_noalt_as.dict raw_data/GRCh38_noalt_as.manifest.json; do\n  [ -e \"$f\" ] && rm -f \"$f\"\ndone\nls raw_data/GRCh38_noalt_as/GRCh38_noalt_as.1.bt2 raw_data/GRCh38_noalt_as/GRCh38_noalt_as.rev.1.bt2 > /dev/null || { echo 'FAIL: extracted bowtie2 index not at expected path'; exit 1; }",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "fastqc_raw",
+        "description": "Run read-level QC on all ChIP and control FASTQs.",
+        "tool": "",
+        "command": "set -euo pipefail\nshopt -s nullglob 2>/dev/null || true\nfiles=(raw_data/*.fastq.gz)\n[ ${#files[@]} -gt 0 ] || { echo 'FAIL: no FASTQ files for FastQC'; exit 1; }\nmkdir -p results/suz12_chip/fastqc\nfastqc -t 4 --outdir results/suz12_chip/fastqc \"${files[@]}\"",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "bowtie2_align_filter",
+        "description": "Align each sequencing unit to GRCh38 with bowtie2, auto-detecting paired-end vs single-end input. Then fixmate, sort, remove duplicates, filter to MAPQ>=30 (properly paired reads only for PE), and index.",
+        "tool": "",
+        "command": "set -euo pipefail\nIDX=raw_data/GRCh38_noalt_as/GRCh38_noalt_as\nls ${IDX}.1.bt2 >/dev/null || { echo 'FAIL: bowtie2 index missing'; exit 1; }\n[ -s raw_data/encode_units.tsv ] || { echo 'FAIL: empty unit list'; exit 1; }\nB=results/suz12_chip/bam\nL=results/suz12_chip/logs\nwhile IFS=$'\\t' read -r role srr <&3; do\n  [ -n \"$srr\" ] || continue\n  if [ -s ${B}/${srr}.filt.bam.bai ]; then echo \"skip ${srr}\"; continue; fi\n  if ls raw_data/${srr}_1.fastq.gz raw_data/${srr}_2.fastq.gz >/dev/null 2>&1; then\n    READS=\"-1 raw_data/${srr}_1.fastq.gz -2 raw_data/${srr}_2.fastq.gz\"; FILT=\"-f 2 -F 1804\"\n  elif [ -f raw_data/${srr}.fastq.gz ]; then\n    READS=\"-U raw_data/${srr}.fastq.gz\"; FILT=\"-F 1804\"\n  elif [ -f raw_data/${srr}_1.fastq.gz ]; then\n    READS=\"-U raw_data/${srr}_1.fastq.gz\"; FILT=\"-F 1804\"\n  else echo \"FAIL: no FASTQ for ${srr}\"; exit 1; fi\n  bowtie2 -p 8 -x ${IDX} ${READS} 2> >(tee ${L}/${srr}.bowtie2.log >&2) | samtools fixmate -m - - | samtools sort -@ 4 -o ${B}/${srr}.sorted.bam -\n  samtools markdup -r -s ${B}/${srr}.sorted.bam ${B}/${srr}.dedup.bam 2> >(tee ${L}/${srr}.markdup.log >&2)\n  samtools view -b -q 30 ${FILT} -o ${B}/${srr}.filt.bam ${B}/${srr}.dedup.bam\n  samtools index ${B}/${srr}.filt.bam\n  samtools flagstat ${B}/${srr}.filt.bam > results/suz12_chip/qc/${srr}.filt.flagstat.txt\n  rm -f ${B}/${srr}.sorted.bam ${B}/${srr}.dedup.bam\ndone 3< raw_data/encode_units.tsv\nls ${B}/*.filt.bam > /dev/null || { echo 'FAIL: no filtered BAMs produced'; exit 1; }",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "merge_bams",
+        "description": "Pool the filtered replicate BAMs into a single ChIP BAM and a single matched-input control BAM.",
+        "tool": "",
+        "command": "set -euo pipefail\n[ -s raw_data/encode_units.tsv ] || { echo 'FAIL: empty unit list'; exit 1; }\nfor role in chip control; do\n  mapfile -t bams < <(awk -F'\\t' -v r=\"$role\" '$1==r{print \"results/suz12_chip/bam/\"$2\".filt.bam\"}' raw_data/encode_units.tsv)\n  [ ${#bams[@]} -gt 0 ] || { echo \"FAIL: no BAMs for role $role\"; exit 1; }\n  for b in \"${bams[@]}\"; do [ -s \"$b\" ] || { echo \"FAIL: missing $b\"; exit 1; }; done\n  if [ ${#bams[@]} -eq 1 ]; then cp -f \"${bams[0]}\" results/suz12_chip/merged/${role}.bam; else samtools merge -f -@ 4 results/suz12_chip/merged/${role}.bam \"${bams[@]}\"; fi\n  samtools index results/suz12_chip/merged/${role}.bam\n  samtools flagstat results/suz12_chip/merged/${role}.bam > results/suz12_chip/qc/${role}.merged.flagstat.txt\ndone",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "macs3_callpeak",
+        "description": "Call narrow peaks on the SUZ12 ChIP against the matched input control with MACS3 at a q-value cutoff of 0.05. BAMPE is used automatically if the data are paired-end.",
+        "tool": "",
+        "command": "set -euo pipefail\n[ -s raw_data/encode_units.tsv ] || { echo 'FAIL: empty unit list'; exit 1; }\nFMT=BAM\nwhile IFS=$'\\t' read -r role a <&3; do\n  if [ \"$role\" = chip ] && [ -f raw_data/${a}_2.fastq.gz ]; then FMT=BAMPE; fi\ndone 3< raw_data/encode_units.tsv\nEXTRA=\"\"\nif [ \"$FMT\" = BAM ]; then EXTRA=\"--fix-bimodal --extsize 200\"; fi\nmacs3 callpeak -t results/suz12_chip/merged/chip.bam -c results/suz12_chip/merged/control.bam -f ${FMT} -g hs -q 0.05 --keep-dup all ${EXTRA} -n SUZ12_ENCSR000EUQ --outdir results/suz12_chip/macs3\n[ -s results/suz12_chip/macs3/SUZ12_ENCSR000EUQ_peaks.narrowPeak ] || { echo 'FAIL: MACS3 produced no peaks'; exit 1; }",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "filter_peaks_qvalue",
+        "description": "Explicitly keep only peaks with q-value < 0.05 (-log10 q > 1.30103 in column 9), rank them by significance, and record peak counts.",
+        "tool": "",
+        "command": "set -euo pipefail\nIN=results/suz12_chip/macs3/SUZ12_ENCSR000EUQ_peaks.narrowPeak\nOUT=results/suz12_chip/macs3/SUZ12_ENCSR000EUQ_q0.05.narrowPeak\n[ -s \"$IN\" ] || { echo 'FAIL: narrowPeak missing'; exit 1; }\nawk 'BEGIN{OFS=\"\\t\"} $9 > 1.30103' \"$IN\" | sort -k9,9gr > \"$OUT\"\n[ -s \"$OUT\" ] || { echo 'FAIL: no peaks pass q<0.05'; exit 1; }\nprintf 'total_peaks\\t%s\\nq0.05_peaks\\t%s\\n' $(wc -l < \"$IN\") $(wc -l < \"$OUT\") > results/suz12_chip/qc/peak_counts.tsv\ncat results/suz12_chip/qc/peak_counts.tsv",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "multiqc",
+        "description": "Aggregate FastQC, bowtie2, samtools markdup/flagstat and MACS3 reports into one MultiQC report.",
+        "tool": "",
+        "command": "multiqc -f -o results/suz12_chip/multiqc results/suz12_chip",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      }
+    ]
+  },
+  "step_results": [
+    {
+      "name": "create_directories",
+      "status": "completed"
+    },
+    {
+      "name": "resolve_encode_fastqs",
+      "status": "completed"
+    },
+    {
+      "name": "download_bowtie2_index",
+      "status": "completed"
+    },
+    {
+      "name": "download_fastqs",
+      "status": "completed"
+    },
+    {
+      "name": "fastqc_raw",
+      "status": "completed"
+    },
+    {
+      "name": "bowtie2_align_filter",
+      "status": "completed"
+    },
+    {
+      "name": "merge_bams",
+      "status": "completed"
+    },
+    {
+      "name": "macs3_callpeak",
+      "status": "completed"
+    },
+    {
+      "name": "filter_peaks_qvalue",
+      "status": "completed"
+    },
+    {
+      "name": "multiqc",
+      "status": "completed"
+    }
+  ],
+  "output_checksums": {},
+  "timestamp": "2026-12-23T10:43:35.187035+00:00"
+}

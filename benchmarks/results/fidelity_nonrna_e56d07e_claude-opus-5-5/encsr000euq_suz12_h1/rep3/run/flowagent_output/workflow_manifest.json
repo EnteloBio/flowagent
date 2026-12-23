@@ -1,0 +1,233 @@
+{
+  "flowagent_version": "0.2.0",
+  "step_provenance": null,
+  "prompt": null,
+  "llm_provider": "anthropic",
+  "llm_model": "claude-opus-5-5",
+  "executor_type": "local",
+  "workflow_plan": {
+    "name": "Unnamed Workflow",
+    "steps": [
+      {
+        "name": "create_directories",
+        "description": "Create the raw data, script and results directory layout.",
+        "tool": "",
+        "command": "mkdir -p raw_data/chip raw_data/control scripts results/chipseq/qc/fastqc results/chipseq/align results/chipseq/bam results/chipseq/peaks results/chipseq/multiqc",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "resolve_encode_fastqs",
+        "description": "Query the ENCODE JSON API for released raw-data FASTQs of ENCSR000EUQ and of its possible_controls input experiment(s). The script records paired_end status (1, 2, or SE) and the mate accession for each file, so read layout is known before alignment.",
+        "tool": "",
+        "command": "set -eo pipefail\ncat > scripts/resolve_encode.py <<'EOF'\nimport json, sys, urllib.request\nBASE = 'https://www.encodeproject.org'\n\ndef get(path):\n    sep = '&' if '?' in path else '?'\n    req = urllib.request.Request(BASE + path + sep + 'format=json', headers={'Accept': 'application/json'})\n    with urllib.request.urlopen(req) as r:\n        return json.load(r)\n\ndef collect(exp, role, rows):\n    for f in exp.get('files', []):\n        if not isinstance(f, dict):\n            continue\n        if f.get('file_format') != 'fastq':\n            continue\n        if f.get('output_category') not in ('raw data',):\n            continue\n        if f.get('status') in ('revoked', 'deleted', 'replaced'):\n            continue\n        pe = str(f.get('paired_end') or 'SE')\n        mate = str(f.get('paired_with') or '').strip('/').split('/')[-1] or '-'\n        rows.append((role, f['accession'], pe, mate, BASE + f['href']))\n\nrows = []\nexp = get('/experiments/ENCSR000EUQ/')\ncollect(exp, 'chip', rows)\nfor c in exp.get('possible_controls', []):\n    cid = c.get('@id') if isinstance(c, dict) else str(c)\n    if not cid.startswith('/'):\n        cid = '/experiments/' + cid + '/'\n    collect(get(cid), 'control', rows)\nroles = set(r[0] for r in rows)\nif 'chip' not in roles or 'control' not in roles:\n    sys.exit('FAIL: could not resolve both ChIP and control FASTQs from the ENCODE API')\nwith open('raw_data/encode_manifest.tsv', 'w') as fh:\n    fh.write('role\\taccession\\tpaired_end\\tmate\\turl\\n')\n    for r in rows:\n        fh.write('\\t'.join(r) + '\\n')\nprint(len(rows), 'FASTQ files resolved')\nEOF\npython3 scripts/resolve_encode.py\n[ -s raw_data/encode_manifest.tsv ] || { echo 'FAIL: empty manifest'; exit 1; }\ncat raw_data/encode_manifest.tsv",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "download_fastqs",
+        "description": "Download each FASTQ in the manifest to a fixed path (raw_data/<role>/<ENCFF>.fastq.gz). Downloads are resumable and idempotent: files that are already complete are skipped, and every file is integrity-checked with gzip -t.",
+        "tool": "",
+        "command": "set -eo pipefail\n[ -s raw_data/encode_manifest.tsv ] || { echo 'FAIL: manifest missing'; exit 1; }\nwhile IFS=$'\\t' read -r role acc pe mate url; do\n  mkdir -p raw_data/$role\n  out=raw_data/$role/$acc.fastq.gz\n  if [ -s \"$out\" ] && gzip -t \"$out\" 2>/dev/null; then echo \"skip $out (complete)\"; continue; fi\n  curl -fSL -C - -o \"$out\" \"$url\" || { rm -f \"$out\"; curl -fSL -o \"$out\" \"$url\"; }\n  gzip -t \"$out\" || { echo \"FAIL: corrupt $out\"; exit 1; }\ndone < <(tail -n +2 raw_data/encode_manifest.tsv)\nls raw_data/chip/*.fastq.gz raw_data/control/*.fastq.gz",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "download_bowtie2_index",
+        "description": "Download the prebuilt Bowtie2 GRCh38 (no-alt, analysis set) index and extract it into the parent directory. A nested wrapper directory, if present, is flattened, and the step fails loudly if the index files are not at the expected path.",
+        "tool": "",
+        "command": "set -eo pipefail\nmkdir -p raw_data/GRCh38_noalt_as\nif [ ! -s raw_data/GRCh38_noalt_as/GRCh38_noalt_as.1.bt2 ] && [ ! -s raw_data/GRCh38_noalt_as.1.bt2 ]; then\n  curl -fSL -C - -o raw_data/GRCh38_noalt_as.zip https://genome-idx.s3.amazonaws.com/bt/GRCh38_noalt_as.zip\n  unzip -o -d raw_data/GRCh38_noalt_as raw_data/GRCh38_noalt_as.zip\nfi\nfor f in raw_data/GRCh38_noalt_as.*; do\n  case \"$f\" in\n    *.zip) ;;\n    *) if [ -f \"$f\" ]; then mv -f \"$f\" raw_data/GRCh38_noalt_as/; fi ;;\n  esac\ndone\nif [ -d raw_data/GRCh38_noalt_as/GRCh38_noalt_as ]; then\n  mv -f raw_data/GRCh38_noalt_as/GRCh38_noalt_as/* raw_data/GRCh38_noalt_as/\n  rmdir raw_data/GRCh38_noalt_as/GRCh38_noalt_as\nfi\nls raw_data/GRCh38_noalt_as/GRCh38_noalt_as.1.bt2 > /dev/null || { echo 'FAIL: bowtie2 index not at expected path'; exit 1; }",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "fastqc_raw",
+        "description": "Run FastQC on all ChIP and control FASTQs.",
+        "tool": "",
+        "command": "set -eo pipefail\nshopt -s nullglob 2>/dev/null || true\nfiles=(raw_data/chip/*.fastq.gz raw_data/control/*.fastq.gz)\n[ ${#files[@]} -gt 0 ] || { echo 'FAIL: no FASTQs for FastQC'; exit 1; }\nmkdir -p results/chipseq/qc/fastqc\nfastqc -t 4 --outdir results/chipseq/qc/fastqc \"${files[@]}\"",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "bowtie2_align",
+        "description": "Align each FASTQ (or R1/R2 pair) to GRCh38 with bowtie2. Layout is auto-detected from the manifest paired_end field: PE files use -1/-2 and SE files use -U. Reads with MAPQ<30 and unmapped, secondary, QC-fail or duplicate reads are removed, then PCR duplicates are removed with samtools fixmate/markdup. Bowtie2 logs are tee'd so stderr still reaches the executor.",
+        "tool": "",
+        "command": "set -eo pipefail\nIDX=raw_data/GRCh38_noalt_as/GRCh38_noalt_as\n[ -s raw_data/encode_manifest.tsv ] || { echo 'FAIL: manifest missing'; exit 1; }\nwhile IFS=$'\\t' read -r role acc pe mate url; do\n  [ \"$pe\" = \"2\" ] && continue\n  base=results/chipseq/align/${role}_${acc}\n  r1=raw_data/$role/$acc.fastq.gz\n  r2=raw_data/$role/$mate.fastq.gz\n  if [ \"$pe\" = \"1\" ] && [ -f \"$r1\" ] && [ -f \"$r2\" ]; then\n    bowtie2 -p 8 --very-sensitive -x $IDX -1 \"$r1\" -2 \"$r2\" 2> >(tee ${base}.bowtie2.log >&2) | samtools view -b -q 30 -F 1804 - | samtools sort -n -@ 4 -o ${base}.namesort.bam -\n  elif [ -f \"$r1\" ]; then\n    bowtie2 -p 8 --very-sensitive -x $IDX -U \"$r1\" 2> >(tee ${base}.bowtie2.log >&2) | samtools view -b -q 30 -F 1804 - | samtools sort -n -@ 4 -o ${base}.namesort.bam -\n  else\n    echo \"FAIL: no FASTQ for $acc\"; exit 1\n  fi\n  samtools fixmate -m ${base}.namesort.bam - | samtools sort -@ 4 -o ${base}.sorted.bam -\n  samtools markdup -r ${base}.sorted.bam ${base}.dedup.bam\n  samtools index ${base}.dedup.bam\n  rm -f ${base}.namesort.bam ${base}.sorted.bam\ndone < <(tail -n +2 raw_data/encode_manifest.tsv)\nls results/chipseq/align/*.dedup.bam > /dev/null || { echo 'FAIL: no aligned BAMs'; exit 1; }",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "merge_bams",
+        "description": "Merge the deduplicated replicate BAMs into a single pooled SUZ12 ChIP BAM and a single pooled input-control BAM, then index both and write flagstat summaries.",
+        "tool": "",
+        "command": "set -eo pipefail\nshopt -s nullglob 2>/dev/null || true\nfor role in chip control; do\n  files=(results/chipseq/align/${role}_*.dedup.bam)\n  [ ${#files[@]} -gt 0 ] || { echo \"FAIL: no $role BAMs\"; exit 1; }\n  samtools merge -f -@ 4 results/chipseq/bam/${role}.bam \"${files[@]}\"\n  samtools index results/chipseq/bam/${role}.bam\n  samtools flagstat results/chipseq/bam/${role}.bam > results/chipseq/bam/${role}.flagstat.txt\ndone",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "macs3_callpeak",
+        "description": "Call narrow peaks with MACS3, used instead of MACS2 because bioconda macs2 is broken on glibc>=2.31; the CLI and narrowPeak output are the same. ChIP is tested against the matched input control. BAM vs BAMPE format is auto-detected. Peaks are then explicitly filtered to -log10(q) > 1.30103, which is q < 0.05.",
+        "tool": "",
+        "command": "set -eo pipefail\nFMT=BAM\nif [ \"$(samtools view -c -f 1 results/chipseq/bam/chip.bam)\" -gt 0 ]; then FMT=BAMPE; fi\necho \"MACS3 input format: $FMT\"\nmacs3 callpeak -t results/chipseq/bam/chip.bam -c results/chipseq/bam/control.bam -f $FMT -g hs -n SUZ12_ENCSR000EUQ --outdir results/chipseq/peaks -q 0.05 --keep-dup all\nawk 'BEGIN{OFS=\"\\t\"} $9 > 1.30103' results/chipseq/peaks/SUZ12_ENCSR000EUQ_peaks.narrowPeak > results/chipseq/peaks/SUZ12_ENCSR000EUQ_q0.05.narrowPeak\n[ -s results/chipseq/peaks/SUZ12_ENCSR000EUQ_q0.05.narrowPeak ] || { echo 'FAIL: no peaks pass q<0.05'; exit 1; }\nwc -l results/chipseq/peaks/SUZ12_ENCSR000EUQ_q0.05.narrowPeak",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      },
+      {
+        "name": "multiqc",
+        "description": "Aggregate FastQC, bowtie2 alignment logs, samtools flagstat and MACS3 peak summaries into a single MultiQC report.",
+        "tool": "",
+        "command": "multiqc -f -o results/chipseq/multiqc results/chipseq/qc/fastqc results/chipseq/align results/chipseq/bam results/chipseq/peaks",
+        "args": {},
+        "dependencies": [],
+        "output_files": [],
+        "critical": true,
+        "resource_requirements": {
+          "cpu": 1,
+          "memory": "1G",
+          "time": "1:00:00"
+        },
+        "status": "completed",
+        "error": null,
+        "output": null,
+        "action": null,
+        "parameters": null
+      }
+    ]
+  },
+  "step_results": [
+    {
+      "name": "create_directories",
+      "status": "completed"
+    },
+    {
+      "name": "download_bowtie2_index",
+      "status": "completed"
+    },
+    {
+      "name": "resolve_encode_fastqs",
+      "status": "completed"
+    },
+    {
+      "name": "download_fastqs",
+      "status": "completed"
+    },
+    {
+      "name": "fastqc_raw",
+      "status": "completed"
+    },
+    {
+      "name": "bowtie2_align",
+      "status": "completed"
+    },
+    {
+      "name": "merge_bams",
+      "status": "completed"
+    },
+    {
+      "name": "macs3_callpeak",
+      "status": "completed"
+    },
+    {
+      "name": "multiqc",
+      "status": "completed"
+    }
+  ],
+  "output_checksums": {},
+  "timestamp": "2026-12-23T13:47:02.546600+00:00"
+}

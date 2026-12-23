@@ -1,0 +1,14 @@
+Third node (compute 1ba7ab8f..., CPU node cpu-16c64g), task T-14410c984d4b.
+Node booted about 14:49 UTC (uptime "up 0 min" at 14:49:48). Run started 15:02:05 UTC.
+Agent checks during the run: 15:11:15 (up 21 min), 15:29:34 (up 39 min), 15:56:55 (up 1:07),
+16:24:14 (up 1:34), plus a wait on the driver every 9 minutes; all normal.
+Last monitor sample: 2026-12-23T16:44:35Z, mem_used 565 MB of 58,824, /tmp 1 MB,
+home used 44 GB / free 56 GB, run dir 38 GB, top process "fasterq-dump SRR1039516 --split-files" (373 MB RSS),
+step download_fastq_files.
+First check after: 16:51:34 UTC, uptime "up 6 min" => sandbox restarted about 16:45, 102.5 to 103.5 min into the run,
+node uptime about 1 h 56 at reset.
+17:00:47 UTC: $HOME holds nothing (micromamba env, bin/, run directory all gone); 99 GB free.
+Lost: the run directory (10 gzipped FASTQ files of 5 runs complete at 16:24, reference, sample sheet), run.log after
+the 16:44 live copy, the tool env. No _driver_summary.json: the driver never returned.
+Peaks over 103 one-minute samples: mem_used 743 MB, home used 58 GB, /tmp 1 MB.
+At 16:24:14, SRR1039513 had a prefetch directory but no FASTQ (as in attempt 3).

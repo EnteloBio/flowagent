@@ -1,0 +1,7 @@
+# nproc=16 uname_r=4.19.0-gvisor bwa=Version: 0.7.19-r1273 read_pairs=421564 date=2026-12-23T06:24:38Z
+threads	try	exit_code	alignment_records	seconds
+8	1	0	844005	15
+8	2	139	0	11
+8	3	139	0	12
+16	1	139	0	13
+4	1	0	844005	21

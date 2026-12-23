@@ -1,0 +1,17 @@
+utc	mem_total_mb	mem_used_mb	mem_free_mb	mem_available_mb	shmem_mb	tmp_used_mb	home_used_gb	home_avail_gb	work_gb	load1	n_procs	top_rss_mb	top_rss_cmd	last_step
+2026-12-23T20:31:31Z	58824	174	58649	58649	0	1	2	98	0	0.00	14	148	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
+2026-12-23T20:32:32Z	58824	500	58323	58323	0	1	15	85	14	0.00	14	496	fasterq-dump SRR1039508 --split-files	NA
+2026-12-23T20:33:32Z	58824	175	58648	58648	0	1	15	85	14	0.00	13	150	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
+2026-12-23T20:34:32Z	58824	174	58649	58649	0	1	16	84	14	0.00	13	149	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
+2026-12-23T20:35:32Z	58824	174	58649	58649	0	1	16	84	14	0.00	13	149	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
+2026-12-23T20:36:32Z	58824	174	58649	58649	0	1	16	84	15	0.00	13	149	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
+2026-12-23T20:37:33Z	58824	174	58649	58649	0	1	16	84	15	0.00	13	149	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
+2026-12-23T20:38:33Z	58824	174	58649	58649	0	1	16	84	15	0.00	13	149	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
+2026-12-23T20:39:33Z	58824	175	58648	58648	0	1	11	89	9	0.00	13	149	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
+2026-12-23T20:40:33Z	58824	175	58648	58648	0	1	11	89	9	0.00	13	149	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
+2026-12-23T20:41:33Z	58824	175	58648	58648	0	1	11	89	10	0.00	13	149	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
+2026-12-23T20:42:34Z	58824	175	58648	58648	0	1	11	89	10	0.00	13	149	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
+2026-12-23T20:43:34Z	58824	175	58648	58648	0	1	11	89	10	0.00	13	149	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
+2026-12-23T20:44:34Z	58824	175	58648	58648	0	1	12	88	10	0.00	13	149	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
+2026-12-23T20:45:34Z	58824	175	58648	58648	0	1	12	88	10	0.00	13	149	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
+2026-12-23T20:46:34Z	58824	177	58646	58646	0	1	8	92	6	0.00	13	149	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA

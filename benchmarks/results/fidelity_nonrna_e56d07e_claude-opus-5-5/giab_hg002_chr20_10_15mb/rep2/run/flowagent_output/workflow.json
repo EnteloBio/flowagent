@@ -1,0 +1,249 @@
+{
+  "name": "Unnamed Workflow",
+  "description": "",
+  "steps": [
+    {
+      "name": "create_directories",
+      "description": "Create input and output directory structure.",
+      "tool": "",
+      "command": "mkdir -p raw_data/reference results/giab_hg002_chr20/alignment results/giab_hg002_chr20/variants results/giab_hg002_chr20/qc results/giab_hg002_chr20/multiqc",
+      "args": {},
+      "dependencies": [],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_reference_chr20",
+      "description": "Download the GRCh38 (hg38) chromosome 20 FASTA from UCSC and decompress it. The contig is named chr20.",
+      "tool": "",
+      "command": "set -eo pipefail; curl -fSL -C - -o raw_data/reference/chr20.fa.gz https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr20.fa.gz && gunzip -c raw_data/reference/chr20.fa.gz > raw_data/reference/chr20.fa && grep -q '^>chr20' raw_data/reference/chr20.fa || { echo 'FAIL: chr20.fa missing or malformed'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "index_reference",
+      "description": "Build the BWA index, the FASTA index and the GATK sequence dictionary for chr20.",
+      "tool": "",
+      "command": "set -eo pipefail; bwa index raw_data/reference/chr20.fa && samtools faidx raw_data/reference/chr20.fa && rm -f raw_data/reference/chr20.dict && gatk CreateSequenceDictionary -R raw_data/reference/chr20.fa -O raw_data/reference/chr20.dict",
+      "args": {},
+      "dependencies": [
+        "download_reference_chr20"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "fetch_region_reads",
+      "description": "Stream only the reads overlapping chr20:10-15 Mb from the 126 GB remote BAM. samtools fetches the remote .bai and uses HTTP range requests, so the full BAM is never downloaded. The contig name (chr20 or 20) is detected from the remote header. Secondary and supplementary alignments are excluded.",
+      "tool": "",
+      "command": "set -eo pipefail; URL='https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/AshkenazimTrio/HG002_NA24385_son/NIST_HiSeq_HG002_Homogeneity-10953946/NHGRI_Illumina300X_AJtrio_novoalign_bams/HG002.GRCh38.60x.1.bam'; cd raw_data; if samtools view -H \"$URL\" | awk '$1==\"@SQ\"{for(i=2;i<=NF;i++) if($i==\"SN:chr20\") f=1} END{exit !f}'; then CTG=chr20; else CTG=20; fi; echo \"Remote BAM contig name: $CTG\"; samtools view -b -F 0x900 -o HG002_chr20_10M_15M.remote.bam \"$URL\" \"${CTG}:10000000-15000000\"; samtools index HG002_chr20_10M_15M.remote.bam; N=$(samtools view -c HG002_chr20_10M_15M.remote.bam); echo \"Fetched $N reads\"; [ \"$N\" -gt 0 ] || { echo 'FAIL: no reads fetched from remote BAM region'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "bam_to_paired_fastq",
+      "description": "Group reads by name and write paired FASTQ. Mates whose partner lies outside the region go to a singletons file, which is not used for alignment.",
+      "tool": "",
+      "command": "set -eo pipefail; samtools collate -u -O raw_data/HG002_chr20_10M_15M.remote.bam raw_data/HG002_collate_tmp | samtools fastq -n -F 0x900 -1 raw_data/HG002_chr20_R1.fastq.gz -2 raw_data/HG002_chr20_R2.fastq.gz -0 /dev/null -s raw_data/HG002_chr20_singletons.fastq.gz - ; [ -s raw_data/HG002_chr20_R1.fastq.gz ] || [ -s raw_data/HG002_chr20.fastq.gz ] || { echo 'FAIL: no FASTQ produced'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "fetch_region_reads"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "align_bwa_mem",
+      "description": "Re-align the reads to GRCh38 chr20 with bwa mem, attaching a read group (GATK requires one), then coordinate-sort and index. The step detects paired versus single-end input.",
+      "tool": "",
+      "command": "set -eo pipefail; T=${THREADS:-4}; RG='@RG\\tID:HG002\\tSM:HG002\\tPL:ILLUMINA\\tLB:HG002_lib1'; if [ -s raw_data/HG002_chr20_R1.fastq.gz ] && [ -s raw_data/HG002_chr20_R2.fastq.gz ]; then bwa mem -t $T -R \"$RG\" raw_data/reference/chr20.fa raw_data/HG002_chr20_R1.fastq.gz raw_data/HG002_chr20_R2.fastq.gz | samtools sort -@ $T -o results/giab_hg002_chr20/alignment/HG002_chr20.sorted.bam -; elif [ -s raw_data/HG002_chr20.fastq.gz ]; then bwa mem -t $T -R \"$RG\" raw_data/reference/chr20.fa raw_data/HG002_chr20.fastq.gz | samtools sort -@ $T -o results/giab_hg002_chr20/alignment/HG002_chr20.sorted.bam -; elif [ -s raw_data/HG002_chr20_R1.fastq.gz ]; then bwa mem -t $T -R \"$RG\" raw_data/reference/chr20.fa raw_data/HG002_chr20_R1.fastq.gz | samtools sort -@ $T -o results/giab_hg002_chr20/alignment/HG002_chr20.sorted.bam -; else echo 'FAIL: no FASTQ for HG002_chr20'; exit 1; fi; samtools index results/giab_hg002_chr20/alignment/HG002_chr20.sorted.bam",
+      "args": {},
+      "dependencies": [
+        "index_reference",
+        "bam_to_paired_fastq"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "mark_duplicates",
+      "description": "Mark PCR and optical duplicates with GATK MarkDuplicates (Picard).",
+      "tool": "",
+      "command": "set -eo pipefail; gatk MarkDuplicates -I results/giab_hg002_chr20/alignment/HG002_chr20.sorted.bam -O results/giab_hg002_chr20/alignment/HG002_chr20.markdup.bam -M results/giab_hg002_chr20/qc/HG002_chr20.markdup_metrics.txt --VALIDATION_STRINGENCY LENIENT && samtools index results/giab_hg002_chr20/alignment/HG002_chr20.markdup.bam",
+      "args": {},
+      "dependencies": [
+        "align_bwa_mem"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "alignment_qc",
+      "description": "Compute alignment QC statistics for the duplicate-marked BAM.",
+      "tool": "",
+      "command": "set -eo pipefail; samtools flagstat results/giab_hg002_chr20/alignment/HG002_chr20.markdup.bam > results/giab_hg002_chr20/qc/HG002_chr20.flagstat.txt && samtools stats results/giab_hg002_chr20/alignment/HG002_chr20.markdup.bam > results/giab_hg002_chr20/qc/HG002_chr20.samtools_stats.txt",
+      "args": {},
+      "dependencies": [
+        "mark_duplicates"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "haplotype_caller",
+      "description": "Call germline SNPs and indels in chr20:10-15 Mb with GATK HaplotypeCaller, writing a bgzipped and indexed VCF.",
+      "tool": "",
+      "command": "set -eo pipefail; gatk HaplotypeCaller -R raw_data/reference/chr20.fa -I results/giab_hg002_chr20/alignment/HG002_chr20.markdup.bam -L chr20:10000000-15000000 -O results/giab_hg002_chr20/variants/HG002_chr20_10M_15M.vcf.gz && [ -s results/giab_hg002_chr20/variants/HG002_chr20_10M_15M.vcf.gz.tbi ] || gatk IndexFeatureFile -I results/giab_hg002_chr20/variants/HG002_chr20_10M_15M.vcf.gz",
+      "args": {},
+      "dependencies": [
+        "mark_duplicates",
+        "index_reference"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "split_snps_indels_and_stats",
+      "description": "Split the call set into separate SNP and indel VCFs and compute variant statistics with bcftools stats.",
+      "tool": "",
+      "command": "set -eo pipefail; V=results/giab_hg002_chr20/variants; bcftools view -v snps -Oz -o $V/HG002_chr20_10M_15M.snps.vcf.gz $V/HG002_chr20_10M_15M.vcf.gz && bcftools index -t -f $V/HG002_chr20_10M_15M.snps.vcf.gz && bcftools view -v indels -Oz -o $V/HG002_chr20_10M_15M.indels.vcf.gz $V/HG002_chr20_10M_15M.vcf.gz && bcftools index -t -f $V/HG002_chr20_10M_15M.indels.vcf.gz && bcftools stats -F raw_data/reference/chr20.fa $V/HG002_chr20_10M_15M.vcf.gz > results/giab_hg002_chr20/qc/HG002_chr20_10M_15M.bcftools_stats.txt",
+      "args": {},
+      "dependencies": [
+        "haplotype_caller"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "multiqc",
+      "description": "Combine the samtools, MarkDuplicates and bcftools QC reports into one MultiQC report.",
+      "tool": "",
+      "command": "multiqc -f -o results/giab_hg002_chr20/multiqc results/giab_hg002_chr20/qc",
+      "args": {},
+      "dependencies": [
+        "alignment_qc",
+        "split_snps_indels_and_stats"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    }
+  ]
+}

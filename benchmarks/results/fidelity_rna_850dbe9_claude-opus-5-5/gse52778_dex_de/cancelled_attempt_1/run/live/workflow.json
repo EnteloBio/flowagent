@@ -1,0 +1,293 @@
+{
+  "name": "Unnamed Workflow",
+  "description": "",
+  "steps": [
+    {
+      "name": "create_directories",
+      "description": "Create directory structure",
+      "tool": "",
+      "command": "mkdir -p raw_data results results/rna_seq_kallisto/fastqc results/rna_seq_kallisto/kallisto_index results/rna_seq_kallisto/kallisto_quant results/rna_seq_kallisto/deseq2 results/rna_seq_kallisto/qc",
+      "args": {},
+      "dependencies": [],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_geo_metadata",
+      "description": "Fetch SRA runinfo via GDS\u2192SRA elink (one query, no fan-out)",
+      "tool": "",
+      "command": "cd raw_data && set -e -o pipefail 2>/dev/null || set -e && esearch -db gds -query 'GSE52778[Accession]' | elink -target sra | efetch -format runinfo > GSE52778_runinfo.csv && [ $(wc -l < GSE52778_runinfo.csv) -gt 1 ] || { echo 'FAIL: runinfo has no data rows for GSE52778'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "extract_srr_ids",
+      "description": "Extract SRR IDs from runinfo (deduped; fails loudly if empty)",
+      "tool": "",
+      "command": "cd raw_data && set -e -o pipefail 2>/dev/null || set -e && ( if head -1 GSE52778_runinfo.csv | grep -q '^Run,'; then tail -n +2 GSE52778_runinfo.csv; else cat GSE52778_runinfo.csv; fi ) | cut -d',' -f1 | grep -E '^(SRR|ERR|DRR)[0-9]+$' | sort -u > GSE52778_srr_ids.txt && [ -s GSE52778_srr_ids.txt ] || { echo 'FAIL: no SRR/ERR/DRR ids extracted from runinfo'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "download_geo_metadata"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_fastq_files",
+      "description": "Download and convert SRA files to FASTQ",
+      "tool": "",
+      "command": "cd raw_data && cat GSE52778_srr_ids.txt | xargs -I{} sh -c 'prefetch {} && fasterq-dump {} --split-files && gzip {}*.fastq'",
+      "args": {},
+      "dependencies": [
+        "extract_srr_ids"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_reference",
+      "description": "Download GRCh38 transcriptome cDNA and GTF from Ensembl",
+      "tool": "",
+      "command": "mkdir -p raw_data/reference && cd raw_data/reference && curl -fSL -o transcriptome.fa.gz 'https://ftp.ensembl.org/pub/release-112/fasta/homo_sapiens/cdna/Homo_sapiens.GRCh38.cdna.all.fa.gz' && curl -fSL -o annotation.gtf.gz 'https://ftp.ensembl.org/pub/release-112/gtf/homo_sapiens/Homo_sapiens.GRCh38.112.gtf.gz' && gunzip -f transcriptome.fa.gz annotation.gtf.gz",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "build_sample_sheet",
+      "description": "Build sample_conditions.tsv from GSE52778 SOFT metadata using labels ['Dexamethasone', 'untreated']",
+      "tool": "",
+      "command": "mkdir -p raw_data/metadata && curl -fSL -o raw_data/metadata/family.soft.gz 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE52nnn/GSE52778/soft/GSE52778_family.soft.gz' && gunzip -f raw_data/metadata/family.soft.gz && python3 -m flowagent.utils.build_sample_sheet --soft raw_data/metadata/family.soft --runinfo raw_data/GSE52778_runinfo.csv --labels 'Dexamethasone,untreated' --out sample_conditions.tsv",
+      "args": {},
+      "dependencies": [
+        "download_geo_metadata"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "fastqc",
+      "description": "Run FastQC on FASTQ files",
+      "tool": "",
+      "command": "cd raw_data && mkdir -p ../results/rna_seq_kallisto/fastqc && fastqc -o ../results/rna_seq_kallisto/fastqc *.fastq.gz",
+      "args": {},
+      "dependencies": [
+        "download_fastq_files"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "kallisto_index",
+      "description": "Create kallisto index",
+      "tool": "",
+      "command": "kallisto index -i raw_data/reference/transcriptome.idx raw_data/reference/transcriptome.fa",
+      "args": {},
+      "dependencies": [
+        "fastqc",
+        "download_reference"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "kallisto_quant",
+      "description": "Quantify transcripts using kallisto (xargs -P parallel, auto-detects paired vs single end)",
+      "tool": "",
+      "command": "[ -s raw_data/GSE52778_srr_ids.txt ] || { echo 'FAIL: missing SRR list'; exit 1; } && export FLOWAGENT_KALLISTO_THREADS=\"${FLOWAGENT_KALLISTO_THREADS:-2}\" && PARALLEL=\"${FLOWAGENT_PARALLEL_SAMPLES:-4}\" && xargs -P \"$PARALLEL\" -I {} bash -c 'set -e; srr={}; mkdir -p results/rna_seq_kallisto/kallisto_quant/$srr; if [ -f raw_data/${srr}_1.fastq.gz ] && [ -f raw_data/${srr}_2.fastq.gz ]; then kallisto quant -t \"$FLOWAGENT_KALLISTO_THREADS\" -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/$srr raw_data/${srr}_1.fastq.gz raw_data/${srr}_2.fastq.gz; elif [ -f raw_data/${srr}.fastq.gz ]; then kallisto quant -t \"$FLOWAGENT_KALLISTO_THREADS\" -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/$srr --single -l 200 -s 20 raw_data/${srr}.fastq.gz; elif [ -f raw_data/${srr}_1.fastq.gz ]; then kallisto quant -t \"$FLOWAGENT_KALLISTO_THREADS\" -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/$srr --single -l 200 -s 20 raw_data/${srr}_1.fastq.gz; else echo \"FAIL: no FASTQ for $srr\"; exit 1; fi' < raw_data/GSE52778_srr_ids.txt",
+      "args": {},
+      "dependencies": [
+        "kallisto_index"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "tximport",
+      "description": "Aggregate kallisto transcript abundance to gene level with tximport",
+      "tool": "",
+      "command": "mkdir -p results/rna_seq_kallisto/deseq2 && Rscript -e 'library(tximport); library(rtracklayer); gtf <- rtracklayer::import(\"raw_data/reference/annotation.gtf\"); tx <- gtf[gtf$type == \"transcript\"]; tx2gene <- unique(data.frame(TXNAME=tx$transcript_id, GENEID=tx$gene_id)); tx2gene$TXNAME <- sub(\"[.].*$\", \"\", tx2gene$TXNAME); quant_dir <- \"results/rna_seq_kallisto/kallisto_quant\"; samples <- list.dirs(quant_dir, recursive=FALSE, full.names=FALSE); use_h5 <- all(file.exists(file.path(quant_dir, samples, \"abundance.h5\"))); fname <- if (use_h5) \"abundance.h5\" else \"abundance.tsv\"; files <- setNames(file.path(quant_dir, samples, fname), samples); cat(sprintf(\"tximport: using %s format (%d samples)\\n\", fname, length(samples))); txi <- tximport(files, type=\"kallisto\", tx2gene=tx2gene, ignoreTxVersion=TRUE, ignoreAfterBar=TRUE); saveRDS(txi, \"results/rna_seq_kallisto/deseq2/txi.rds\"); write.csv(txi$counts, \"results/rna_seq_kallisto/deseq2/gene_counts.csv\")'",
+      "args": {},
+      "dependencies": [
+        "kallisto_quant",
+        "download_reference"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "generate_deseq2_script",
+      "description": "Generate a bespoke DESeq2 R script tailored to this dataset via the LLM (falls back to deterministic template if generation fails)",
+      "tool": "",
+      "command": "python -m flowagent.utils.generate_deseq2_script --quant-dir results/rna_seq_kallisto/kallisto_quant --sample-sheet sample_conditions.tsv --gtf raw_data/reference/annotation.gtf --txi results/rna_seq_kallisto/deseq2/txi.rds --out-csv results/rna_seq_kallisto/deseq2/deseq2_results.csv --prompt 'Download GSE52778 from GEO and run a human (GRCh38) RNA-seq\nkallisto pipeline on the bulk samples, then run DESeq2 differential\nexpression between Dexamethasone and untreated conditions, with\nuntreated as the reference.' --out scripts/run_deseq2.R",
+      "args": {},
+      "dependencies": [
+        "tximport",
+        "build_sample_sheet"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "deseq2",
+      "description": "Differential expression with DESeq2 (LLM-generated script at scripts/run_deseq2.R)",
+      "tool": "",
+      "command": "Rscript scripts/run_deseq2.R",
+      "args": {},
+      "dependencies": [
+        "generate_deseq2_script"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "multiqc",
+      "description": "Generate MultiQC report",
+      "tool": "",
+      "command": "multiqc -o results/rna_seq_kallisto/qc results/rna_seq_kallisto/fastqc results/rna_seq_kallisto/kallisto_quant",
+      "args": {},
+      "dependencies": [
+        "deseq2"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    }
+  ]
+}

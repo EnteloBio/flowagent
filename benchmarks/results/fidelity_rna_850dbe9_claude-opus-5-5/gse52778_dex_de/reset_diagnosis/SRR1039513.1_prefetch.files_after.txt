@@ -1,0 +1,14 @@
+.:
+total 2662748
+drwxrwxrwx 1 user sandbox        120 20:46:01 .
+drwx------ 1 user user           180 20:31:31 ..
+drwxrwxr-x 1 user sandbox         60 20:32:02 SRR1039508
+-rw-rw-r-- 1 user sandbox 1370281619 20:32:36 SRR1039508_1.fastq.gz
+-rw-rw-r-- 1 user sandbox 1356371267 20:32:36 SRR1039508_2.fastq.gz
+drwxrwxr-x 1 user sandbox         60 20:46:46 SRR1039513
+
+SRR1039513:
+total 2325747
+drwxrwxr-x 1 user sandbox         60 20:46:46 .
+drwxrwxrwx 1 user sandbox        120 20:46:01 ..
+-rw-rw-r-- 1 user sandbox 2381564241 20:46:41 SRR1039513.sra

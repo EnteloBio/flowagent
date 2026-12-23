@@ -1,0 +1,14 @@
+{
+  "ran_at": "2026-12-23T06:49:39.871349+00:00",
+  "wall_seconds": 392.1,
+  "results": [
+    {
+      "cell": "giab_hg002_chr20_10_15mb__claude-opus-5-5__rep0",
+      "status": "no_output",
+      "returncode": 0,
+      "wall_seconds": 392.1,
+      "produced_output": false,
+      "bytes_freed": 0
+    }
+  ]
+}

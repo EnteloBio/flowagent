@@ -1,0 +1,19 @@
+{
+  "workflow_name": "Unnamed Workflow",
+  "workflow_description": "",
+  "execution_summary": {
+    "total_steps": 0,
+    "successful_steps": 0,
+    "failed_steps": 0,
+    "skipped_steps": 0,
+    "total_execution_time": 0
+  },
+  "dependency_summary": {
+    "total_tools": 0,
+    "available_tools": [],
+    "missing_tools": [],
+    "availability_percentage": 100
+  },
+  "steps": [],
+  "output_directory": "/home/user/fidelity_rna_gse60450_mammary_de_r1/fidelity_runs/gse60450_mammary_de__claude-opus-5-5__rep0/flowagent_output/Unnamed_Workflow"
+}

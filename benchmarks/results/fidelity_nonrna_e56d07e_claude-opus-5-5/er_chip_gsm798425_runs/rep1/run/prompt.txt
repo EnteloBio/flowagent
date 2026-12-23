@@ -1,0 +1,6 @@
+Call ER-alpha ChIP-seq peaks for an MCF7 sample from Ross-Innes
+et al. 2012. The ChIP run is SRR1021789 and its matched input
+control is SRR1021804; both are single-end. Download the FASTQ
+files for these two runs from ENA, align them to hg19 with
+bowtie2, and call narrow peaks with MACS2 for the ChIP against
+the input control.

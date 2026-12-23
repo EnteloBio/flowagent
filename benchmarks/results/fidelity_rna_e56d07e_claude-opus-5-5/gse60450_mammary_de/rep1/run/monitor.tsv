@@ -1,0 +1,68 @@
+utc	mem_total_mb	mem_used_mb	mem_free_mb	mem_available_mb	shmem_mb	tmp_used_mb	home_used_gb	home_avail_gb	work_gb	load1	n_procs	top_rss_mb	top_rss_cmd	last_step
+2026-12-23T09:22:50Z	58824	336	58487	58487	0	1	66	34	58	0.00	17	220	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:23:50Z	58824	336	58487	58487	0	1	66	34	58	0.00	17	220	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:24:50Z	58824	338	58485	58485	0	1	59	41	50	0.00	17	220	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:25:51Z	58824	336	58487	58487	0	1	67	33	59	0.00	17	220	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:26:51Z	58824	336	58487	58487	0	1	67	33	59	0.00	17	220	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:27:51Z	58824	336	58487	58487	0	1	68	32	59	0.00	17	220	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:28:52Z	58824	336	58487	58487	0	1	68	32	59	0.00	17	220	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:29:52Z	58824	336	58487	58487	0	1	68	32	60	0.00	17	220	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:30:52Z	58824	336	58487	58487	0	1	68	32	60	0.00	17	220	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:31:52Z	58824	336	58487	58487	0	1	68	32	60	0.00	17	220	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:32:53Z	58824	336	58487	58487	0	1	69	31	60	0.00	17	220	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:33:53Z	58824	336	58487	58487	0	1	69	31	60	0.00	17	220	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:34:53Z	58824	336	58487	58487	0	1	69	31	61	0.00	17	220	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:35:53Z	58824	336	58487	58487	0	1	69	31	61	0.00	17	220	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:36:54Z	58824	335	58488	58488	0	1	61	39	53	0.00	13	226	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:37:54Z	58824	340	58483	58483	0	1	61	39	53	0.00	13	222	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:38:54Z	58824	335	58488	58488	0	1	61	39	53	0.00	13	224	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:39:55Z	58824	338	58485	58485	0	1	61	39	53	0.00	13	222	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:40:55Z	58824	339	58484	58484	0	1	61	39	53	0.00	13	221	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:41:55Z	58824	340	58484	58484	0	1	61	39	53	0.00	13	222	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:42:55Z	58824	336	58487	58487	0	1	61	39	53	0.00	13	228	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:43:56Z	58824	337	58486	58486	0	1	61	39	53	0.00	13	224	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:44:56Z	58824	337	58486	58486	0	1	61	39	53	0.00	13	222	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:45:56Z	58824	336	58487	58487	0	1	61	39	53	0.00	13	229	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:46:57Z	58824	337	58486	58486	0	1	61	39	53	0.00	13	225	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files
+2026-12-23T09:47:57Z	58824	733	58090	58090	0	1	61	39	53	0.00	15	457	java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dfastqc.output_dir=../results/rna_seq_kallisto/fastqc -Dfastqc.threads=4 -XX:	fastqc
+2026-12-23T09:48:57Z	58824	876	57947	57947	0	1	61	39	53	0.00	15	619	java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dfastqc.output_dir=../results/rna_seq_kallisto/fastqc -Dfastqc.threads=4 -XX:	fastqc
+2026-12-23T09:49:57Z	58824	931	57892	57892	0	1	61	39	53	0.00	15	677	java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dfastqc.output_dir=../results/rna_seq_kallisto/fastqc -Dfastqc.threads=4 -XX:	fastqc
+2026-12-23T09:50:58Z	58824	932	57891	57891	0	1	61	39	53	0.00	15	677	java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dfastqc.output_dir=../results/rna_seq_kallisto/fastqc -Dfastqc.threads=4 -XX:	fastqc
+2026-12-23T09:51:58Z	58824	930	57893	57893	0	1	61	39	53	0.00	15	668	java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dfastqc.output_dir=../results/rna_seq_kallisto/fastqc -Dfastqc.threads=4 -XX:	fastqc
+2026-12-23T09:52:58Z	58824	938	57885	57885	0	1	61	39	53	0.00	15	669	java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dfastqc.output_dir=../results/rna_seq_kallisto/fastqc -Dfastqc.threads=4 -XX:	fastqc
+2026-12-23T09:53:59Z	58824	952	57871	57871	0	1	61	39	53	0.00	15	683	java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dfastqc.output_dir=../results/rna_seq_kallisto/fastqc -Dfastqc.threads=4 -XX:	fastqc
+2026-12-23T09:54:59Z	58824	956	57867	57867	0	1	61	39	53	0.00	15	683	java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dfastqc.output_dir=../results/rna_seq_kallisto/fastqc -Dfastqc.threads=4 -XX:	fastqc
+2026-12-23T09:55:59Z	58824	632	58191	58191	0	1	61	39	53	0.00	15	359	java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dfastqc.output_dir=../results/rna_seq_kallisto/fastqc -Dfastqc.threads=4 -XX:	fastqc
+2026-12-23T09:57:00Z	58824	630	58193	58193	0	1	61	39	53	0.00	15	357	java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dfastqc.output_dir=../results/rna_seq_kallisto/fastqc -Dfastqc.threads=4 -XX:	fastqc
+2026-12-23T09:58:00Z	58824	646	58177	58177	0	1	61	39	53	0.00	15	374	java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dfastqc.output_dir=../results/rna_seq_kallisto/fastqc -Dfastqc.threads=4 -XX:	fastqc
+2026-12-23T09:59:00Z	58824	742	58081	58081	0	1	61	39	53	0.00	15	472	java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dfastqc.output_dir=../results/rna_seq_kallisto/fastqc -Dfastqc.threads=4 -XX:	fastqc
+2026-12-23T10:00:00Z	58824	742	58081	58081	0	1	61	39	53	0.00	15	472	java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dfastqc.output_dir=../results/rna_seq_kallisto/fastqc -Dfastqc.threads=4 -XX:	fastqc
+2026-12-23T10:01:01Z	58824	744	58079	58079	0	1	61	39	53	0.00	15	474	java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dfastqc.output_dir=../results/rna_seq_kallisto/fastqc -Dfastqc.threads=4 -XX:	fastqc
+2026-12-23T10:02:01Z	58824	754	58069	58069	0	1	61	39	53	0.00	15	484	java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dfastqc.output_dir=../results/rna_seq_kallisto/fastqc -Dfastqc.threads=4 -XX:	fastqc
+2026-12-23T10:03:01Z	58824	539	58285	58285	0	1	61	39	53	0.00	14	223	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	kallisto_index
+2026-12-23T10:04:02Z	58824	1427	57396	57396	0	1	61	39	53	0.00	14	1112	kallisto index -i raw_data/reference/transcriptome.idx raw_data/reference/transcriptome.fa	kallisto_index
+2026-12-23T10:05:02Z	58824	1277	57546	57546	0	1	61	39	53	0.00	14	961	kallisto index -i raw_data/reference/transcriptome.idx raw_data/reference/transcriptome.fa	kallisto_index
+2026-12-23T10:06:02Z	58824	4048	54775	54775	0	1	61	39	53	0.00	23	952	kallisto quant -t 2 -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/SRR1552446 --sing	kallisto_quant
+2026-12-23T10:07:03Z	58824	4626	54197	54197	0	1	61	39	53	0.00	23	1108	kallisto quant -t 2 -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/SRR1552445 --sing	kallisto_quant
+2026-12-23T10:08:03Z	58824	4657	54166	54166	0	1	61	39	53	0.00	23	1109	kallisto quant -t 2 -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/SRR1552447 --sing	kallisto_quant
+2026-12-23T10:09:04Z	58824	4662	54161	54161	0	1	61	39	53	0.00	23	1110	kallisto quant -t 2 -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/SRR1552445 --sing	kallisto_quant
+2026-12-23T10:10:04Z	58824	3515	55308	55308	0	1	61	39	53	0.00	23	1110	kallisto quant -t 2 -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/SRR1552445 --sing	kallisto_quant
+2026-12-23T10:11:04Z	58824	4606	54217	54217	0	1	61	39	53	0.00	23	1103	kallisto quant -t 2 -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/SRR1552450 --sing	kallisto_quant
+2026-12-23T10:12:05Z	58824	4646	54177	54177	0	1	61	39	53	0.00	23	1105	kallisto quant -t 2 -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/SRR1552449 --sing	kallisto_quant
+2026-12-23T10:13:05Z	58824	4651	54172	54172	0	1	61	39	53	0.00	23	1108	kallisto quant -t 2 -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/SRR1552450 --sing	kallisto_quant
+2026-12-23T10:14:05Z	58824	4623	54200	54200	0	1	61	39	53	0.00	23	1108	kallisto quant -t 2 -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/SRR1552450 --sing	kallisto_quant
+2026-12-23T10:15:06Z	58824	4614	54209	54209	0	1	61	39	53	0.00	23	1101	kallisto quant -t 2 -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/SRR1552452 --sing	kallisto_quant
+2026-12-23T10:16:06Z	58824	4655	54168	54168	0	1	61	39	53	0.00	23	1110	kallisto quant -t 2 -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/SRR1552454 --sing	kallisto_quant
+2026-12-23T10:17:07Z	58824	4661	54162	54162	0	1	61	39	53	0.00	23	1110	kallisto quant -t 2 -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/SRR1552454 --sing	kallisto_quant
+2026-12-23T10:18:07Z	58824	1860	56963	56963	0	1	61	39	53	0.00	17	1110	kallisto quant -t 2 -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/SRR1552454 --sing	kallisto_quant
+2026-12-23T10:19:07Z	58824	952	57871	57871	0	1	61	39	53	0.00	14	684	/home/user/micromamba/envs/fidelity/lib/R/bin/exec/R --no-echo --no-restore --file=scripts/run_deseq2.R	deseq2
+2026-12-23T10:20:07Z	58824	368	58455	58455	0	1	61	39	53	0.00	13	274	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	multiqc
+2026-12-23T10:21:08Z	58824	171	58652	58652	0	1	61	39	53	0.00	12	152	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	multiqc
+2026-12-23T10:22:08Z	58824	171	58652	58652	0	1	61	39	53	0.00	12	152	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	multiqc
+2026-12-23T10:23:08Z	58824	171	58652	58652	0	1	61	39	53	0.00	12	152	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	multiqc
+2026-12-23T10:24:09Z	58824	171	58652	58652	0	1	61	39	53	0.00	12	152	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	multiqc
+2026-12-23T10:25:09Z	58824	171	58652	58652	0	1	61	39	53	0.00	12	152	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	multiqc
+2026-12-23T10:26:09Z	58824	171	58652	58652	0	1	61	39	53	0.00	12	152	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	multiqc
+2026-12-23T10:27:09Z	58824	171	58652	58652	0	1	61	39	53	0.00	12	152	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	multiqc
+2026-12-23T10:28:10Z	58824	171	58652	58652	0	1	61	39	53	0.00	12	152	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	multiqc
+2026-12-23T10:29:10Z	58824	171	58652	58652	0	1	61	39	53	0.00	12	152	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	multiqc

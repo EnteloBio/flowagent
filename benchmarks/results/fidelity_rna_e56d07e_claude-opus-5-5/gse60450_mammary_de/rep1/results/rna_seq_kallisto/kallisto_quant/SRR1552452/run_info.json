@@ -1,0 +1,14 @@
+{
+	"n_targets": 115988,
+	"n_bootstraps": 0,
+	"n_processed": 31688348,
+	"n_pseudoaligned": 27601889,
+	"n_unique": 8830015,
+	"p_pseudoaligned": 87.1,
+	"p_unique": 27.9,
+	"kallisto_version": "0.52.0",
+	"index_version": 13,
+	"k-mer length": 31,
+	"start_time": "Wed Dec 23 10:13:42 2026",
+	"call": "kallisto quant -t 2 -i raw_data/reference/transcriptome.idx -o results/rna_seq_kallisto/kallisto_quant/SRR1552452 --single -l 200 -s 20 raw_data/SRR1552452.fastq.gz"
+}

@@ -1,0 +1,19 @@
+{
+  "n_candidate": 7122,
+  "n_reference": 7119,
+  "tp": 7100,
+  "precision": 0.9969109800617804,
+  "recall": 0.9973310858266611,
+  "f1": 0.9971209886946142,
+  "snp_precision": 0.9963642373161461,
+  "snp_recall": 0.9975181998676373,
+  "snp_f1": 0.9969408846630838,
+  "n_candidate_snp": 6051,
+  "n_reference_snp": 6044,
+  "indel_precision": 1.0,
+  "indel_recall": 0.9962790697674418,
+  "indel_f1": 0.9981360671015843,
+  "n_candidate_indel": 1071,
+  "n_reference_indel": 1075,
+  "candidate_titv": 2.143376623376623
+}
