@@ -1,4 +1,0 @@
-Download the SUZ12 ChIP-seq experiment ENCSR000EUQ from ENCODE
-and run a standard bowtie2 + MACS2 narrow-peak-calling pipeline
-on GRCh38 against the matched control input, retaining peaks
-with q-value < 0.05.

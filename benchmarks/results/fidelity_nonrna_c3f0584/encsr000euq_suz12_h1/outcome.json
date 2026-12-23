@@ -1,1 +1,0 @@
-{"assay": "ChIP-seq (TF, ENCODE)", "model": "gemini-2.5-flash @ AC-openmodels c3f0584", "run_status": "failed", "failed_step": "call_peaks_macs3", "n_steps_planned": 5, "n_steps_fixed_builder": 0, "n_steps_llm_generated": 5, "n_steps_succeeded": 4, "n_manual_interventions": 0, "wall_hours": 0.0524}

@@ -1,3 +1,0 @@
-utc	mem_total_mb	mem_used_mb	mem_free_mb	mem_available_mb	shmem_mb	tmp_used_mb	home_used_gb	home_avail_gb	work_gb	load1	n_procs	top_rss_mb	top_rss_cmd	last_step
-2026-12-23T14:16:11Z	58824	174	58649	58649	0	1	9	91	NA	0.00	14	152	dockerd --iptables=false --ip6tables=false --feature containerd-snapshotter=false	NA
-2026-12-23T14:17:12Z	58824	338	58485	58485	0	1	11	89	3	0.00	17	218	/home/user/micromamba/envs/fidelity/bin/python3.11 /home/user/micromamba/envs/fidelity/bin/flowagent prompt --workflow -	download_fastq_files

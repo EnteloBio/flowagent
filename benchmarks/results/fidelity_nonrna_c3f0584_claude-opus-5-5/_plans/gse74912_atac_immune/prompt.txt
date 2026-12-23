@@ -1,1 +1,0 @@
-Download GSE74912 (Corces 2016) and run a standard ATAC-seq pipeline (bowtie2 + MACS2 broad-peak-calling) on a single lineage of your choice, producing a high-confidence peak set.

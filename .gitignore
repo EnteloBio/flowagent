@@ -59,6 +59,8 @@ Thumbs.db
 # Cognomic specific
 data/*
 !data/.gitkeep
+!data/default_protocols.json
+!data/tool_documentation.json
 logs/
 *.log
 output/
@@ -105,8 +107,32 @@ wheels/
 # cognomics custom:
 .webui_secret_key
 
-# Benchmark outputs (generated; corpus/ and config/ are checked in)
-benchmarks/results/
+# Benchmark outputs are generated and stay out of the repository (corpus/ and
+# config/ are checked in). The exception is the small record of each fidelity
+# run and the manuscript figures drawn from it, listed below by file name.
+# Everything else under benchmarks/results/ is ignored: peak files, VCFs,
+# QC tables, run logs, FlowAgent's own reports and drafts.
+!/benchmarks/results/
+/benchmarks/results/**
+!/benchmarks/results/**/
+!/benchmarks/results/manuscript/Supplementary_Figure_*
+!/benchmarks/results/fidelity_*/**/outcome.json
+!/benchmarks/results/fidelity_*/**/metrics*.json
+!/benchmarks/results/fidelity_*/**/score_of_rejected_output.json
+!/benchmarks/results/fidelity_*/**/NOTES.md
+!/benchmarks/results/fidelity_*/**/README.md
+!/benchmarks/results/fidelity_*/**/REPLICATES.md
+!/benchmarks/results/fidelity_*/**/run/prompt.txt
+!/benchmarks/results/fidelity_*/**/run/commit.txt
+!/benchmarks/results/fidelity_*/**/run/gzip_test.tsv
+!/benchmarks/results/fidelity_*/**/run/_driver_summary.json
+!/benchmarks/results/fidelity_*/**/workflow.json
+!/benchmarks/results/fidelity_*/**/workflow_manifest.json
+!/benchmarks/results/fidelity_*/**/bwa_thread_check/*.tsv
+!/benchmarks/results/fidelity_*/**/reset_diagnosis/*.tsv
+# Outputs of the run itself and live copies made while it ran, inside an archived repeat
+/benchmarks/results/fidelity_*/*/*/results/
+/benchmarks/results/fidelity_*/**/run/live/
 benchmarks/old_results/
 old_results/
 
@@ -120,6 +146,15 @@ benchmarks/flowagent_output/
 flowagent_output/
 workflow_state/
 .flowagent_state/
+# ...except the plan and manifest archived with each fidelity run (file rules above)
+!/benchmarks/results/fidelity_*/**/flowagent_output/
 
 .env_tmp
 .lesshst
+
+# Local machine and session files
+/.gitconfig
+.Rhistory
+.RData
+.bg-logs/
+*.qualia.json

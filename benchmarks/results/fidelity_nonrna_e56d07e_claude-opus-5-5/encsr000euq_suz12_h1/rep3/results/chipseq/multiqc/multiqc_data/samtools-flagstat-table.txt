@@ -1,3 +1,0 @@
-Sample	Total Reads	Total Passed QC	Mapped	Duplicates	Paired in Sequencing	Properly Paired	Self and mate mapped	Singletons	Mate mapped to diff chr	Diff chr (mapQ >= 5)
-chip	20.551700999999998	20.551700999999998	20.551700999999998	0.0	0.0	0.0	0.0	0.0	0.0	0.0
-control	22.522952999999998	22.522952999999998	22.522952999999998	0.0	0.0	0.0	0.0	0.0	0.0	0.0

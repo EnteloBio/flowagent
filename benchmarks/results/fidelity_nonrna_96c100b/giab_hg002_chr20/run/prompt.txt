@@ -1,5 +1,0 @@
-Call germline small variants for the Genome in a Bottle sample
-HG002 (NA24385) on chromosome 20 of GRCh38: download Illumina
-paired-end reads for HG002 restricted to chr20, align them with
-bwa mem, mark duplicates, and call variants with GATK
-HaplotypeCaller, producing a VCF of SNPs and indels on chr20.
