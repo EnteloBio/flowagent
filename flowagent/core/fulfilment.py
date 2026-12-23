@@ -17,9 +17,9 @@ knowledge of the assay:
   and the end of what it printed;
 * for each output a step declared, whether it exists and how large it is
   (line count for small text files);
-* the content of small text files that the commands themselves name,
-  which is where plans record what they decided (sample groups, file
-  lists, parameter files).
+* the content of small text files and scripts that the commands
+  themselves name, which is where plans record what they decided (sample
+  groups, file lists, parameter files) and what a script actually did.
 
 The verdict has three levels. ``met``: nothing contradicts the request.
 ``deviations``: the run differs from the request in ways that do not
@@ -49,6 +49,8 @@ MAX_ARTEFACTS = 14
 MAX_ARTEFACT_BYTES = 12_000
 MAX_ARTEFACT_CHARS = 1500
 _TEXT_SUFFIXES = (".json", ".tsv", ".txt", ".csv", ".list", ".yaml", ".yml", ".bed", ".narrowPeak", ".broadPeak", ".xls", ".log")
+# Scripts a command names are read too: what a script did is not visible from the command that ran it.
+_SCRIPT_SUFFIXES = (".R", ".r", ".py", ".sh", ".pl", ".awk", ".smk", ".nf")
 _PATH_RE = re.compile(r"(?<![\w/.-])((?:[\w.-]+/)+[\w.-]+\.[A-Za-z0-9]+)")
 
 
@@ -112,7 +114,7 @@ def gather_evidence(steps: List[Dict[str, Any]], results: List[Dict[str, Any]], 
     for rel in named:
         p = workdir / rel
         try:
-            if p.is_file() and p.suffix in _TEXT_SUFFIXES and 0 < p.stat().st_size <= MAX_ARTEFACT_BYTES:
+            if p.is_file() and p.suffix in _TEXT_SUFFIXES + _SCRIPT_SUFFIXES and 0 < p.stat().st_size <= MAX_ARTEFACT_BYTES:
                 artefacts[rel] = _clip(p.read_text(encoding="utf-8", errors="replace"), MAX_ARTEFACT_CHARS)
         except OSError:
             continue
