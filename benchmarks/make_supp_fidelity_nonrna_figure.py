@@ -3,7 +3,8 @@
 Each case was run several times with claude-opus-5-5, each run planned from
 scratch from the same prompt. (A) Agreement of each completed run with its
 published reference: precision, recall and, for peak cases, the
-reciprocal-overlap Jaccard index. (B) How each run ended.
+reciprocal-overlap Jaccard index, one marker per run, with the value or the
+range across runs above each cluster. (B) How each run ended.
 
 Reads the outcome.json and metrics.json written beside each archived run
 (results/fidelity_nonrna_<commit>_claude-opus-5-5/<case>/[rep*/]); these are
@@ -23,16 +24,16 @@ from harness import plot as P
 
 R = HERE / "results"; OUT = R / "manuscript"; NAME = "Supplementary_Figure_fidelity_nonrna"
 MODEL = "claude-opus-5-5"
-# (label, commit, case directory, reference size shown under the label)
+# (label, commit, case directory, published reference)
 GROUPS = [
-    ("SUZ12\nChIP-seq", "c3f0584", "encsr000euq_suz12_h1"),
-    ("ER-alpha\nChIP-seq", "c3f0584", "er_chip_gsm798425_runs"),
-    ("ATAC-seq\nmonocytes", "c3f0584", "atac_monocyte_runs"),
-    ("ATAC-seq\nmonocytes,\nlater code", "a640fd6", "atac_monocyte_runs"),
-    ("HG002\nvariants", "c3f0584", "giab_hg002_chr20_10_15mb"),
+    ("SUZ12\nChIP-seq", "c3f0584", "encsr000euq_suz12_h1", "ENCODE IDR peaks"),
+    ("ER-alpha\nChIP-seq", "c3f0584", "er_chip_gsm798425_runs", "deposited peaks"),
+    ("ATAC-seq\nmonocytes", "c3f0584", "atac_monocyte_runs", "13-cell-type consensus"),
+    ("ATAC-seq\nmonocytes,\nlater code", "a640fd6", "atac_monocyte_runs", "13-cell-type consensus"),
+    ("HG002\nvariants", "c3f0584", "giab_hg002_chr20_10_15mb", "NIST v4.2.1"),
 ]
 METRICS = [("precision", "Precision", "#0072B2", "o"), ("recall", "Recall", "#E69F00", "s"),
-           ("jaccard", "Jaccard index (peaks only)", "#555555", "^")]
+           ("jaccard", "Jaccard index, 50% reciprocal overlap (peaks only)", "#555555", "^")]
 OUTCOMES = [("unaided", "Completed, no operator action", "#009E73"),
             ("aided", "Completed after one operator change", "#CC79A7"),
             ("failed", "Reported failed", "#D55E00")]
@@ -59,23 +60,28 @@ def load(commit: str, case: str) -> list[dict]:
 
 def main() -> None:
     P._set_publication_style()
-    data = [(lab, load(c, case)) for lab, c, case in GROUPS]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(11.0, 4.3), gridspec_kw={"width_ratios": [1.75, 1]}, constrained_layout=True)
+    data = [(lab, load(c, case)) for lab, c, case, _ in GROUPS]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(13.5, 4.9), gridspec_kw={"width_ratios": [2.3, 1]}, constrained_layout=True)
 
-    # A. One marker per run and metric; runs spread horizontally within a case.
+    # A. One cluster per case and metric, one marker per run, the value or range above the cluster.
     for gi, (_, runs) in enumerate(data):
         scored = [r for r in runs if r["precision"] is not None]
-        offs = np.linspace(-0.27, 0.27, len(scored)) if len(scored) > 1 else [0.0]
-        # Precision and recall are dodged slightly so equal values stay visible.
-        for (key, _, col, mk), dodge in zip(METRICS, (-0.04, 0.04, 0.0)):
-            xs = [gi + o + dodge for o, r in zip(offs, scored) if r[key] is not None]
+        for k, (key, _, col, mk) in enumerate(METRICS):
             ys = [r[key] for r in scored if r[key] is not None]
-            a.scatter(xs, ys, s=46, marker=mk, color=col, edgecolor="white", linewidth=0.7, zorder=3, clip_on=False)
-    a.set_xticks(range(len(data))); a.set_xticklabels([f"{lab}\n(n = {sum(r['precision'] is not None for r in runs)})" for lab, runs in data])
-    a.set_xlim(-0.55, len(data) - 0.45); a.set_ylim(0, 1.05); a.set_ylabel("Agreement with published reference")
+            if not ys: continue
+            x0 = gi + (k - 1) * 0.25
+            a.scatter([x0 + (j - (len(ys) - 1) / 2) * 0.05 for j in range(len(ys))], ys, s=46, marker=mk, color=col,
+                      edgecolor="white", linewidth=0.7, zorder=3, clip_on=False)
+            lo, hi = min(ys), max(ys)
+            txt = f"{lo:.2f}–{hi:.2f}" if f"{lo:.2f}" != f"{hi:.2f}" else f"{lo:.3f}" if lo > 0.99 else f"{lo:.2f}"
+            a.text(x0, hi + 0.04, txt, ha="center", va="bottom", fontsize=7.5, color=col)
+    a.set_xticks(range(len(data)))
+    a.set_xticklabels([f"{lab}\n({ref})\nn = {sum(r['precision'] is not None for r in runs)}"
+                       for (lab, runs), (*_, ref) in zip(data, GROUPS)], fontsize=8.5)
+    a.set_xlim(-0.55, len(data) - 0.45); a.set_ylim(0, 1.12); a.set_yticks(np.arange(0, 1.01, 0.2)); a.set_ylabel("Agreement with published reference")
     a.set_title("A  Agreement of each scored run"); a.grid(axis="y", alpha=0.25, linewidth=0.6)
     a.legend(handles=[Line2D([], [], marker=mk, color="none", markerfacecolor=col, markeredgecolor="white", markersize=7.5, label=lab)
-                      for _, lab, col, mk in METRICS], frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=3,
+                      for _, lab, col, mk in METRICS], frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.34), ncol=3,
              handletextpad=0.2, columnspacing=1.4)
 
     # B. One tile per run, coloured by how it ended.
