@@ -1,0 +1,16 @@
+{
+ "case_id": "er_chip_gsm798425_runs",
+ "assay": "ChIP-seq (ER-alpha, MCF-7)",
+ "replicate": 3,
+ "model": "claude-opus-5-5",
+ "commit": "e56d07e",
+ "machine": "workspace CPU machine (8 vCPU)",
+ "run_status": "completed",
+ "failed_step": null,
+ "failure_reason": null,
+ "n_manual_interventions": 0,
+ "wall_seconds": 2699.7,
+ "n_steps_planned": 9,
+ "n_steps_recovered": 3,
+ "candidate_path": "results/chipseq/peaks/MCF7_ERa_SRR1021789_peaks.narrowPeak"
+}

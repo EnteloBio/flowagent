@@ -1,0 +1,231 @@
+{
+  "name": "Unnamed Workflow",
+  "description": "",
+  "steps": [
+    {
+      "name": "create_directories",
+      "description": "Create the input and output directory layout.",
+      "tool": "",
+      "command": "mkdir -p raw_data raw_data/hg19 results/chipseq/fastqc results/chipseq/align results/chipseq/filtered results/chipseq/peaks results/chipseq/qc results/chipseq/multiqc",
+      "args": {},
+      "dependencies": [],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_chip_fastq",
+      "description": "Download the ER-alpha ChIP-seq FASTQ (single-end) from ENA. The URL is resolved via the ENA portal API. The download resumes and is integrity-checked.",
+      "tool": "",
+      "command": "set -euo pipefail; acc=SRR1021789; out=raw_data/${acc}.fastq.gz; if [ -s \"$out\" ] && gzip -t \"$out\" 2>/dev/null; then echo \"$out already present and intact\"; exit 0; fi; ftp=$(curl -fsSL \"https://www.ebi.ac.uk/ena/portal/api/filereport?accession=${acc}&result=read_run&fields=fastq_ftp&format=tsv\" | awk 'NR==2{print $2}' | tr ';' '\\n' | head -n1 || true); if [ -n \"$ftp\" ]; then url=\"https://${ftp#https://}\"; else url=\"https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR102/009/${acc}/${acc}.fastq.gz\"; fi; echo \"Downloading $url\"; curl -fSL -C - -o \"$out\" \"$url\" || { rm -f \"$out\"; curl -fSL -o \"$out\" \"$url\"; }; gzip -t \"$out\" || { echo \"FAIL: corrupt download $out\"; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_input_fastq",
+      "description": "Download the matched input control FASTQ (single-end) from ENA.",
+      "tool": "",
+      "command": "set -euo pipefail; acc=SRR1021804; out=raw_data/${acc}.fastq.gz; if [ -s \"$out\" ] && gzip -t \"$out\" 2>/dev/null; then echo \"$out already present and intact\"; exit 0; fi; ftp=$(curl -fsSL \"https://www.ebi.ac.uk/ena/portal/api/filereport?accession=${acc}&result=read_run&fields=fastq_ftp&format=tsv\" | awk 'NR==2{print $2}' | tr ';' '\\n' | head -n1 || true); if [ -n \"$ftp\" ]; then url=\"https://${ftp#https://}\"; else url=\"https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR102/004/${acc}/${acc}.fastq.gz\"; fi; echo \"Downloading $url\"; curl -fSL -C - -o \"$out\" \"$url\" || { rm -f \"$out\"; curl -fSL -o \"$out\" \"$url\"; }; gzip -t \"$out\" || { echo \"FAIL: corrupt download $out\"; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_hg19_bowtie2_index",
+      "description": "Download the prebuilt hg19 Bowtie2 index and extract it into the parent directory. The step then normalises the layout so the index prefix is raw_data/hg19/hg19, and fails loudly if the files are missing.",
+      "tool": "",
+      "command": "set -euo pipefail; if ls raw_data/hg19/hg19.1.bt2 raw_data/hg19/hg19.rev.2.bt2 >/dev/null 2>&1; then echo 'hg19 bowtie2 index already present'; exit 0; fi; curl -fSL -C - -o raw_data/hg19.zip https://genome-idx.s3.amazonaws.com/bt/hg19.zip; unzip -o -d raw_data raw_data/hg19.zip; shopt -s nullglob 2>/dev/null || true; loose=(raw_data/hg19*.bt2); for f in \"${loose[@]}\"; do mv -f \"$f\" raw_data/hg19/; done; if [ -d raw_data ]; then mv -f raw_data/hg19/hg19/* raw_data/hg19/; rmdir raw_data/hg19/hg19 2>/dev/null || true; fi; ls raw_data/hg19/hg19.1.bt2 raw_data/hg19/hg19.2.bt2 raw_data/hg19/hg19.3.bt2 raw_data/hg19/hg19.4.bt2 raw_data/hg19/hg19.rev.1.bt2 raw_data/hg19/hg19.rev.2.bt2 >/dev/null || { echo 'FAIL: extracted bowtie2 index files not at raw_data/hg19/hg19.*.bt2'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "fastqc",
+      "description": "Run raw-read quality control with FastQC on both runs.",
+      "tool": "",
+      "command": "set -euo pipefail; shopt -s nullglob 2>/dev/null || true; files=(raw_data/SRR1021789*.fastq.gz raw_data/SRR1021804*.fastq.gz); [ ${#files[@]} -gt 0 ] || { echo 'FAIL: no FASTQ files found'; exit 1; }; fastqc -t 4 -o results/chipseq/fastqc \"${files[@]}\"",
+      "args": {},
+      "dependencies": [
+        "download_chip_fastq",
+        "download_input_fastq"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "bowtie2_align",
+      "description": "Align the ChIP and input reads to hg19 with Bowtie2, auto-detecting paired-end vs single-end layout (both runs are expected to be single-end). Output is coordinate-sorted and indexed. Bowtie2 stderr is tee'd so it reaches both the executor and MultiQC.",
+      "tool": "",
+      "command": "set -euo pipefail; idx=raw_data/hg19/hg19; ls ${idx}.1.bt2 >/dev/null || { echo 'FAIL: bowtie2 index not found at raw_data/hg19/hg19'; exit 1; }; for srr in SRR1021789 SRR1021804; do if ls raw_data/${srr}_1.fastq.gz raw_data/${srr}_2.fastq.gz >/dev/null 2>&1; then reads=\"-1 raw_data/${srr}_1.fastq.gz -2 raw_data/${srr}_2.fastq.gz\"; elif [ -f raw_data/${srr}.fastq.gz ]; then reads=\"-U raw_data/${srr}.fastq.gz\"; elif [ -f raw_data/${srr}_1.fastq.gz ]; then reads=\"-U raw_data/${srr}_1.fastq.gz\"; else echo \"FAIL: no FASTQ for ${srr}\"; exit 1; fi; echo \"Aligning ${srr} with: ${reads}\"; bowtie2 -p 8 --very-sensitive -x ${idx} ${reads} 2> >(tee results/chipseq/align/${srr}.bowtie2.log >&2) | samtools sort -@ 4 -m 1G -o results/chipseq/align/${srr}.sorted.bam -; samtools index results/chipseq/align/${srr}.sorted.bam; [ -s results/chipseq/align/${srr}.sorted.bam ] || { echo \"FAIL: empty BAM for ${srr}\"; exit 1; }; done",
+      "args": {},
+      "dependencies": [
+        "download_hg19_bowtie2_index",
+        "download_chip_fastq",
+        "download_input_fastq"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "filter_and_dedup",
+      "description": "Keep reads with MAPQ >= 30. Drop unmapped, secondary, QC-fail and duplicate reads, removing PCR duplicates with samtools markdup. Index the final BAMs and write flagstat reports.",
+      "tool": "",
+      "command": "set -euo pipefail; for srr in SRR1021789 SRR1021804; do in=results/chipseq/align/${srr}.sorted.bam; [ -s \"$in\" ] || { echo \"FAIL: missing $in\"; exit 1; }; samtools view -@ 4 -b -q 30 -F 1804 \"$in\" | samtools sort -n -@ 4 -o results/chipseq/filtered/${srr}.namesort.bam -; samtools fixmate -m results/chipseq/filtered/${srr}.namesort.bam results/chipseq/filtered/${srr}.fixmate.bam; samtools sort -@ 4 -o results/chipseq/filtered/${srr}.possort.bam results/chipseq/filtered/${srr}.fixmate.bam; samtools markdup -r -s results/chipseq/filtered/${srr}.possort.bam results/chipseq/filtered/${srr}.final.bam; samtools index results/chipseq/filtered/${srr}.final.bam; samtools flagstat results/chipseq/filtered/${srr}.final.bam > results/chipseq/qc/${srr}.final.flagstat.txt; rm -f results/chipseq/filtered/${srr}.namesort.bam results/chipseq/filtered/${srr}.fixmate.bam results/chipseq/filtered/${srr}.possort.bam; done",
+      "args": {},
+      "dependencies": [
+        "bowtie2_align"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "macs3_callpeak",
+      "description": "Call ER-alpha narrow peaks on the ChIP (SRR1021789) against the matched input (SRR1021804). This uses MACS3, which has the same CLI and narrowPeak output as the MACS2 you asked for. MACS2 is substituted because its bioconda build breaks on modern glibc.",
+      "tool": "",
+      "command": "set -euo pipefail; t=results/chipseq/filtered/SRR1021789.final.bam; c=results/chipseq/filtered/SRR1021804.final.bam; [ -s \"$t\" ] && [ -s \"$c\" ] || { echo 'FAIL: filtered BAMs missing'; exit 1; }; macs3 callpeak -t \"$t\" -c \"$c\" -f BAM -g hs -n MCF7_ERalpha_SRR1021789 -q 0.01 --keep-dup all --outdir results/chipseq/peaks; [ -s results/chipseq/peaks/MCF7_ERalpha_SRR1021789_peaks.narrowPeak ] || { echo 'FAIL: no narrowPeak produced'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "filter_and_dedup"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "peak_qc_frip",
+      "description": "Summarise the peak calls: peak counts, a stringent q-value-filtered peak set, and the fraction of reads in peaks (FRiP) for the ChIP sample.",
+      "tool": "",
+      "command": "set -euo pipefail; p=results/chipseq/peaks/MCF7_ERalpha_SRR1021789_peaks.narrowPeak; b=results/chipseq/filtered/SRR1021789.final.bam; [ -s \"$p\" ] || { echo 'FAIL: missing peaks'; exit 1; }; npeaks=$(wc -l < \"$p\"); total=$(samtools view -c \"$b\"); inpeaks=$(cut -f1-3 \"$p\" | sort -k1,1 -k2,2n | samtools view -c -L /dev/stdin \"$b\"); frip=$(awk -v a=$inpeaks -v b=$total 'BEGIN{ if (b>0) printf \"%.4f\", a/b; else print \"NA\" }'); awk '$9 > 5' \"$p\" > results/chipseq/peaks/MCF7_ERalpha_SRR1021789_peaks.q1e-5.narrowPeak; nstrict=$(wc -l < results/chipseq/peaks/MCF7_ERalpha_SRR1021789_peaks.q1e-5.narrowPeak); printf 'sample\\tn_peaks_q0.01\\tn_peaks_q1e-5\\ttotal_reads\\treads_in_peaks\\tFRiP\\nSRR1021789\\t%s\\t%s\\t%s\\t%s\\t%s\\n' \"$npeaks\" \"$nstrict\" \"$total\" \"$inpeaks\" \"$frip\" > results/chipseq/qc/peak_summary_mqc.tsv; cat results/chipseq/qc/peak_summary_mqc.tsv",
+      "args": {},
+      "dependencies": [
+        "macs3_callpeak"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "multiqc",
+      "description": "Aggregate the FastQC, Bowtie2, samtools flagstat, MACS3 and FRiP summaries into one MultiQC report.",
+      "tool": "",
+      "command": "multiqc -f -o results/chipseq/multiqc results/chipseq",
+      "args": {},
+      "dependencies": [
+        "fastqc",
+        "bowtie2_align",
+        "filter_and_dedup",
+        "macs3_callpeak",
+        "peak_qc_frip"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    }
+  ]
+}

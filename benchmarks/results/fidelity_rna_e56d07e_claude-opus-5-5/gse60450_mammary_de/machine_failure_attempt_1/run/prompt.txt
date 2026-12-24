@@ -1,0 +1,4 @@
+Download GSE60450 from GEO and run a mouse (GRCm39) RNA-seq
+kallisto pipeline on the bulk samples, then run differential
+expression with edgeR/limma-voom between the basal and luminal
+mammary cell populations, with luminal as the reference.

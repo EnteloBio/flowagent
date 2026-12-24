@@ -1,0 +1,14 @@
+{
+  "ran_at": "2026-12-23T06:42:52.910090+00:00",
+  "wall_seconds": 331.5,
+  "results": [
+    {
+      "cell": "gse60450_mammary_de__claude-opus-5-5__rep0",
+      "status": "fail",
+      "returncode": 1,
+      "wall_seconds": 331.5,
+      "produced_output": false,
+      "bytes_freed": 0
+    }
+  ]
+}

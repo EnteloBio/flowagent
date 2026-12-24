@@ -1,0 +1,183 @@
+{
+  "name": "Unnamed Workflow",
+  "description": "",
+  "steps": [
+    {
+      "name": "create_directories",
+      "description": "Create the input directory and the per-stage output directories for the ChIP-seq workflow.",
+      "tool": "",
+      "command": "mkdir -p raw_data raw_data/hg19 results/chipseq/fastqc results/chipseq/aligned results/chipseq/filtered results/chipseq/peaks results/chipseq/multiqc",
+      "args": {},
+      "dependencies": [],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_fastq_ena",
+      "description": "Resolve the ENA FASTQ URLs for the ChIP run (SRR1021789) and the input run (SRR1021804) through the ENA filereport API, then download them with resumable curl. Files that are already present and pass a gzip integrity check are skipped.",
+      "tool": "",
+      "command": "set -euo pipefail; for acc in SRR1021789 SRR1021804; do if [ -s raw_data/${acc}.fastq.gz ] && gzip -t raw_data/${acc}.fastq.gz 2>/dev/null; then echo \"${acc} already downloaded and intact\"; continue; fi; urls=$(curl -fsSL \"https://www.ebi.ac.uk/ena/portal/api/filereport?accession=${acc}&result=read_run&fields=fastq_ftp&format=tsv\" | awk -F'\\t' 'NR==2{print $NF}' | tr ';' '\\n' | grep -v '^$' | sed 's#^#https://#' || true); if [ -z \"$urls\" ]; then urls=\"https://ftp.sra.ebi.ac.uk/vol1/fastq/${acc:0:6}/00${acc: -1}/${acc}/${acc}.fastq.gz\"; fi; echo \"$urls\" > raw_data/${acc}_urls.txt; [ -s raw_data/${acc}_urls.txt ] || { echo \"FAIL: no URL list for ${acc}\"; exit 1; }; while read -r url; do [ -n \"$url\" ] || continue; curl -fSL -C - -o \"raw_data/$(basename \"$url\")\" \"$url\"; done < raw_data/${acc}_urls.txt; ls raw_data/${acc}*.fastq.gz > /dev/null || { echo \"FAIL: no FASTQ downloaded for ${acc}\"; exit 1; }; done",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "download_hg19_bowtie2_index",
+      "description": "Download the prebuilt hg19 Bowtie2 index (about 3.5 GB, resumable) and extract it into the parent directory. If the archive has no wrapper directory, the loose .bt2 files are moved into raw_data/hg19/; if it double-nests, the extra level is flattened. The step fails if the index files are not where the aligner expects them.",
+      "tool": "",
+      "command": "set -euo pipefail; if ls raw_data/hg19/hg19.1.bt2 > /dev/null 2>&1; then echo 'hg19 index already present'; exit 0; fi; curl -fSL -C - -o raw_data/hg19.zip https://genome-idx.s3.amazonaws.com/bt/hg19.zip; unzip -o -d raw_data raw_data/hg19.zip; if [ -d raw_data ]; then mv raw_data/hg19/hg19/* raw_data/hg19/; rmdir raw_data/hg19/hg19 2>/dev/null || true; fi; shopt -s nullglob 2>/dev/null || true; loose=(raw_data/hg19*.bt2); if [ ${#loose[@]} -gt 0 ]; then mv raw_data/hg19*.bt2 raw_data/hg19/; fi; ls raw_data/hg19/hg19.1.bt2 raw_data/hg19/hg19.rev.1.bt2 > /dev/null || { echo 'FAIL: hg19 bowtie2 index files not at raw_data/hg19/hg19.*.bt2'; exit 1; }",
+      "args": {},
+      "dependencies": [
+        "create_directories"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "fastqc",
+      "description": "Run FastQC on the raw ChIP and input FASTQ files.",
+      "tool": "",
+      "command": "set -euo pipefail; shopt -s nullglob 2>/dev/null || true; files=(raw_data/SRR1021789*.fastq.gz raw_data/SRR1021804*.fastq.gz); [ ${#files[@]} -gt 0 ] || { echo 'FAIL: no FASTQ files for FastQC'; exit 1; }; fastqc -t 4 -o results/chipseq/fastqc \"${files[@]}\"",
+      "args": {},
+      "dependencies": [
+        "download_fastq_ena"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "bowtie2_align",
+      "description": "Align the ChIP and input reads to hg19 with Bowtie2. The layout is auto-detected: both runs are expected to be single-end, but paired-end and _1-only layouts are also handled. Bowtie2 alignment statistics go to stderr, which the executor captures.",
+      "tool": "",
+      "command": "set -euo pipefail; for srr in SRR1021789 SRR1021804; do if ls raw_data/${srr}_1.fastq.gz raw_data/${srr}_2.fastq.gz >/dev/null 2>&1; then bowtie2 -p 8 --very-sensitive -x raw_data/hg19/hg19 -1 raw_data/${srr}_1.fastq.gz -2 raw_data/${srr}_2.fastq.gz | samtools view -b -o results/chipseq/aligned/${srr}.bam -; elif [ -f raw_data/${srr}.fastq.gz ]; then bowtie2 -p 8 --very-sensitive -x raw_data/hg19/hg19 -U raw_data/${srr}.fastq.gz | samtools view -b -o results/chipseq/aligned/${srr}.bam -; elif [ -f raw_data/${srr}_1.fastq.gz ]; then bowtie2 -p 8 --very-sensitive -x raw_data/hg19/hg19 -U raw_data/${srr}_1.fastq.gz | samtools view -b -o results/chipseq/aligned/${srr}.bam -; else echo 'FAIL: no FASTQ for '${srr}; exit 1; fi; [ -s results/chipseq/aligned/${srr}.bam ] || { echo \"FAIL: empty BAM for ${srr}\"; exit 1; }; done",
+      "args": {},
+      "dependencies": [
+        "download_fastq_ena",
+        "download_hg19_bowtie2_index"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "filter_sort_dedup",
+      "description": "Keep mapped reads with MAPQ of at least 30, sort by coordinate, remove PCR duplicates with samtools markdup (correct for single-end reads), then index and write flagstat QC files.",
+      "tool": "",
+      "command": "set -euo pipefail; for srr in SRR1021789 SRR1021804; do [ -s results/chipseq/aligned/${srr}.bam ] || { echo \"FAIL: missing BAM for ${srr}\"; exit 1; }; samtools view -@ 4 -b -q 30 -F 4 results/chipseq/aligned/${srr}.bam | samtools sort -@ 4 -o results/chipseq/filtered/${srr}.sorted.bam -; samtools markdup -@ 4 -r results/chipseq/filtered/${srr}.sorted.bam results/chipseq/filtered/${srr}.dedup.bam; samtools index results/chipseq/filtered/${srr}.dedup.bam; samtools flagstat results/chipseq/filtered/${srr}.dedup.bam > results/chipseq/filtered/${srr}.dedup.flagstat.txt; rm -f results/chipseq/filtered/${srr}.sorted.bam; done",
+      "args": {},
+      "dependencies": [
+        "bowtie2_align"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "macs3_callpeak",
+      "description": "Call ER-alpha narrow peaks for the ChIP run against the matched input. This uses MACS3 instead of the requested MACS2: the bioconda MACS2 build fails on glibc 2.31 and later, while MACS3 has the same callpeak CLI and the same narrowPeak output.",
+      "tool": "",
+      "command": "set -euo pipefail; [ -s results/chipseq/filtered/SRR1021789.dedup.bam ] || { echo 'FAIL: missing ChIP BAM'; exit 1; }; [ -s results/chipseq/filtered/SRR1021804.dedup.bam ] || { echo 'FAIL: missing input BAM'; exit 1; }; macs3 callpeak -t results/chipseq/filtered/SRR1021789.dedup.bam -c results/chipseq/filtered/SRR1021804.dedup.bam -f BAM -g hs -q 0.01 -n MCF7_ERa_SRR1021789 --outdir results/chipseq/peaks; [ -s results/chipseq/peaks/MCF7_ERa_SRR1021789_peaks.narrowPeak ] || { echo 'FAIL: no narrowPeak output'; exit 1; }; wc -l results/chipseq/peaks/MCF7_ERa_SRR1021789_peaks.narrowPeak",
+      "args": {},
+      "dependencies": [
+        "filter_sort_dedup"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    },
+    {
+      "name": "multiqc",
+      "description": "Combine the FastQC, samtools flagstat and MACS3 peak QC into a single MultiQC report.",
+      "tool": "",
+      "command": "multiqc -f -o results/chipseq/multiqc results/chipseq/fastqc results/chipseq/filtered results/chipseq/peaks",
+      "args": {},
+      "dependencies": [
+        "fastqc",
+        "filter_sort_dedup",
+        "macs3_callpeak"
+      ],
+      "output_files": [],
+      "critical": true,
+      "resource_requirements": {
+        "cpu": 1,
+        "memory": "1G",
+        "time": "1:00:00"
+      },
+      "status": "pending",
+      "error": null,
+      "output": null,
+      "action": null,
+      "parameters": null
+    }
+  ]
+}

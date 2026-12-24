@@ -1,0 +1,20 @@
+[
+  {
+    "case_id": "gse60450_mammary_de",
+    "accession": "GSE60450",
+    "comparison": "de_table",
+    "model": "claude-opus-5-5",
+    "replicate": 2,
+    "candidate_dir": "results/fidelity_rna_e56d07e_claude-opus-5-5/gse60450_mammary_de/rep2",
+    "n_candidate": 19464,
+    "n_reference": 14659,
+    "n_overlap": 14026,
+    "spearman_lfc": 0.9799128902385433,
+    "spearman_p": 0.0,
+    "n_sig_candidate": 200,
+    "n_sig_reference": 200,
+    "jaccard_top_n": 0.5873015873015873,
+    "top_n_used": 200,
+    "score_seconds": 0.094
+  }
+]

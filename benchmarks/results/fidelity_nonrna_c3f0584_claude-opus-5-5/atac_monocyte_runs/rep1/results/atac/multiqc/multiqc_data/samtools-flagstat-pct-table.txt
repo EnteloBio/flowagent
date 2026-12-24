@@ -1,4 +1,0 @@
-Sample	Total Reads	Total Passed QC	Mapped	Duplicates	Paired in Sequencing	Properly Paired	Self and mate mapped	Singletons	Mate mapped to diff chr	Diff chr (mapQ >= 5)
-SRR2920475.final	100.0	100.0	100.0	0.0	100.0	100.0	100.0	0.0	0.0	0.0
-SRR2920476.final	100.0	100.0	100.0	0.0	100.0	100.0	100.0	0.0	0.0	0.0
-pooled.final	100.0	100.0	100.0	0.0	100.0	100.0	100.0	0.0	0.0	0.0

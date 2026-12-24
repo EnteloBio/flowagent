@@ -1,0 +1,16 @@
+{
+ "case_id": "gse60450_mammary_de",
+ "assay": "RNA-seq differential expression",
+ "replicate": 1,
+ "model": "claude-opus-5-5",
+ "commit": "e56d07e",
+ "machine": "CPU node cpu-16c64g",
+ "run_status": "machine_failure",
+ "failed_step": "dependency installation (before any workflow step)",
+ "failure_reason": "FlowAgent's 300-second dependency check expired while BiocManager was compiling rhdf5 from source, so it stopped with 'Dependencies not installed' and executed no workflow step.",
+ "n_manual_interventions": 0,
+ "wall_seconds": 331.5,
+ "n_steps_planned": 0,
+ "n_steps_recovered": 0,
+ "candidate_path": null
+}

@@ -4,7 +4,7 @@ The RNA-seq concordance plots are drawn by make_fidelity_figure.py from
 candidate tables that are not kept in the repository, so the rendered image is
 passed in. This script removes that image's title, which the legend replaces,
 and writes the figure in the manuscript's formats. The four other cases are
-shown in a supplementary figure (make_supp_fidelity_nonrna_figure.py).
+shown in a supplementary figure (make_supp_fidelity_precision_figure.py).
 
   python make_figure3_fidelity.py --rnaseq-image path/to/figure_fidelity_concordance.png
 """

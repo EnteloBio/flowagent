@@ -1,0 +1,16 @@
+{
+ "case_id": "gse60450_mammary_de",
+ "assay": "RNA-seq differential expression",
+ "replicate": 2,
+ "model": "claude-opus-5-5",
+ "commit": "e56d07e",
+ "machine": "CPU node cpu-16c64g",
+ "run_status": "failed",
+ "failed_step": "deseq2 (rejected by FlowAgent's own check of the finished run)",
+ "failure_reason": "All 13 steps ran and a results table was written, but FlowAgent's fixed DE step ran DESeq2 where the prompt asked for edgeR/limma-voom, so its own request check reported the run as failed.",
+ "n_manual_interventions": 0,
+ "wall_seconds": 12899.1,
+ "n_steps_planned": 13,
+ "n_steps_recovered": 1,
+ "candidate_path": null
+}

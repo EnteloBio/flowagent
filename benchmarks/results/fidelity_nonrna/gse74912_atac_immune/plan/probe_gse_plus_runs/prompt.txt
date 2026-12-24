@@ -1,4 +1,0 @@
-From GSE74912 (Corces 2016), download only the two monocyte ATAC-seq
-samples of donor 4983, GSM1937385 (SRR2920475) and GSM1937386
-(SRR2920476), and run a standard ATAC-seq pipeline (bowtie2 + MACS2
-broad-peak-calling) on hg19, producing a high-confidence peak set.

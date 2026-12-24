@@ -1,0 +1,15 @@
+{
+  "flowagent_version": "0.2.0",
+  "step_provenance": null,
+  "prompt": null,
+  "llm_provider": "anthropic",
+  "llm_model": "claude-opus-5-5",
+  "executor_type": "local",
+  "workflow_plan": {
+    "name": "Unnamed Workflow",
+    "steps": []
+  },
+  "step_results": [],
+  "output_checksums": {},
+  "timestamp": "2026-12-23T06:42:30.309872+00:00"
+}
